@@ -13,7 +13,9 @@
     --border: #d5e2da;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -383,7 +385,7 @@ button.small {
     border-radius: 14px;
     display: flex;
     flex-direction: column;
-    min-height: 360px;
+    min-height: 380px;
     flex: 1;
 }
 
@@ -403,15 +405,16 @@ button.small {
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-height: 360px;
+    gap: 12px;
+    max-height: 440px;
     background: var(--surface);
 }
 
 .msg {
     border-radius: 12px;
-    padding: 10px 13px;
+    padding: 11px 14px;
     border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(22, 34, 28, 0.04);
 }
 
 .msg.user {
@@ -435,6 +438,7 @@ button.small {
     background: var(--card);
     border-left: 4px solid var(--accent);
     align-self: stretch;
+    max-width: 96%;
 }
 
 .msg-header {
@@ -447,6 +451,12 @@ button.small {
     color: var(--muted);
 }
 
+.markdown-body h4 {
+    margin: 10px 0 6px;
+    font-size: 0.95rem;
+    color: var(--accent-dark);
+}
+
 .markdown-body p {
     margin: 0 0 6px;
     line-height: 1.5;
@@ -457,7 +467,79 @@ button.small {
 }
 
 .markdown-body ul {
-    margin: 4px 0 6px 18px;
+    margin: 4px 0 8px 18px;
+}
+
+.markdown-body blockquote {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.86rem;
+}
+
+.markdown-body code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 0.84em;
+}
+
+.markdown-body pre {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #13221a;
+    color: #e6f2ec;
+    overflow-x: auto;
+    font-size: 0.83rem;
+}
+
+.markdown-body pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 8px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.table-wrap th,
+.table-wrap td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.table-wrap th {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+.table-wrap tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-wrap tbody tr:nth-child(even) {
+    background: var(--surface);
 }
 
 .citation-box {

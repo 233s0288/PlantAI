@@ -47,46 +47,142 @@ async function safeJson(res) {
     }
 }
 
+function splitMarkdownRow(line) {
+    return line
+        .trim()
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((cell) => cell.trim());
+}
+
+function isMarkdownTableSeparator(line) {
+    const cells = splitMarkdownRow(line);
+    return cells.length >= 2 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function formatInlineMarkdown(text) {
+    return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
 function renderMarkdownLite(mdText) {
     const blocks = String(mdText || "").split(/```([\s\S]*?)```/g);
     let html = "";
+
     for (let i = 0; i < blocks.length; i += 1) {
         if (i % 2 === 1) {
             html += `<pre><code>${escapeHtml(blocks[i].trim())}</code></pre>`;
             continue;
         }
+
         const lines = blocks[i].split("\n");
         let inList = false;
-        for (const rawLine of lines) {
+        let inQuote = false;
+        let idx = 0;
+
+        const closeBlocks = () => {
+            if (inList) {
+                html += "</ul>";
+                inList = false;
+            }
+            if (inQuote) {
+                html += "</blockquote>";
+                inQuote = false;
+            }
+        };
+
+        while (idx < lines.length) {
+            const rawLine = lines[idx];
             const line = rawLine.trim();
+
             if (!line) {
+                closeBlocks();
+                idx += 1;
+                continue;
+            }
+
+            if (
+                idx + 1 < lines.length &&
+                line.includes("|") &&
+                isMarkdownTableSeparator(lines[idx + 1])
+            ) {
+                closeBlocks();
+                const headers = splitMarkdownRow(line);
+                const rows = [];
+                idx += 2;
+                while (idx < lines.length && lines[idx].trim().includes("|")) {
+                    rows.push(splitMarkdownRow(lines[idx]));
+                    idx += 1;
+                }
+                html += '<div class="table-wrap"><table><thead><tr>';
+                headers.forEach((h) => {
+                    html += `<th>${formatInlineMarkdown(h)}</th>`;
+                });
+                html += "</tr></thead><tbody>";
+                rows.forEach((r) => {
+                    html += "<tr>";
+                    headers.forEach((_, colIdx) => {
+                        html += `<td>${formatInlineMarkdown(r[colIdx] || "")}</td>`;
+                    });
+                    html += "</tr>";
+                });
+                html += "</tbody></table></div>";
+                continue;
+            }
+
+            if (line.startsWith(">")) {
                 if (inList) {
                     html += "</ul>";
                     inList = false;
                 }
+                if (!inQuote) {
+                    html += "<blockquote>";
+                    inQuote = true;
+                }
+                html += `<p>${formatInlineMarkdown(line.replace(/^>\s?/, ""))}</p>`;
+                idx += 1;
                 continue;
             }
-            const formatted = escapeHtml(line)
-                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\*(.+?)\*/g, "<em>$1</em>")
-                .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+            if (inQuote) {
+                html += "</blockquote>";
+                inQuote = false;
+            }
+
+            if (line.startsWith("### ")) {
+                if (inList) {
+                    html += "</ul>";
+                    inList = false;
+                }
+                html += `<h4>${formatInlineMarkdown(line.slice(4))}</h4>`;
+                idx += 1;
+                continue;
+            }
 
             if (line.startsWith("- ") || line.startsWith("* ")) {
                 if (!inList) {
                     html += "<ul>";
                     inList = true;
                 }
-                html += `<li>${formatted.slice(2)}</li>`;
-            } else {
-                if (inList) {
-                    html += "</ul>";
-                    inList = false;
-                }
-                html += `<p>${formatted}</p>`;
+                html += `<li>${formatInlineMarkdown(line.slice(2))}</li>`;
+                idx += 1;
+                continue;
             }
+
+            if (inList) {
+                html += "</ul>";
+                inList = false;
+            }
+            html += `<p>${formatInlineMarkdown(line)}</p>`;
+            idx += 1;
         }
-        if (inList) html += "</ul>";
+
+        closeBlocks();
     }
+
     return html;
 }
 
