@@ -1,0 +1,541 @@
+
+---
+id: tizon_temprano
+crop: tomate
+disease: Tizón temprano (Alternaria solani)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 15."
+triage_questions:
+  - "¿Las manchas aparecieron primero en las hojas inferiores o internas?"
+  - "¿Se distinguen anillos concéntricos oscuros con borde amarillento?"
+  - "¿Hubo días nublados, llovizna o humedad alta reciente?"
+---
+- **Localización:** Tallo, hoja y fruto.
+- **Síntomas y signos:** En plantines causa lesiones necróticas en el cuello; en plantas adultas produce manchas circulares cafés en hojas bajas, usualmente con borde amarillo y anillos concéntricos oscuros de aspecto pulverulento.
+- **Condiciones predisponentes:** Enfermedad policíclica que sobrevive en restos de cosecha y suelo; se dispersa por plantines, semillas, viento, agua y herramientas, con mayor actividad entre 27 y 30 °C y humedad ambiental alta.
+- **Manejo:** Priorizar prevención (rotación, sanidad de restos, manejo de humedad); ante detección temprana, la guía menciona fungicidas protectores como carbamatos, clorotalonil o cúpricos bajo criterio técnico local.
+
+---
+id: mancha_gris
+crop: tomate
+disease: Mancha gris (Stemphylium solani)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 21."
+triage_questions:
+  - "¿Las manchas aparecieron primero en hojas jóvenes o en las hojas más viejas de abajo?"
+  - "¿El centro de las lesiones se aclara o se desprende dejando perforaciones?"
+  - "¿Hay cerca otras solanáceas (chile, berenjena o papa) o hubo lluvias y calor moderado (25–28 °C)?"
+---
+- **Localización:** Tallo y hoja (en plantines y plantas adultas).
+- **Síntomas y signos:** Lesiones pequeñas de color castaño oscuro y borde irregular en hojas jóvenes y tallos; con el avance pueden aclararse al centro y desprenderse dejando perforaciones.
+- **Condiciones predisponentes:** Enfermedad policíclica que sobrevive en restos de cosecha o en otras solanáceas; se favorece con temperaturas de 25–28 °C y humedad relativa alta, dispersándose por lluvia, viento y labores culturales.
+- **Manejo:** Uso de variedades o híbridos resistentes, rotación de cultivos, descomposición rápida de restos de cosecha y manejo preventivo bajo criterio técnico local.
+
+---
+id: marchitez_por_fusarium
+crop: tomate
+disease: Marchitez por fusarium (Fusarium oxysporum)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 27."
+triage_questions:
+  - "¿El amarillamiento empezó en las hojas basales y la planta muestra marchitez pese a tener humedad en el suelo?"
+  - "¿Al cortar el tallo o cuello se observa oscurecimiento vascular interno?"
+  - "¿Hubo daños en raíces (por labores o nematodos), suelos cálidos/arenosos o desbalances nutricionales?"
+---
+- **Localización:** Raíz, cuello, tallo y semilla.
+- **Síntomas y signos:** Se manifiestan desde el inicio de la cosecha al observar plantas de color verde claro o amarillamiento de hojas basales. A nivel del cuello, eje de la raíz principal y tallos se observa oscurecimiento de los tejidos internos que en condiciones avanzadas llega a afectar la parte externa. Las plantas detienen su crecimiento, manifiestan síntomas de estrés hídrico y finalmente mueren.
+- **Condiciones predisponentes:** Enfermedad monocíclica que sobrevive muy eficientemente por largos períodos en restos vegetales o directamente en el suelo. Ocurre con temperatura elevada del suelo, alta humedad, suelos ácidos o arenosos, niveles bajos de nitrógeno (N) y fósforo (P), elevados de potasio (K), días cortos e intensidad lumínica baja. La ruptura de raíces por labores culturales y nematodos permite la penetración del hongo.
+- **Manejo:** Rotación de cultivos, semilla o plantines sanos, variedades o híbridos resistentes, manejo equilibrado de humedad y nutrición, y prevención de daños en raíces.
+---
+id: polvillo_o_cenicilla
+crop: tomate
+disease: Polvillo o cenicilla (Oidium lycopersici y Oidium silicua)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 31-"
+triage_questions:
+  - "¿Ves polvo blanco en la cara superior de las hojas bajas o en el tallo?"
+  - "¿Hay manchas amarillas irregulares que luego se vuelven necróticas y caen?"
+  - "¿El cultivo está en invernadero o con riego por goteo, clima cálido y humedad moderada/baja?"
+---
+- **Localización:** Tallo, hoja.
+- **Síntomas y signos:** En el caso de *Oidium lycopersici*, en la cara superior de las hojas basales se observan manchas circulares de color blanco de aspecto polvoriento, que pueden producir la caída de las hojas. En el caso de *Oidium silicua*, en la hoja se observan áreas irregulares de color amarillo que eventualmente se transforman en tejido muerto (necrosis); las manchas circulares blancas pulverulentas son difíciles de observar.
+- **Condiciones predisponentes:** Enfermedad policíclica que sobrevive en restos de tejido vivo de hospederos alternativos y se dispersa por el viento. Se favorece con temperaturas altas, humedad relativa baja (52 a 75%) y sistemas con riego por goteo (en invernadero o campo, con mayor presencia reportada entre julio y octubre).
+- **Manejo:** Controlar malezas aledañas para reducir inóculo, usar variedades o híbridos tolerantes, realizar monitoreos continuos y aplicar fungicidas de forma preventiva cuando las condiciones sean favorables.
+---
+id: polvillo_o_cenicilla
+crop: tomate
+disease: Polvillo o cenicilla (Oidium lycopersici y Oidium silicua)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 31-"
+triage_questions:
+  - "¿Ves polvo blanco en la cara superior de las hojas bajas o en el tallo?"
+  - "¿Hay manchas amarillas irregulares que luego se vuelven necróticas y caen?"
+  - "¿El cultivo está en invernadero o con riego por goteo, clima cálido y humedad moderada/baja?"
+---
+
+- **Localización:** Tallo, hoja.
+- **Síntomas y signos:** En el caso de *Oidium lycopersici*, en la cara superior de las hojas basales se observan manchas circulares de color blanco de aspecto polvoriento, que pueden producir la caída de las hojas. En el caso de *Oidium silicua*, en la hoja se observan áreas irregulares de color amarillo que eventualmente se transforman en tejido muerto (necrosis); las manchas circulares blancas pulverulentas son difíciles de observar.
+- **Condiciones predisponentes:** Enfermedad policíclica que sobrevive en restos de tejido vivo de hospederos alternativos y se dispersa por el viento. Se favorece con temperaturas altas, humedad relativa baja (52 a 75%) y sistemas con riego por goteo (en invernadero o campo, con mayor presencia reportada entre julio y octubre).
+- **Manejo:** Controlar malezas aledañas para reducir inóculo, usar variedades o híbridos tolerantes, realizar monitoreos continuos y aplicar fungicidas de forma preventiva cuando las condiciones sean favorables.
+---
+---
+id: chupadera_o_mal_de_los_almacigos
+crop: tomate
+disease: Chupadera o Mal de los almácigos (Fusarium spp., Phytophthora spp., Rhizoctonia spp. y Pythium spp.)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 35."
+triage_questions:
+  - "¿El problema ocurre en almácigo, trasplante o postrasplante?"
+  - "¿Ves estrangulamiento o tejido oscurecido en el cuello que llega a la raíz?"
+  - "¿Hubo exceso de riego, sustrato sin desinfectar o alta densidad de plantas?"
+---
+
+- **Localización:** Tallo, raíz.
+- **Síntomas y signos:** Plantas marchitas en zonas con acumulación de humedad y estrangulamiento marcado en el cuello que se extiende hasta la raíz.
+- **Condiciones predisponentes:** Enfermedad policíclica asociada a sustrato sin desinfectar, agua de riego contaminada, exceso de humedad, alta densidad y temperaturas elevadas.
+- **Manejo:** Semilla sana, sustrato desinfectado (p. ej. solarización), descarte de plantines con necrosis en cuello o raíz al trasplantar y medidas preventivas bajo criterio técnico.
+```[cite: 44]
+
+#### `moho_gris.md`
+```markdown
+---
+id: moho_gris
+crop: tomate
+disease: Moho gris (Botrytis cinerea)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 38."
+triage_questions:
+  - "¿Notas caída de flores o decoloración amarillenta en el pedúnculo floral?"
+  - "¿Hay lesiones pequeñas en pétalos o tejido necrótico en la flor?"
+  - "¿El cultivo está en invernadero poco ventilado, alta densidad o con exceso de nitrógeno?"
+---
+
+- **Localización:** Flores y frutos (en las condiciones agroclimáticas reportadas en la guía).
+- **Síntomas y signos:** Decoloración tenue del pedúnculo floral que pasa a amarillo y luego a necrosis afectando toda la flor; lesiones iniciales en pétalos.
+- **Condiciones predisponentes:** Enfermedad policíclica dispersada por el viento, favorecida por temperaturas moderadas, humedad relativa alta, invernaderos mal ventilados, alta densidad y exceso de fertilización nitrogenada.
+- **Manejo:** Evitar microambientes húmedos, mejorar ventilación, moderar nitrógeno, incorporar restos al final del ciclo y aplicar fungicidas si persisten condiciones predisponentes.
+```[cite: 47]
+
+#### `podredumbre_por_colletotrichum.md`
+```markdown
+---
+id: podredumbre_por_colletotrichum
+crop: tomate
+disease: Podredumbre por Colletotrichum (Colletotrichum spp.)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 42."
+triage_questions:
+  - "¿Observas manchas oscuras pequeñas en frutos verdes o en maduración?"
+  - "¿Al madurar el fruto, las lesiones crecen con masa gelatinosa rosada?"
+  - "¿Hay temperaturas moderadamente cálidas (25-30 °C) y poca circulación de aire?"
+---
+
+- **Localización:** Tallo, hoja y fruto.
+- **Síntomas y signos:** Manchas oscuras pequeñas en frutos que, al alcanzar madurez comercial, aumentan de tamaño con una masa gelatinosa rosada.
+- **Condiciones predisponentes:** Temperaturas moderadamente cálidas (25-30 °C) y períodos de alta humedad.
+- **Manejo:** Evitar plantaciones densas que frenen la ventilación y orientar/dimensionar estructuras bajo cubierta para favorecer la circulación de aire.
+```[cite: 51]
+
+#### `moho_de_la_hoja.md`
+```markdown
+---
+id: moho_de_la_hoja
+crop: tomate
+disease: Moho de la hoja (Fulvia fulva o Cladosporium fulvum)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 45."
+triage_questions:
+  - "¿Las manchas amarillas difusas aparecen primero en hojas viejas?"
+  - "¿Al revisar el envés de la hoja ves un terciopelo marrón?"
+  - "¿La humedad relativa supera el 85% o hay riego excesivo?"
+---
+
+- **Localización:** Hoja.
+- **Síntomas y signos:** Manchas verde pálido a amarillas de borde difuso en el haz (que pueden coalescer) y terciopelo marrón en el envés; puede provocar defoliación.
+- **Condiciones predisponentes:** Humedad relativa mayor al 85%, alta densidad o exceso de riego, con óptimo entre 22 y 24 °C.
+- **Manejo:** Variedades resistentes, rotación de cultivos, descomposición rápida de restos de cosecha y fungicidas preventivos.
+```[cite: 54]
+
+#### `raiz_corchosa.md`
+```markdown
+---
+id: raiz_corchosa
+crop: tomate
+disease: Raíz corchosa
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 48."
+triage_questions:
+  - "¿Ves amarillamiento paulatino en la parte aérea al iniciar la cosecha?"
+  - "¿Al revisar raíces hay segmentos necróticos resquebrajados tipo corcho?"
+  - "¿El lote tiene baja materia orgánica o escasa actividad microbiana?"
+---
+
+- **Localización:** Raíz.
+- **Síntomas y signos:** Segmentos radiculares necróticos y resquebrajados longitudinalmente con aspecto de corcho; amarillamiento paulatino de la planta.
+- **Condiciones predisponentes:** Suelos con baja materia orgánica y escasa actividad microbiana.
+- **Manejo:** Elevar materia orgánica (abonos verdes como sorgo o maíz, guanos, cáscara de maní o maloja); no hay control químico efectivo y en casos severos se sugiere solarización.
+```[cite: 57]
+
+#### `moho_blanco.md`
+```markdown
+---
+id: moho_blanco
+crop: tomate
+disease: Moho blanco (Sclerotinia sclerotiorum)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 51."
+triage_questions:
+  - "¿Hay lesiones acuosas en el tallo medio con micelio blanco algodonoso?"
+  - "¿Ves esclerocios negros irregulares dentro de la lesión o en el fruto?"
+  - "¿Hay temperaturas frescas (15-21 °C) y humedad alta cerca del suelo?"
+---
+
+- **Localización:** Tallo y fruto.
+- **Síntomas y signos:** Lesiones acuosas en tallo medio con micelio blanco algodonoso que se vuelve blanquecino y forma esclerocios negros irregulares en su interior.
+- **Condiciones predisponentes:** Enfermedad monocíclica favorecida por temperaturas de 15 a 21 °C y alta humedad en la base/suelo.
+- **Manejo:** Delimitar focos, rotar con gramíneas (sorgo, maíz), retirar material enfermo y aplicar fungicidas si las condiciones lo ameritan.
+```[cite: 60]
+
+#### `pata_blanca.md`
+```markdown
+---
+id: pata_blanca
+crop: tomate
+disease: Pata blanca (Sclerotium rolfsii)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 55."
+triage_questions:
+  - "¿Ves lesiones acuosas en el cuello con micelio blanco radial tipo raíz?"
+  - "¿Hay esclerocios esféricos castaños adheridos a la base del tallo?"
+  - "¿Hay temperaturas moderadamente altas y humedad en contacto con el suelo?"
+---
+
+- **Localización:** Tallo (cuello y órganos en contacto con el suelo).
+- **Síntomas y signos:** Lesiones acuosas reblandecidas en el cuello con micelio blanco radial (rizomorfo) y esclerocios esféricos castaños; puede causar marchitez severa.
+- **Condiciones predisponentes:** Enfermedad monocíclica con esclerocios en suelo, favorecida por temperaturas moderadamente altas y exceso de humedad en el cuello.
+- **Manejo:** Aislar lotes afectados, rotar con gramíneas, labores profundas o manejo del suelo y fungicidas ante síntomas con clima favorable.
+```[cite: 64]
+
+#### `marchitez_por_verticillium.md`
+```markdown
+---
+id: marchitez_por_verticillium
+crop: tomate
+disease: Marchitez por Verticillium (Verticillium dahliae)
+agent: hongo
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 59."
+triage_questions:
+  - "¿El amarillamiento basal muestra necrosis en forma de 'V'?"
+  - "¿Al cortar el tallo ves oscurecimiento leve en los haces vasculares?"
+  - "¿El suelo tiene exceso de humedad o temperaturas cercanas a 20 °C?"
+---
+
+- **Localización:** Raíz y tallo.
+- **Síntomas y signos:** Decoloración tenue, amarillamiento de hojas basales con necrosis en "V" y oscurecimiento vascular leve al cortar el tallo (similar a Fusarium, pero más leve).
+- **Condiciones predisponentes:** Alta humedad del suelo por exceso de riego o lluvias y temperaturas cercanas a 20 °C.
+- **Manejo:** Híbridos/variedades resistentes, rotación con no hospederas (maíz, sorgo), control de malezas solanáceas y ajuste estricto del riego.
+```[cite: 68]
+
+#### `tizon_tardio.md`
+```markdown
+---
+id: tizon_tardio
+crop: tomate
+disease: Tizón tardío del tomate (Phytophthora infestans)
+agent: oomicete
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 65."
+triage_questions:
+  - "¿Las manchas en hojas tienen fieltro blanco alrededor del tejido muerto?"
+  - "¿Hay necrosis oscura en tallos o zonas firmes color chocolate en frutos?"
+  - "¿Llevan más de 12 h con humedad alta (niebla, llovizna) y 17-22 °C?"
+---
+
+- **Localización:** Tallo, hoja y fruto.
+- **Síntomas y signos:** Áreas necróticas en hojas rodeadas de fieltro blanco, necrosis oscura en tallos (posible estrangulamiento) y manchas color chocolate en frutos.
+- **Condiciones predisponentes:** Oomicete policíclico activo con agua libre, humedad alta (niebla, lloviznas, exceso de riego) y 17-22 °C por más de 12 horas.
+- **Manejo:** Ventilación, densidad adecuada, orientación de surcos según viento y rotación de fungicidas específicos bajo criterio técnico.
+```[cite: 73, 74]
+
+---
+
+### Bacterias
+
+#### `marchitamiento_bacteriano.md`
+```markdown
+---
+id: marchitamiento_bacteriano
+crop: tomate
+disease: Marchitamiento bacteriano (Ralstonia solanacearum)
+agent: bacteria
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 71."
+triage_questions:
+  - "¿La marchitez es repentina e irreversible empezando por el ápice?"
+  - "¿Hay oscurecimiento vascular interno en tallo y raíces?"
+  - "¿Al colocar un corte de tallo en agua limpia sale exudado blanquecino?"
+---
+
+- **Localización:** Sistémica (sistema vascular de tallo y raíces).
+- **Síntomas y signos:** Marchitez severa, repentina e irreversible desde el ápice, oscurecimiento vascular y posible suspensión blanquecina (zooglea) al poner el tallo en agua.
+- **Condiciones predisponentes:** Enfermedad policíclica de alta persistencia en suelo, favorecida por temperaturas altas y humedad elevada en el suelo.
+- **Manejo:** Evitar siembra en ventanas cálidas/húmedas en lotes afectados, rotar con gramíneas, eliminar hospederas y evitar mover suelo o agua contaminada.
+```[cite: 80]
+
+#### `medula_hueca.md`
+```markdown
+---
+id: medula_hueca
+crop: tomate
+disease: Médula hueca (Pseudomonas corrugata)
+agent: bacteria
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 74."
+triage_questions:
+  - "¿Notas amarillamiento y marchitez cerca de la cosecha?"
+  - "¿Al abrir o cortar el tallo la médula está marrón o hueca?"
+  - "¿Hay noches frías y humedad ambiental alta?"
+---
+
+- **Localización:** Sistémica (interior del tallo / sistema vascular).
+- **Síntomas y signos:** Amarillamiento y marchitez cerca de cosecha; corte transversal con médula marrón que se desintegra y queda hueca.
+- **Condiciones predisponentes:** Bajas temperaturas nocturnas, alta humedad ambiental, semilla infectada y hospederos alternativos.
+- **Manejo:** Material sano, evitar encharcamientos, fertilización equilibrada, destruir restos vegetales y rotar cultivos.
+```[cite: 83]
+
+#### `cancro_bacteriano.md`
+```markdown
+---
+id: cancro_bacteriano
+crop: tomate
+disease: Cancro bacteriano (Clavibacter michiganensis subsp.)
+agent: bacteria
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 78."
+triage_questions:
+  - "¿Ves marchitamiento unilateral en hojas bajas/medias o necrosis marginal?"
+  - "¿Hay cancros en tallo, raíces adventicias u 'ojo de pájaro' en frutos?"
+  - "¿Se hicieron podas, desbrotes o entutorado en humedad sin desinfectar?"
+---
+
+- **Localización:** Sistémica (semilla, tallo, hoja y fruto).
+- **Síntomas y signos:** Marchitamiento unilateral en plantas jóvenes; necrosis marginal en hojas bajas, cancros, raíces adventicias, oscurecimiento vascular y lesiones tipo "ojo de pájaro".
+- **Condiciones predisponentes:** Enfermedad policíclica (18-25 °C y humedad alta), diseminada por semilla, restos, estructuras y labores de manejo.
+- **Manejo:** No plantar en lotes infectados, semilla desinfectada, desinfección rigurosa de herramientas/tutores, evitar desbrotes en humedad y erradicar plantas sintomáticas.
+```[cite: 87]
+
+#### `mancha_bacteriana.md`
+```markdown
+---
+id: mancha_bacteriana
+crop: tomate
+disease: Mancha bacteriana (Xanthomonas spp.)
+agent: bacteria
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 84."
+triage_questions:
+  - "¿Las manchas oscuras irregulares empiezan en hojas viejas y provocan caída?"
+  - "¿Hay lesiones oscuras en frutos o tallos?"
+  - "¿Hubo lluvias, viento, alta humedad y 20-30 °C?"
+---
+
+- **Localización:** Tallo, hoja y fruto.
+- **Síntomas y signos:** Pequeñas áreas irregulares oscuras en hojas viejas que coalescen en grandes zonas muertas y defoliación; manchas en frutos.
+- **Condiciones predisponentes:** Temperaturas de 20-30 °C, lluvias, alta humedad y dispersión rápida por viento.
+- **Manejo:** Semilla sana, variedades tolerantes, ventilación, evitar contacto de plantas con el suelo, balancear nitrógeno y manejo preventivo.
+```[cite: 93]
+
+#### `podredumbre_blanda.md`
+```markdown
+---
+id: podredumbre_blanda
+crop: tomate
+disease: Podredumbre blanda (Erwinia carotovora subsp. carotovora)
+agent: bacteria
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 87."
+triage_questions:
+  - "¿Hay oscurecimiento externo del tallo con desintegración interna de la médula?"
+  - "¿Algún fruto parece una bolsa de agua adherida a la planta?"
+  - "¿Hubo heridas por desbrote o insectos con agua libre o condensación?"
+---
+
+- **Localización:** Tallo, hoja y fruto.
+- **Síntomas y signos:** Oscurecimiento externo del tallo y pudrición interna de médula; en frutos, descomposición interna con aspecto de bolsa de agua.
+- **Condiciones predisponentes:** Humedad elevada, agua libre sobre heridas (lluvia, rocío, desbrote, insectos) y exceso de nitrógeno.
+- **Manejo:** Regular riego y ventilación para evitar condensación, fertilización equilibrada, retrasar desbrotes en humedad y proteger cortes según criterio técnico.
+```[cite: 96]
+
+---
+
+### Virus y otros agentes
+
+#### `begomovirus.md`
+```markdown
+---
+id: begomovirus
+crop: tomate
+disease: Begomovirus
+agent: virus
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 91."
+triage_questions:
+  - "¿Hay amarillamiento, moteado clorótico, torsión o acartuchamiento foliar?"
+  - "¿La planta muestra achaparramiento o enanismo generalizado?"
+  - "¿Se observa mosca blanca o malezas infectadas cerca del cultivo?"
+---
+
+- **Localización:** Sistémica (toda la planta).
+- **Síntomas y signos:** Amarillamiento, achaparramiento, enanismo, moteado clorótico, torsión y acartuchamiento de hojas.
+- **Condiciones predisponentes:** Presencia de mosca blanca vectora, malezas hospederas y plantines infectados en almácigo.
+- **Manejo:** Reducir poblaciones de mosca blanca, usar variedades resistentes, eliminar malezas y partir de plantines sanos.
+```[cite: 100]
+
+#### `hojas_cordon_de_zapato.md`
+```markdown
+---
+id: hojas_cordon_de_zapato
+crop: tomate
+disease: Hojas cordón de zapato (Cucumber mosaic virus - CMV)
+agent: virus
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 95."
+triage_questions:
+  - "¿Las hojas se ven muy finas, casi solo con la nervadura central?"
+  - "¿Hay clorosis, encrespamiento o reducción de crecimiento?"
+  - "¿Hay pulgones o lotes cercanos con plantas enfermas?"
+---
+
+- **Localización:** Sistémica con síntomas marcados en hojas.
+- **Síntomas y signos:** Reducción de crecimiento, clorosis, encrespamiento y hojas muy finas donde destaca la nervadura central.
+- **Condiciones predisponentes:** Lotes aledaños infectados y presencia de pulgones vectores.
+- **Manejo:** Híbridos resistentes, control de pulgones, eliminación de plantas sintomáticas y retiro de restos tras la cosecha.
+```[cite: 104]
+
+#### `peste_negra.md`
+```markdown
+---
+id: peste_negra
+crop: tomate
+disease: Peste negra (GRSV, TSWV y TCSV)
+agent: virus
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 97."
+triage_questions:
+  - "¿Ves bronceado o color morado en hojas, arrocetamiento o deformación?"
+  - "¿Hay necrosis o anillos concéntricos en hojas o frutos deformados?"
+  - "¿Hay trips o malezas hospederas en el entorno?"
+---
+
+- **Localización:** Sistémica.
+- **Síntomas y signos:** Detención de crecimiento, arrocetamiento, bronceado o color morado, necrosis, deformación foliar y círculos/anillos concéntricos en hojas y frutos.
+- **Condiciones predisponentes:** Malezas hospederas alternativas y trips en estado infectivo.
+- **Manejo:** Eliminar malezas hospederas, usar plantines sanos, monitorear y retirar plantas afectadas, bajar trips y rotar especies sensibles.
+```[cite: 106]
+
+#### `decoloracion_del_fruto.md`
+```markdown
+---
+id: decoloracion_del_fruto
+crop: tomate
+disease: Decoloración del fruto (Toxinas de mosca blanca)
+agent: otro_agente
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 103."
+triage_questions:
+  - "¿Los frutos maduros conservan zonas verdes externas y en la pulpa?"
+  - "¿Hay alta presión de mosca blanca en el lote?"
+---
+
+- **Localización:** Fruto.
+- **Síntomas y signos:** Frutos en madurez con manchas y pulpa de color verde que no completan la maduración normal.
+- **Condiciones predisponentes:** Altas poblaciones de mosca blanca.
+- **Manejo:** Reducir poblaciones de mosca blanca, evitar cultivos escalonados y controlar malezas hospederas.
+```[cite: 112]
+
+#### `cabello_de_angel.md`
+```markdown
+---
+id: cabello_de_angel
+crop: tomate
+disease: Cabello de ángel (Cuscuta spp.)
+agent: otro_agente
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 105."
+triage_questions:
+  - "¿Hay tallos finos amarillos enrollados alrededor de las plantas?"
+  - "¿El almácigo usó tierra de monte sin desinfectar o hubo tránsito de animales?"
+---
+
+- **Localización:** Tallo.
+- **Síntomas y signos:** Tallos finos amarillos (planta parásita) que rodean y cubren el cultivo impidiendo su desarrollo.
+- **Condiciones predisponentes:** Sustrato sin desinfectar con semillas de la maleza, cercanía al monte o tránsito de animales.
+- **Manejo:** Eliminar malezas perimetrales, restringir animales, desinfectar sustratos y retirar focos evitando dejar fragmentos adheridos.
+```[cite: 114]
+
+#### `quemadura_por_frio.md`
+```markdown
+---
+id: quemadura_por_frio
+crop: tomate
+disease: Quemadura por frío (Bajas temperaturas)
+agent: otro_agente
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 107."
+triage_questions:
+  - "¿Hubo heladas o temperaturas cercanas o menores a 0-1 °C?"
+  - "¿Ves oscurecimiento en bordes foliares y en el interior de los brotes?"
+---
+
+- **Localización:** Planta en general (bordes foliares y brotes).
+- **Síntomas y signos:** Oscurecimiento de bordes de hojas que se generaliza; detención del crecimiento y oscurecimiento interno en brotes.
+- **Condiciones predisponentes:** Temperaturas menores a 0-1 °C y tiempo de exposición.
+- **Manejo:** Uso de mallas térmicas o protección bajo invernadero según riesgo climático.
+```[cite: 116]
+
+#### `amarillamiento_apical.md`
+```markdown
+---
+id: amarillamiento_apical
+crop: tomate
+disease: Amarillamiento apical (Deriva por herbicida)
+agent: otro_agente
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 111."
+triage_questions:
+  - "¿Hay amarillamiento marcado en la base de hojas en crecimiento activo?"
+  - "¿Hay cultivos de soja, poroto u otros lotes tratados con herbicidas cerca?"
+---
+
+- **Localización:** Puntos de crecimiento.
+- **Síntomas y signos:** Amarillamiento marcado en la base de hojas en crecimiento y detención del desarrollo (mayor susceptibilidad a patógenos).
+- **Condiciones predisponentes:** Deriva de herbicidas (p. ej. glifosato) desde predios vecinos en plantas jóvenes.
+- **Manejo:** Mantener humedad óptima del suelo y apoyar recuperación con manejo preventivo frente a infecciones secundarias.
+```[cite: 120]
+
+#### `fitotoxicidad_24d.md`
+```markdown
+---
+id: fitotoxicidad_24d
+crop: tomate
+disease: Fitotoxicidad por 2,4-D (Deriva por herbicida)
+agent: otro_agente
+source: "Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA, p. 115."
+triage_questions:
+  - "¿Los brotes nuevos tienen hojas deformadas tipo helecho o nervaduras amarillas?"
+  - "¿Se aplicó o hubo deriva de 2,4-D en el lote o fincas vecinas?"
+---
+
+- **Localización:** Tallo y hoja (puntos de crecimiento).
+- **Síntomas y signos:** Hojas afinadas tipo helecho, detención marcada del crecimiento y amarillamiento eventual de nervaduras.
+- **Condiciones predisponentes:** Uso inadecuado o deriva de herbicidas hormonales (2,4-D éster).
+- **Manejo:** Mantener humedad óptima del suelo para favorecer recuperación radical y vigilar entrada de patógenos.
+```[cite: 124]
+
+---
+id: consulta_general
+crop: tomate
+disease: Consulta general y triaje fitosanitario
+agent: general
+source: "FAO / SENASICA y Flores, C., Buono, S., & Giorgini, S. (2012). Enfermedades de tomate: guía de consulta. Ediciones INTA."
+triage_questions:
+- "¿En qué parte de la planta notas el problema (hojas bajas, brotes nuevos, tallo, raíz o fruto)?"
+- "¿El daño tiene manchas con anillos, perforaciones, amarillamiento o marchitez pese a la humedad?"
+- "¿Puedes compartir una fotografía nítida de la hoja afectada y del tallo?"
+---
+- **Alcance:** Orientación inicial para identificar si el síntoma corresponde a un problema nutricional, estrés hídrico, plaga o enfermedad fúngica/bacteriana en tomate.
+- **Qué observar:** Compara la distribución del daño (inferior vs. superior), el color y borde de las lesiones, presencia de exudados o tejido oscurecido al cortar el tallo.
+- **Siguiente paso:** Combina la descripción de síntomas con una captura de imagen en `/diagnose` para confirmar la hipótesis antes de aplicar cualquier manejo.
+
+### Nota rápida para tu RAG y dataset
+* Revisa que `src/triage/rag.py` mapee los `id` de estos archivos si tu clasificador o router los devuelve por nombre.
+* Para las recomendaciones químicas (dosis/TC) de estas fichas, recuerda que el PDF es referencia INTA 2012 y en campo conviene contrastar siempre con marbete y registro vigente local[cite: 11, 129, 138].
+
+Si quieres, en el siguiente paso te armo el script que genera `data/tomato_recommendations.jsonl` incluyendo todas estas fichas.

@@ -1,0 +1,223 @@
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from src.api.session import (
+    conversation_memory,
+    resolve_optional_user,
+    router as session,
+)
+from src.conversation.composer import compose_turn
+from src.nlp.predictor import NLPPredictor
+from src.triage.rag import get_doc_by_id
+from src.vision.predictor import VisionPredictor
+
+ALLOWED_TYPES = {"image/jpeg", "image/jpg", "image/png"}
+ALLOWED_EXTS = {".jpg", ".jpeg", ".png"}
+MAX_BYTES = 5 * 1024 * 1024  # 5 MB
+
+app = FastAPI(title="PlantAI API", version="0.2.0")
+app.include_router(session)
+predictor = NLPPredictor()
+vision_predictor = VisionPredictor()
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+    vision_label: str | None = None
+    vision_confidence: float | None = None
+    conversation_id: int | None = None
+    history: list[dict] = Field(default_factory=list)
+
+
+def _validate_image_upload(file: UploadFile, data: bytes) -> None:
+    ext = Path(file.filename or "").suffix.lower()
+    content_type = (file.content_type or "").lower()
+    if ext not in ALLOWED_EXTS and content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Formato no soportado. Usa JPG, JPEG o PNG.",
+        )
+    if not data or len(data) > MAX_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="El archivo está vacío o supera el límite de 5 MB.",
+        )
+
+
+def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
+    nlp_result = predictor.predict(req.message)
+    threshold = getattr(vision_predictor, "confidence_threshold", 0.70)
+    username = resolve_optional_user(authorization)
+
+    conv = None
+    history_rows = list(req.history or [])
+    if username:
+        conv = conversation_memory.ensure_conversation(
+            username,
+            conversation_id=req.conversation_id,
+            seed_title=req.message,
+        )
+        history_rows = conversation_memory.get_messages(username, conv["id"], limit=12)
+
+    composed = compose_turn(
+        message=req.message,
+        nlp_result=nlp_result,
+        conv_state=conv or {},
+        history=history_rows,
+        vision_label=req.vision_label,
+        vision_confidence=req.vision_confidence,
+        confidence_threshold=threshold,
+    )
+
+    result = {
+        **nlp_result,
+        "intent": composed["intent"],
+        "reply": composed["reply"],
+        "citation": composed["citation"],
+        "needs_triage": composed["needs_triage"],
+        "triage_questions": composed["triage_questions"],
+        "facts": composed["facts"],
+        "conversation_id": conv["id"] if conv else None,
+    }
+
+    if req.vision_label is not None:
+        result["vision_context"] = {
+            "label": req.vision_label,
+            "confidence": req.vision_confidence,
+        }
+        if req.vision_confidence is not None and req.vision_confidence >= threshold:
+            if (
+                nlp_result.get("intent") == "consulta_general"
+                or nlp_result.get("confidence", 0.0) < 0.45
+            ):
+                doc = get_doc_by_id(req.vision_label)
+                result["intent"] = req.vision_label
+                result["reply"] = doc.get("body", result.get("reply", ""))
+                result["citation"] = doc.get("source", result.get("citation", ""))
+                result["needs_triage"] = False
+                result["triage_questions"] = []
+        result.pop("suggested_intent", None)
+
+    if username and conv:
+        conversation_memory.append_message(
+            username, conv["id"], "user", req.message, intent=result["intent"]
+        )
+        conversation_memory.append_message(
+            username,
+            conv["id"],
+            "assistant",
+            result["reply"],
+            intent=result["intent"],
+            citation=result["citation"],
+        )
+        conversation_memory.update_state(
+            username,
+            conv["id"],
+            active_intent=result["intent"],
+            confidence=composed["confidence"],
+            answered_questions=composed["answered_triage"],
+            facts=composed["facts"],
+            title=req.message if not history_rows else None,
+        )
+
+    return result
+
+
+@app.get("/health")
+def health() -> dict:
+    return {
+        "status": "ok",
+        "module": "plantai_api",
+        "vision_ready": vision_predictor.ready,
+        "vision_error": getattr(vision_predictor, "error", None),
+    }
+
+
+@app.post("/chat")
+def chat(req: ChatRequest, authorization: str | None = Header(default=None)) -> dict:
+    return _run_chat_turn(req, authorization)
+
+
+@app.post("/chat/stream")
+async def chat_stream(
+    req: ChatRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> StreamingResponse:
+    result = _run_chat_turn(req, authorization)
+    reply_text = result.get("reply", "")
+
+    async def event_generator():
+        chunk_size = 48
+        for idx in range(0, len(reply_text), chunk_size):
+            if await request.is_disconnected():
+                break
+            payload = json.dumps(
+                {"delta": reply_text[idx : idx + chunk_size]}, ensure_ascii=False
+            )
+            yield f"event: delta\ndata: {payload}\n\n"
+
+        done_payload = json.dumps(
+            {
+                "conversation_id": result.get("conversation_id"),
+                "intent": result.get("intent"),
+                "confidence": result.get("confidence"),
+                "citation": result.get("citation"),
+                "triage_questions": result.get("triage_questions", []),
+                "facts": result.get("facts", {}),
+            },
+            ensure_ascii=False,
+        )
+        yield f"event: done\ndata: {done_payload}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+@app.post("/diagnose")
+async def diagnose(
+    file: UploadFile = File(...),
+    message: str = Form("Diagnóstico visual de la muestra enviada"),
+    authorization: str | None = Header(default=None),
+) -> dict:
+    image_bytes = await file.read()
+    _validate_image_upload(file, image_bytes)
+
+    if not vision_predictor.ready:
+        raise HTTPException(
+            status_code=503,
+            detail="Modelo de visión no disponible. Coloca vision_best.pth y vision_config.json en models/vision/.",
+        )
+
+    try:
+        vision_result = vision_predictor.predict_bytes(image_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    chat_result = _run_chat_turn(
+        ChatRequest(
+            message=message,
+            vision_label=vision_result["label"],
+            vision_confidence=vision_result["confidence"],
+        ),
+        authorization=authorization,
+    )
+    return {
+        "filename": file.filename,
+        "vision": vision_result,
+        "diagnosis": chat_result,
+    }
+
+
+WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+if WEB_DIR.exists():
+    app.mount("/web", StaticFiles(directory=WEB_DIR), name="web")
+
+
+@app.get("/")
+def index() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html")

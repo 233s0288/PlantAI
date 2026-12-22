@@ -1,0 +1,609 @@
+const API = "";
+const MAX_BYTES = 5 * 1024 * 1024;
+
+let token = sessionStorage.getItem("plantai_token") || "";
+let currentUser = sessionStorage.getItem("plantai_user") || "";
+let activeConversationId = null;
+let allConversations = [];
+let localHistory = [];
+let streamController = null;
+
+const authCard = document.getElementById("authCard");
+const appSection = document.getElementById("appSection");
+const userBadge = document.getElementById("userBadge");
+const logoutBtn = document.getElementById("logoutBtn");
+const chatThread = document.getElementById("chatThread");
+const chatStatus = document.getElementById("chatStatus");
+const stopChatBtn = document.getElementById("stopChatBtn");
+const sendChatBtn = document.getElementById("sendChatBtn");
+const conversationList = document.getElementById("conversationList");
+const searchConvInput = document.getElementById("searchConvInput");
+const activeTitle = document.getElementById("activeTitle");
+const renameActiveBtn = document.getElementById("renameActiveBtn");
+const deleteActiveBtn = document.getElementById("deleteActiveBtn");
+
+function authHeaders() {
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function escapeHtml(text) {
+    return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+async function safeJson(res) {
+    const text = await res.text();
+    if (!text) return {};
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { detail: text };
+    }
+}
+
+function renderMarkdownLite(mdText) {
+    const blocks = String(mdText || "").split(/```([\s\S]*?)```/g);
+    let html = "";
+    for (let i = 0; i < blocks.length; i += 1) {
+        if (i % 2 === 1) {
+            html += `<pre><code>${escapeHtml(blocks[i].trim())}</code></pre>`;
+            continue;
+        }
+        const lines = blocks[i].split("\n");
+        let inList = false;
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) {
+                if (inList) {
+                    html += "</ul>";
+                    inList = false;
+                }
+                continue;
+            }
+            const formatted = escapeHtml(line)
+                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\*(.+?)\*/g, "<em>$1</em>")
+                .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+            if (line.startsWith("- ") || line.startsWith("* ")) {
+                if (!inList) {
+                    html += "<ul>";
+                    inList = true;
+                }
+                html += `<li>${formatted.slice(2)}</li>`;
+            } else {
+                if (inList) {
+                    html += "</ul>";
+                    inList = false;
+                }
+                html += `<p>${formatted}</p>`;
+            }
+        }
+        if (inList) html += "</ul>";
+    }
+    return html;
+}
+
+function appendMessageBubble({ role, content, intent = "", citation = "" }) {
+    if (!chatThread) return null;
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+
+    const header = document.createElement("div");
+    header.className = "msg-header";
+    const label = role === "user" ? `Tú (${currentUser || "invitado"})` : "PlantAI";
+    const meta = role === "assistant" && intent ? ` · ${intent}` : "";
+    header.innerHTML = `<span><strong>${escapeHtml(label)}</strong>${escapeHtml(meta)}</span>`;
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "secondary small";
+    copyBtn.textContent = "Copiar";
+    copyBtn.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard?.writeText(content);
+            copyBtn.textContent = "Copiado";
+            setTimeout(() => (copyBtn.textContent = "Copiar"), 1200);
+        } catch {
+            copyBtn.textContent = "Error";
+        }
+    });
+    header.appendChild(copyBtn);
+
+    const body = document.createElement("div");
+    body.className = "markdown-body";
+    body.innerHTML = renderMarkdownLite(content);
+
+    div.appendChild(header);
+    div.appendChild(body);
+
+    if (role === "assistant" && citation) {
+        const details = document.createElement("details");
+        details.className = "citation-box";
+        details.innerHTML = `<summary>Referencia</summary><p>${escapeHtml(citation)}</p>`;
+        div.appendChild(details);
+    }
+
+    chatThread.appendChild(div);
+    chatThread.scrollTop = chatThread.scrollHeight;
+    return { div, body };
+}
+
+function updateHeaderButtons() {
+    const hasActive = Boolean(activeConversationId);
+    if (renameActiveBtn) renameActiveBtn.disabled = !hasActive;
+    if (deleteActiveBtn) deleteActiveBtn.disabled = !hasActive;
+}
+
+function renderConversationList() {
+    if (!conversationList) return;
+    const q = (searchConvInput?.value || "").trim().toLowerCase();
+    const filtered = q
+        ? allConversations.filter((c) => (c.title || "").toLowerCase().includes(q))
+        : allConversations;
+
+    conversationList.innerHTML = "";
+    if (!filtered.length) {
+        conversationList.innerHTML = '<li class="meta" style="padding: 8px;">Sin conversaciones</li>';
+        return;
+    }
+
+    filtered.forEach((conv) => {
+        const li = document.createElement("li");
+        li.className = `conv-item${conv.id === activeConversationId ? " active" : ""}`;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "conv-title";
+        titleSpan.textContent = conv.title || `Conversación #${conv.id}`;
+        titleSpan.addEventListener("click", () => openConversation(conv.id));
+
+        const actions = document.createElement("div");
+        actions.className = "conv-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-btn";
+        editBtn.title = "Renombrar";
+        editBtn.textContent = "✎";
+        editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            renameConv(conv.id, conv.title || "");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn";
+        delBtn.title = "Eliminar";
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            deleteConv(conv.id);
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        li.appendChild(titleSpan);
+        li.appendChild(actions);
+        conversationList.appendChild(li);
+    });
+}
+
+async function renameConv(convId, currentTitle) {
+    const next = prompt("Nuevo título para la conversación:", currentTitle);
+    if (next === null) return;
+    const trimmed = next.trim();
+    if (!trimmed) return;
+
+    const res = await fetch(`${API}/session/conversations/${convId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ title: trimmed }),
+    });
+    if (!res.ok) {
+        alert("No se pudo renombrar la conversación.");
+        return;
+    }
+    await loadConversations(activeConversationId);
+}
+
+async function deleteConv(convId) {
+    if (!confirm("¿Eliminar esta conversación y sus mensajes?")) return;
+    const res = await fetch(`${API}/session/conversations/${convId}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+    });
+    if (!res.ok) {
+        alert("No se pudo eliminar la conversación.");
+        return;
+    }
+    if (activeConversationId === convId) {
+        startNewChat();
+    }
+    await loadConversations();
+}
+
+function startNewChat() {
+    activeConversationId = null;
+    localHistory = [];
+    if (chatThread) chatThread.innerHTML = "";
+    if (activeTitle) activeTitle.textContent = "Nuevo diagnóstico";
+    const chatMeta = document.getElementById("chatMeta");
+    if (chatMeta) chatMeta.textContent = "Hilo nuevo";
+    updateHeaderButtons();
+    renderConversationList();
+}
+
+async function loadConversations(selectId = null) {
+    if (!token) return;
+    const res = await fetch(`${API}/session/conversations`, { headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await safeJson(res);
+    allConversations = data.items || [];
+
+    const targetId = selectId ?? activeConversationId ?? null;
+    if (targetId && allConversations.some((c) => c.id === targetId)) {
+        activeConversationId = targetId;
+        const conv = allConversations.find((c) => c.id === targetId);
+        if (activeTitle) activeTitle.textContent = conv.title || `Conversación #${targetId}`;
+    }
+    updateHeaderButtons();
+    renderConversationList();
+}
+
+async function openConversation(convId) {
+    if (!token || !convId) return;
+    const res = await fetch(`${API}/session/conversations/${convId}/messages`, {
+        headers: authHeaders(),
+    });
+    if (!res.ok) return;
+    const data = await safeJson(res);
+    activeConversationId = convId;
+    localHistory = (data.items || []).map((m) => ({
+        role: m.role,
+        content: m.content,
+        intent: m.intent || "",
+    }));
+
+    if (chatThread) {
+        chatThread.innerHTML = "";
+        (data.items || []).forEach((m) => {
+            appendMessageBubble({
+                role: m.role,
+                content: m.content,
+                intent: m.intent || "",
+                citation: m.citation || "",
+            });
+        });
+    }
+
+    const conv = data.conversation || {};
+    if (activeTitle) activeTitle.textContent = conv.title || `Conversación #${convId}`;
+    const chatMeta = document.getElementById("chatMeta");
+    if (chatMeta) {
+        chatMeta.textContent = `Hilo #${convId} · Tema: ${conv.active_intent || "sin tema"}`;
+    }
+    updateHeaderButtons();
+    renderConversationList();
+}
+
+function syncSessionUI() {
+    if (token && currentUser) {
+        authCard?.classList.add("hidden");
+        appSection?.classList.remove("hidden");
+        if (userBadge) userBadge.textContent = currentUser;
+        loadConversations();
+    } else {
+        authCard?.classList.remove("hidden");
+        appSection?.classList.add("hidden");
+        if (userBadge) userBadge.textContent = "Sin sesión";
+    }
+}
+
+async function checkHealth() {
+    try {
+        const res = await fetch(`${API}/health`);
+        const data = await safeJson(res);
+        const vText = `Visión: ${data.vision_ready ? "lista" : "pendiente"}`;
+        const hBadge = document.getElementById("healthBadge");
+        const vBadge = document.getElementById("visionBadge");
+        if (hBadge) hBadge.textContent = `API ok · ${vText}`;
+        if (vBadge) vBadge.textContent = vText;
+    } catch {
+        const hBadge = document.getElementById("healthBadge");
+        if (hBadge) hBadge.textContent = "API sin conexión";
+    }
+}
+
+/* Eventos */
+document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const authError = document.getElementById("authError");
+    if (authError) authError.textContent = "";
+    const username = document.getElementById("username")?.value.trim() || "";
+    const password = document.getElementById("password")?.value || "";
+    const res = await fetch(`${API}/session/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+    const data = await safeJson(res);
+    if (!res.ok) {
+        if (authError) authError.textContent = data.detail || "Error al iniciar sesión.";
+        return;
+    }
+    token = data.token || "";
+    currentUser = data.username || "";
+    sessionStorage.setItem("plantai_token", token);
+    sessionStorage.setItem("plantai_user", currentUser);
+    syncSessionUI();
+});
+
+logoutBtn?.addEventListener("click", async () => {
+    await fetch(`${API}/session/logout`, { method: "POST", headers: authHeaders() });
+    token = "";
+    currentUser = "";
+    allConversations = [];
+    startNewChat();
+    sessionStorage.removeItem("plantai_token");
+    sessionStorage.removeItem("plantai_user");
+    syncSessionUI();
+});
+
+document.getElementById("newChatBtn")?.addEventListener("click", startNewChat);
+searchConvInput?.addEventListener("input", renderConversationList);
+
+renameActiveBtn?.addEventListener("click", () => {
+    if (!activeConversationId) return;
+    const conv = allConversations.find((c) => c.id === activeConversationId);
+    renameConv(activeConversationId, conv?.title || "");
+});
+
+deleteActiveBtn?.addEventListener("click", () => {
+    if (!activeConversationId) return;
+    deleteConv(activeConversationId);
+});
+
+/* Vista previa de imagen */
+document.getElementById("imageFile")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    const img = document.getElementById("imagePreview");
+    const placeholder = document.getElementById("dropzonePlaceholder");
+    if (!file || !img || !placeholder) return;
+    img.src = URL.createObjectURL(file);
+    img.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+});
+
+/* Diagnóstico visual */
+document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("diagError");
+    const fallbackBox = document.getElementById("visionFallbackBox");
+    const fallbackText = document.getElementById("visionFallbackText");
+    const emptyBox = document.getElementById("visionEmpty");
+    const resultBox = document.getElementById("diagResult");
+    if (errEl) errEl.textContent = "";
+    fallbackBox?.classList.add("hidden");
+
+    const file = document.getElementById("imageFile")?.files?.[0];
+    if (!file) {
+        if (errEl) errEl.textContent = "Selecciona una imagen primero.";
+        return;
+    }
+    if (!/\.(jpe?g|png)$/i.test(file.name)) {
+        if (errEl) errEl.textContent = "Solo se permiten archivos JPG, JPEG o PNG.";
+        return;
+    }
+    if (file.size > MAX_BYTES) {
+        if (errEl) errEl.textContent = "El archivo supera el límite de 5 MB.";
+        return;
+    }
+
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append(
+        "message",
+        document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada"
+    );
+
+    const res = await fetch(`${API}/diagnose`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: fd,
+    });
+    const data = await safeJson(res);
+
+    if (res.status === 503) {
+        emptyBox?.classList.add("hidden");
+        resultBox?.classList.add("hidden");
+        if (fallbackText) {
+            fallbackText.textContent =
+                "El modelo de visión aún no está disponible en este equipo. Puedes continuar la consulta abajo en el asistente.";
+        }
+        fallbackBox?.classList.remove("hidden");
+        return;
+    }
+
+    if (!res.ok) {
+        if (errEl) errEl.textContent = data.detail || "No se pudo analizar la imagen.";
+        return;
+    }
+
+    const vision = data.vision || {};
+    const diag = data.diagnosis || {};
+    const confNum = Number(vision.confidence ?? 0);
+    const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
+
+    emptyBox?.classList.add("hidden");
+    resultBox?.classList.remove("hidden");
+    document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
+    document.getElementById("resConf").textContent = `${confPct}%`;
+    document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
+    document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
+    document.getElementById("resCitation").textContent = diag.citation || "";
+
+    const warnEl = document.getElementById("resWarn");
+    if (warnEl) {
+        if (vision.low_confidence || diag.needs_triage) {
+            warnEl.textContent = "Confianza baja o muestra ambigua: responde las preguntas de triaje abajo.";
+            warnEl.classList.remove("hidden");
+        } else {
+            warnEl.classList.add("hidden");
+        }
+    }
+
+    const qList = document.getElementById("resQuestions");
+    if (qList) {
+        qList.innerHTML = "";
+        (diag.triage_questions || []).forEach((q) => {
+            const li = document.createElement("li");
+            li.textContent = q;
+            qList.appendChild(li);
+        });
+    }
+
+    if (token && vision.label) {
+        await fetch(`${API}/session/history`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({
+                filename: data.filename || file.name,
+                predicted_label: vision.label,
+                confidence: confNum,
+            }),
+        });
+    }
+});
+
+/* Enter para enviar */
+document.getElementById("chatMessage")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("chatForm")?.requestSubmit();
+    }
+});
+
+stopChatBtn?.addEventListener("click", () => streamController?.abort());
+
+document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chatMessage");
+    const message = input?.value.trim() || "";
+    if (!message) return;
+
+    input.value = "";
+    appendMessageBubble({ role: "user", content: message });
+    localHistory.push({ role: "user", content: message });
+
+    const assistantSlot = appendMessageBubble({
+        role: "assistant",
+        content: "",
+        intent: "pensando...",
+    });
+
+    streamController = new AbortController();
+    chatStatus?.classList.remove("hidden");
+    stopChatBtn?.classList.remove("hidden");
+    if (sendChatBtn) sendChatBtn.disabled = true;
+
+    let fullReply = "";
+    let doneMeta = null;
+
+    try {
+        const res = await fetch(`${API}/chat/stream`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            signal: streamController.signal,
+            body: JSON.stringify({
+                message,
+                conversation_id: activeConversationId,
+                history: localHistory.slice(-10),
+            }),
+        });
+
+        if (!res.ok || !res.body) throw new Error("Stream no disponible");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let currentEvent = "message";
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const parts = buffer.split("\n\n");
+            buffer = parts.pop() || "";
+
+            for (const part of parts) {
+                const lines = part.split("\n");
+                let dataStr = "";
+                for (const line of lines) {
+                    if (line.startsWith("event:")) currentEvent = line.slice(6).trim();
+                    if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+                }
+                if (!dataStr) continue;
+                let parsed;
+                try {
+                    parsed = JSON.parse(dataStr);
+                } catch {
+                    continue;
+                }
+                if (currentEvent === "delta") {
+                    fullReply += parsed.delta || "";
+                    if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(fullReply);
+                    if (chatThread) chatThread.scrollTop = chatThread.scrollHeight;
+                } else if (currentEvent === "done") {
+                    doneMeta = parsed;
+                }
+            }
+        }
+
+        if (doneMeta) {
+            if (doneMeta.conversation_id) activeConversationId = doneMeta.conversation_id;
+            const headerStrong = assistantSlot?.div?.querySelector(".msg-header span");
+            if (headerStrong) {
+                headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
+            }
+            if (doneMeta.citation && assistantSlot?.div) {
+                const details = document.createElement("details");
+                details.className = "citation-box";
+                details.innerHTML = `<summary>Referencia</summary><p>${escapeHtml(doneMeta.citation)}</p>`;
+                assistantSlot.div.appendChild(details);
+            }
+            if (token && activeConversationId) await loadConversations(activeConversationId);
+        }
+        localHistory.push({ role: "assistant", content: fullReply, intent: doneMeta?.intent || "" });
+    } catch (err) {
+        if (err?.name === "AbortError") {
+            const stopped = `${fullReply}\n\n*(Generación detenida por el usuario.)*`;
+            if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(stopped);
+        } else {
+            const fallbackRes = await fetch(`${API}/chat`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...authHeaders() },
+                body: JSON.stringify({
+                    message,
+                    conversation_id: activeConversationId,
+                    history: localHistory.slice(-10),
+                }),
+            });
+            const fallbackData = await safeJson(fallbackRes);
+            fullReply = fallbackData.reply || fallbackData.detail || "No se pudo completar la consulta.";
+            if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(fullReply);
+            if (fallbackData.conversation_id) activeConversationId = fallbackData.conversation_id;
+            await loadConversations(activeConversationId);
+        }
+    } finally {
+        streamController = null;
+        chatStatus?.classList.add("hidden");
+        stopChatBtn?.classList.add("hidden");
+        if (sendChatBtn) sendChatBtn.disabled = false;
+    }
+});
+
+checkHealth();
+syncSessionUI();
