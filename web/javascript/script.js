@@ -7,6 +7,8 @@ let activeConversationId = null;
 let allConversations = [];
 let localHistory = [];
 let streamController = null;
+let isSendingChat = false;
+let isDiagnosing = false;
 
 const authCard = document.getElementById("authCard");
 const appSection = document.getElementById("appSection");
@@ -16,6 +18,7 @@ const chatThread = document.getElementById("chatThread");
 const chatStatus = document.getElementById("chatStatus");
 const stopChatBtn = document.getElementById("stopChatBtn");
 const sendChatBtn = document.getElementById("sendChatBtn");
+const diagSubmitBtn = document.querySelector("#diagnoseForm button[type='submit']");
 const conversationList = document.getElementById("conversationList");
 const searchConvInput = document.getElementById("searchConvInput");
 const activeTitle = document.getElementById("activeTitle");
@@ -87,6 +90,16 @@ function renderMarkdownLite(mdText) {
     return html;
 }
 
+function buildCitationDetails(citation) {
+    const clean = String(citation || "").trim();
+    if (!clean) return null;
+    const details = document.createElement("details");
+    details.className = "citation-box";
+    const summaryLabel = clean.length > 90 ? "Referencia (ver detalle)" : "Referencia";
+    details.innerHTML = `<summary>${escapeHtml(summaryLabel)}</summary><p>${escapeHtml(clean)}</p>`;
+    return details;
+}
+
 function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     if (!chatThread) return null;
     const div = document.createElement("div");
@@ -120,12 +133,8 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     div.appendChild(header);
     div.appendChild(body);
 
-    if (role === "assistant" && citation) {
-        const details = document.createElement("details");
-        details.className = "citation-box";
-        details.innerHTML = `<summary>Referencia</summary><p>${escapeHtml(citation)}</p>`;
-        div.appendChild(details);
-    }
+    const citationBox = role === "assistant" ? buildCitationDetails(citation) : null;
+    if (citationBox) div.appendChild(citationBox);
 
     chatThread.appendChild(div);
     chatThread.scrollTop = chatThread.scrollHeight;
@@ -380,6 +389,8 @@ document.getElementById("imageFile")?.addEventListener("change", (e) => {
 /* Diagnóstico visual */
 document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isDiagnosing) return;
+
     const errEl = document.getElementById("diagError");
     const fallbackBox = document.getElementById("visionFallbackBox");
     const fallbackText = document.getElementById("visionFallbackText");
@@ -408,73 +419,89 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         "message",
         document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada"
     );
-
-    const res = await fetch(`${API}/diagnose`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: fd,
-    });
-    const data = await safeJson(res);
-
-    if (res.status === 503) {
-        emptyBox?.classList.add("hidden");
-        resultBox?.classList.add("hidden");
-        if (fallbackText) {
-            fallbackText.textContent =
-                "El modelo de visión aún no está disponible en este equipo. Puedes continuar la consulta abajo en el asistente.";
-        }
-        fallbackBox?.classList.remove("hidden");
-        return;
+    if (activeConversationId) {
+        fd.append("conversation_id", String(activeConversationId));
     }
 
-    if (!res.ok) {
-        if (errEl) errEl.textContent = data.detail || "No se pudo analizar la imagen.";
-        return;
-    }
+    isDiagnosing = true;
+    if (diagSubmitBtn) diagSubmitBtn.disabled = true;
 
-    const vision = data.vision || {};
-    const diag = data.diagnosis || {};
-    const confNum = Number(vision.confidence ?? 0);
-    const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
-
-    emptyBox?.classList.add("hidden");
-    resultBox?.classList.remove("hidden");
-    document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
-    document.getElementById("resConf").textContent = `${confPct}%`;
-    document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
-    document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
-    document.getElementById("resCitation").textContent = diag.citation || "";
-
-    const warnEl = document.getElementById("resWarn");
-    if (warnEl) {
-        if (vision.low_confidence || diag.needs_triage) {
-            warnEl.textContent = "Confianza baja o muestra ambigua: responde las preguntas de triaje abajo.";
-            warnEl.classList.remove("hidden");
-        } else {
-            warnEl.classList.add("hidden");
-        }
-    }
-
-    const qList = document.getElementById("resQuestions");
-    if (qList) {
-        qList.innerHTML = "";
-        (diag.triage_questions || []).forEach((q) => {
-            const li = document.createElement("li");
-            li.textContent = q;
-            qList.appendChild(li);
-        });
-    }
-
-    if (token && vision.label) {
-        await fetch(`${API}/session/history`, {
+    try {
+        const res = await fetch(`${API}/diagnose`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...authHeaders() },
-            body: JSON.stringify({
-                filename: data.filename || file.name,
-                predicted_label: vision.label,
-                confidence: confNum,
-            }),
+            headers: authHeaders(),
+            body: fd,
         });
+        const data = await safeJson(res);
+
+        if (res.status === 503) {
+            emptyBox?.classList.add("hidden");
+            resultBox?.classList.add("hidden");
+            if (fallbackText) {
+                fallbackText.textContent =
+                    "El modelo de visión aún no está disponible en este equipo. Puedes continuar la consulta abajo en el asistente.";
+            }
+            fallbackBox?.classList.remove("hidden");
+            return;
+        }
+
+        if (!res.ok) {
+            if (errEl) errEl.textContent = data.detail || "No se pudo analizar la imagen.";
+            return;
+        }
+
+        const vision = data.vision || {};
+        const diag = data.diagnosis || {};
+        const confNum = Number(vision.confidence ?? 0);
+        const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
+
+        emptyBox?.classList.add("hidden");
+        resultBox?.classList.remove("hidden");
+        document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
+        document.getElementById("resConf").textContent = `${confPct}%`;
+        document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
+        document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
+        document.getElementById("resCitation").textContent = diag.citation || "";
+
+        const warnEl = document.getElementById("resWarn");
+        if (warnEl) {
+            if (vision.low_confidence || diag.needs_triage) {
+                warnEl.textContent = "Confianza baja o muestra ambigua: responde las preguntas de triaje abajo.";
+                warnEl.classList.remove("hidden");
+            } else {
+                warnEl.classList.add("hidden");
+            }
+        }
+
+        const qList = document.getElementById("resQuestions");
+        if (qList) {
+            qList.innerHTML = "";
+            (diag.triage_questions || []).forEach((q) => {
+                const li = document.createElement("li");
+                li.textContent = q;
+                qList.appendChild(li);
+            });
+        }
+
+        if (diag.conversation_id) {
+            activeConversationId = diag.conversation_id;
+            await loadConversations(activeConversationId);
+        }
+
+        if (token && vision.label) {
+            await fetch(`${API}/session/history`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...authHeaders() },
+                body: JSON.stringify({
+                    filename: data.filename || file.name,
+                    predicted_label: vision.label,
+                    confidence: confNum,
+                }),
+            });
+        }
+    } finally {
+        isDiagnosing = false;
+        if (diagSubmitBtn) diagSubmitBtn.disabled = false;
     }
 });
 
@@ -482,7 +509,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
 document.getElementById("chatMessage")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        document.getElementById("chatForm")?.requestSubmit();
+        if (!isSendingChat) document.getElementById("chatForm")?.requestSubmit();
     }
 });
 
@@ -490,6 +517,8 @@ stopChatBtn?.addEventListener("click", () => streamController?.abort());
 
 document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isSendingChat) return;
+
     const input = document.getElementById("chatMessage");
     const message = input?.value.trim() || "";
     if (!message) return;
@@ -504,6 +533,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
         intent: "pensando...",
     });
 
+    isSendingChat = true;
     streamController = new AbortController();
     chatStatus?.classList.remove("hidden");
     stopChatBtn?.classList.remove("hidden");
@@ -568,11 +598,9 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             if (headerStrong) {
                 headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
             }
-            if (doneMeta.citation && assistantSlot?.div) {
-                const details = document.createElement("details");
-                details.className = "citation-box";
-                details.innerHTML = `<summary>Referencia</summary><p>${escapeHtml(doneMeta.citation)}</p>`;
-                assistantSlot.div.appendChild(details);
+            if (doneMeta.citation && assistantSlot?.div && !assistantSlot.div.querySelector(".citation-box")) {
+                const details = buildCitationDetails(doneMeta.citation);
+                if (details) assistantSlot.div.appendChild(details);
             }
             if (token && activeConversationId) await loadConversations(activeConversationId);
         }
@@ -581,6 +609,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
         if (err?.name === "AbortError") {
             const stopped = `${fullReply}\n\n*(Generación detenida por el usuario.)*`;
             if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(stopped);
+            localHistory.push({ role: "assistant", content: stopped, intent: "" });
         } else {
             const fallbackRes = await fetch(`${API}/chat`, {
                 method: "POST",
@@ -594,10 +623,16 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             const fallbackData = await safeJson(fallbackRes);
             fullReply = fallbackData.reply || fallbackData.detail || "No se pudo completar la consulta.";
             if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(fullReply);
+            if (fallbackData.citation && assistantSlot?.div && !assistantSlot.div.querySelector(".citation-box")) {
+                const details = buildCitationDetails(fallbackData.citation);
+                if (details) assistantSlot.div.appendChild(details);
+            }
             if (fallbackData.conversation_id) activeConversationId = fallbackData.conversation_id;
+            localHistory.push({ role: "assistant", content: fullReply, intent: fallbackData.intent || "" });
             await loadConversations(activeConversationId);
         }
     } finally {
+        isSendingChat = false;
         streamController = null;
         chatStatus?.classList.add("hidden");
         stopChatBtn?.classList.add("hidden");
