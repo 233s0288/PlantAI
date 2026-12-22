@@ -1,3 +1,4 @@
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 import sqlite3
@@ -28,9 +29,34 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _normalize_user(username: str) -> str:
+    return (username or "").strip().lower()
+
+
+def _normalize_intent(intent: str | None) -> str | None:
+    if intent is None:
+        return None
+    cleaned = intent.strip()
+    return cleaned or None
+
+
 class ConversationMemory:
     def __init__(self, db_path: Path = DB_PATH) -> None:
         self.db_path = Path(db_path)
+
+    def _ensure_column(
+        self,
+        conn: sqlite3.Connection,
+        table: str,
+        column: str,
+        col_def: str,
+    ) -> None:
+        columns = {
+            row["name"]
+            for row in conn.execute(f"PRAGMA table_info({table})").fetchall()
+        }
+        if column not in columns:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
 
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -63,6 +89,8 @@ class ConversationMemory:
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
             )
             """)
+        self._ensure_column(conn, "conversation_messages", "intent", "TEXT")
+        self._ensure_column(conn, "conversation_messages", "citation", "TEXT")
         conn.commit()
         return conn
 
@@ -72,40 +100,40 @@ class ConversationMemory:
         conversation_id: int | None = None,
         seed_title: str = "Consulta de tomate",
     ) -> dict:
-        user = username.strip().lower()
+        user = _normalize_user(username)
         now = _now_iso()
         title = (seed_title or "Consulta de tomate").strip()[
             :60
         ] or "Consulta de tomate"
 
-        with self._connect() as conn:
-            if conversation_id is not None:
-                row = conn.execute(
-                    "SELECT * FROM conversations WHERE id = ? AND username = ?",
-                    (conversation_id, user),
-                ).fetchone()
-                if row is not None:
-                    return self._row_to_conv(row)
+        with closing(self._connect()) as conn:
+            with conn:
+                if conversation_id is not None:
+                    row = conn.execute(
+                        "SELECT * FROM conversations WHERE id = ? AND username = ?",
+                        (conversation_id, user),
+                    ).fetchone()
+                    if row is not None:
+                        return self._row_to_conv(row)
 
-            cur = conn.execute(
-                """
-                INSERT INTO conversations (
-                    username, title, active_intent, confidence,
-                    answered_triage_json, collected_facts_json, created_at, updated_at
-                ) VALUES (?, ?, NULL, NULL, '[]', '{}', ?, ?)
-                """,
-                (user, title, now, now),
-            )
-            conn.commit()
-            row = conn.execute(
-                "SELECT * FROM conversations WHERE id = ?",
-                (cur.lastrowid,),
-            ).fetchone()
-            return self._row_to_conv(row)
+                cur = conn.execute(
+                    """
+                    INSERT INTO conversations (
+                        username, title, active_intent, confidence,
+                        answered_triage_json, collected_facts_json, created_at, updated_at
+                    ) VALUES (?, ?, NULL, NULL, '[]', '{}', ?, ?)
+                    """,
+                    (user, title, now, now),
+                )
+                row = conn.execute(
+                    "SELECT * FROM conversations WHERE id = ?",
+                    (cur.lastrowid,),
+                ).fetchone()
+                return self._row_to_conv(row)
 
     def get_conversation(self, username: str, conversation_id: int) -> dict | None:
-        user = username.strip().lower()
-        with self._connect() as conn:
+        user = _normalize_user(username)
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT * FROM conversations WHERE id = ? AND username = ?",
                 (conversation_id, user),
@@ -113,8 +141,8 @@ class ConversationMemory:
         return self._row_to_conv(row) if row else None
 
     def list_conversations(self, username: str, limit: int = 25) -> list[dict]:
-        user = username.strip().lower()
-        with self._connect() as conn:
+        user = _normalize_user(username)
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 """
                 SELECT * FROM conversations
@@ -132,8 +160,8 @@ class ConversationMemory:
         conversation_id: int,
         limit: int = 12,
     ) -> list[dict]:
-        user = username.strip().lower()
-        with self._connect() as conn:
+        user = _normalize_user(username)
+        with closing(self._connect()) as conn:
             owner = conn.execute(
                 "SELECT id FROM conversations WHERE id = ? AND username = ?",
                 (conversation_id, user),
@@ -161,22 +189,37 @@ class ConversationMemory:
         intent: str | None = None,
         citation: str | None = None,
     ) -> None:
-        user = username.strip().lower()
+        user = _normalize_user(username)
+        normalized_intent = _normalize_intent(intent)
         now = _now_iso()
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO conversation_messages (
-                    conversation_id, username, role, content, intent, citation, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (conversation_id, user, role, content, intent, citation, now),
-            )
-            conn.execute(
-                "UPDATE conversations SET updated_at = ? WHERE id = ? AND username = ?",
-                (now, conversation_id, user),
-            )
-            conn.commit()
+        with closing(self._connect()) as conn:
+            with conn:
+                owner = conn.execute(
+                    "SELECT id FROM conversations WHERE id = ? AND username = ?",
+                    (conversation_id, user),
+                ).fetchone()
+                if owner is None:
+                    return
+                conn.execute(
+                    """
+                    INSERT INTO conversation_messages (
+                        conversation_id, username, role, content, intent, citation, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        conversation_id,
+                        user,
+                        role,
+                        content,
+                        normalized_intent,
+                        citation,
+                        now,
+                    ),
+                )
+                conn.execute(
+                    "UPDATE conversations SET updated_at = ? WHERE id = ? AND username = ?",
+                    (now, conversation_id, user),
+                )
 
     def update_state(
         self,
@@ -189,33 +232,34 @@ class ConversationMemory:
         facts: dict,
         title: str | None = None,
     ) -> None:
-        user = username.strip().lower()
+        user = _normalize_user(username)
+        normalized_intent = _normalize_intent(active_intent)
         now = _now_iso()
-        with self._connect() as conn:
-            sql = """
-                UPDATE conversations
-                SET {title_clause}active_intent = ?, confidence = ?,
-                    answered_triage_json = ?, collected_facts_json = ?, updated_at = ?
-                WHERE id = ? AND username = ?
-            """
-            params: list = []
-            title_clause = ""
-            if title:
-                title_clause = "title = ?, "
-                params.append(title[:60])
-            params.extend(
-                [
-                    active_intent,
-                    confidence,
-                    json.dumps(answered_questions[-20:], ensure_ascii=False),
-                    json.dumps(facts, ensure_ascii=False),
-                    now,
-                    conversation_id,
-                    user,
-                ]
-            )
-            conn.execute(sql.format(title_clause=title_clause), params)
-            conn.commit()
+        with closing(self._connect()) as conn:
+            with conn:
+                sql = """
+                    UPDATE conversations
+                    SET {title_clause}active_intent = ?, confidence = ?,
+                        answered_triage_json = ?, collected_facts_json = ?, updated_at = ?
+                    WHERE id = ? AND username = ?
+                """
+                params: list = []
+                title_clause = ""
+                if title:
+                    title_clause = "title = ?, "
+                    params.append(title[:60])
+                params.extend(
+                    [
+                        normalized_intent,
+                        confidence,
+                        json.dumps(answered_questions[-20:], ensure_ascii=False),
+                        json.dumps(facts, ensure_ascii=False),
+                        now,
+                        conversation_id,
+                        user,
+                    ]
+                )
+                conn.execute(sql.format(title_clause=title_clause), params)
 
     @staticmethod
     def is_followup(message: str) -> bool:
@@ -232,30 +276,30 @@ class ConversationMemory:
         return data
 
 
-def rename_conversation(conn, user_id: int, conv_id: int, title: str) -> bool:
+def rename_conversation(conn, username: str, conv_id: int, title: str) -> bool:
     clean = (title or "").strip()[:120]
-    if not clean:
+    user = _normalize_user(username)
+    if not clean or not user:
         return False
     cur = conn.execute(
         """
         UPDATE conversations
-        SET title = ?, updated_at = CURRENT_TIMESTAMP
-        WHERE id = ? AND user_id = ?
+        SET title = ?, updated_at = ?
+        WHERE id = ? AND username = ?
         """,
-        (clean, conv_id, user_id),
+        (clean, _now_iso(), conv_id, user),
     )
     conn.commit()
     return cur.rowcount > 0
 
 
-def delete_conversation(conn, user_id: int, conv_id: int) -> bool:
-    conn.execute(
-        "DELETE FROM conversation_messages WHERE conversation_id = ?",
-        (conv_id,),
-    )
+def delete_conversation(conn, username: str, conv_id: int) -> bool:
+    user = _normalize_user(username)
+    if not user:
+        return False
     cur = conn.execute(
-        "DELETE FROM conversations WHERE id = ? AND user_id = ?",
-        (conv_id, user_id),
+        "DELETE FROM conversations WHERE id = ? AND username = ?",
+        (conv_id, user),
     )
     conn.commit()
     return cur.rowcount > 0

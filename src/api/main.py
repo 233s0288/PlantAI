@@ -74,19 +74,16 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
         confidence_threshold=threshold,
     )
 
-    result = {
-        **nlp_result,
-        "intent": composed["intent"],
-        "reply": composed["reply"],
-        "citation": composed["citation"],
-        "needs_triage": composed["needs_triage"],
-        "triage_questions": composed["triage_questions"],
-        "facts": composed["facts"],
-        "conversation_id": conv["id"] if conv else None,
-    }
+    final_intent = composed["intent"]
+    final_reply = composed["reply"]
+    final_citation = composed["citation"]
+    final_needs_triage = composed["needs_triage"]
+    final_triage_questions = composed["triage_questions"]
+    final_confidence = composed["confidence"]
+    vision_context = None
 
     if req.vision_label is not None:
-        result["vision_context"] = {
+        vision_context = {
             "label": req.vision_label,
             "confidence": req.vision_confidence,
         }
@@ -95,17 +92,36 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
                 nlp_result.get("intent") == "consulta_general"
                 or nlp_result.get("confidence", 0.0) < 0.45
             ):
-                doc = get_doc_by_id(req.vision_label)
-                result["intent"] = req.vision_label
-                result["reply"] = doc.get("body", result.get("reply", ""))
-                result["citation"] = doc.get("source", result.get("citation", ""))
-                result["needs_triage"] = False
-                result["triage_questions"] = []
-        result.pop("suggested_intent", None)
+                doc = get_doc_by_id(req.vision_label) or {}
+                final_intent = req.vision_label
+                final_reply = doc.get("body", final_reply)
+                final_citation = doc.get("source", final_citation)
+                final_needs_triage = False
+                final_triage_questions = []
+                final_confidence = req.vision_confidence
+
+    result = {
+        **nlp_result,
+        "intent": final_intent,
+        "reply": final_reply,
+        "citation": final_citation,
+        "needs_triage": final_needs_triage,
+        "triage_questions": final_triage_questions,
+        "facts": composed["facts"],
+        "conversation_id": conv["id"] if conv else None,
+        "confidence": final_confidence,
+    }
+    if vision_context is not None:
+        result["vision_context"] = vision_context
+    result.pop("suggested_intent", None)
 
     if username and conv:
         conversation_memory.append_message(
-            username, conv["id"], "user", req.message, intent=result["intent"]
+            username,
+            conv["id"],
+            "user",
+            req.message,
+            intent=nlp_result.get("intent"),
         )
         conversation_memory.append_message(
             username,
@@ -119,7 +135,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             username,
             conv["id"],
             active_intent=result["intent"],
-            confidence=composed["confidence"],
+            confidence=final_confidence,
             answered_questions=composed["answered_triage"],
             facts=composed["facts"],
             title=req.message if not history_rows else None,
@@ -182,6 +198,7 @@ async def chat_stream(
 async def diagnose(
     file: UploadFile = File(...),
     message: str = Form("Diagnóstico visual de la muestra enviada"),
+    conversation_id: int | None = Form(default=None),
     authorization: str | None = Header(default=None),
 ) -> dict:
     image_bytes = await file.read()
@@ -201,6 +218,7 @@ async def diagnose(
     chat_result = _run_chat_turn(
         ChatRequest(
             message=message,
+            conversation_id=conversation_id,
             vision_label=vision_result["label"],
             vision_confidence=vision_result["confidence"],
         ),
