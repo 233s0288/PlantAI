@@ -1,24 +1,52 @@
+import re
+
 from src.triage.rag import get_doc_by_id
 from src.triage.recommendations import get_recommendation
-
-DISEASE_LABELS = {
-    "tizon_temprano": "tizón temprano",
-    "mancha_gris": "mancha gris",
-    "marchitez_por_fusarium": "marchitez por Fusarium",
-    "polvillo_o_cenicilla": "polvillo o cenicilla",
-    "consulta_general": "consulta general",
-}
 
 THANKS_MESSAGES = {
     "gracias",
     "muchas gracias",
+    "mil gracias",
     "ok",
     "okey",
     "okay",
     "va",
     "listo",
     "entendido",
+    "perfecto",
+    "sale",
+    "ya quedó",
+    "ya quedo",
 }
+
+CROP_PIVOT_PATTERNS = (
+    r"\bhablemos del?\s+(chile|ají|aji|tomate|jitomate)\b",
+    r"\bcamb(?:ia|iemos|io)\s+(?:a|de)?\s*(?:cultivo|tema|planta)?\b",
+    r"\bahora\s+(?:es|con|en)\s+(chile|tomate|jitomate)\b",
+    r"\botro\s+(?:cultivo|lote|caso)\b",
+)
+
+RESET_PATTERNS = (
+    "empezar de cero",
+    "empezamos de cero",
+    "reiniciar",
+    "reset",
+    "nueva consulta",
+    "olvida lo anterior",
+)
+
+OFFTOPIC_PATTERNS = (
+    "chiste",
+    "futbol",
+    "fútbol",
+    "película",
+    "pelicula",
+    "bitcoin",
+    "cripto",
+    "horóscopo",
+    "horoscopo",
+    "receta de pastel",
+)
 
 FACT_TOKENS = {
     "posicion": (
@@ -71,6 +99,76 @@ def extract_facts(message: str, current_facts: dict | None = None) -> dict:
     return facts
 
 
+def _normalize_thanks(msg_clean: str) -> bool:
+    if msg_clean in THANKS_MESSAGES:
+        return True
+    tokens = set(re.findall(r"[a-záéíóúñ]+", msg_clean))
+    return (
+        bool(tokens)
+        and tokens.issubset(
+            {
+                "ok",
+                "okey",
+                "okay",
+                "gracias",
+                "muchas",
+                "mil",
+                "ya",
+                "quedo",
+                "quedó",
+                "listo",
+                "va",
+                "bien",
+                "jaja",
+                "jajaja",
+            }
+        )
+        and len(tokens) <= 5
+    )
+
+
+def _detect_crop_pivot(msg_low: str) -> str | None:
+    if any(p in msg_low for p in RESET_PATTERNS):
+        return "__reset__"
+    for pat in CROP_PIVOT_PATTERNS:
+        m = re.search(pat, msg_low)
+        if m:
+            crop = m.group(1) if m.lastindex else ""
+            if crop in ("chile", "ají", "aji"):
+                return "chile"
+            if crop in ("tomate", "jitomate"):
+                return "tomate"
+            return "__reset__"
+    if re.search(r"\b(chile|ají|aji)\b", msg_low) and any(
+        w in msg_low
+        for w in ("hablar", "ver", "revisar", "consultar", "diagnóstico", "diagnostico")
+    ):
+        return "chile"
+    return None
+
+
+def _is_offtopic(msg_low: str) -> bool:
+    agri_hints = (
+        "hoja",
+        "tallo",
+        "fruto",
+        "raíz",
+        "raiz",
+        "riego",
+        "plaga",
+        "hongo",
+        "virus",
+        "dosis",
+        "tizón",
+        "tizon",
+        "chile",
+        "tomate",
+    )
+    return any(p in msg_low for p in OFFTOPIC_PATTERNS) and not any(
+        h in msg_low for h in agri_hints
+    )
+
+
 def _detect_answered_questions(
     history: list[dict],
     current_message: str,
@@ -107,12 +205,13 @@ def _humanize_intent_id(intent: str) -> str:
     return clean.replace("_", " ")
 
 
-def _resolve_disease_label(intent: str) -> str:
+def _resolve_disease_label(intent: str, doc: dict | None = None) -> str:
+    doc = doc if doc is not None else (get_doc_by_id(intent) or {})
+    if doc.get("disease"):
+        return str(doc["disease"]).strip()
     rec = get_recommendation(intent) or {}
-    if intent in DISEASE_LABELS:
-        return DISEASE_LABELS[intent]
     if rec.get("disease"):
-        return rec["disease"]
+        return str(rec["disease"]).strip()
     return _humanize_intent_id(intent)
 
 
@@ -174,11 +273,48 @@ def compose_turn(
     confidence = float(nlp_result.get("confidence", 0.0) or 0.0)
 
     msg_clean = (message or "").strip().lower()
-    is_thanks = msg_clean in THANKS_MESSAGES
 
+    # 1. Cambio de cultivo o reinicio explícito
+    pivot = _detect_crop_pivot(msg_clean)
+    if pivot is not None:
+        crop_msg = (
+            "Entendido, cambiamos a **chile**. ¿Qué síntomas notas (hojas, brotes, tallo o frutos) o quieres subir una foto en `/diagnose`?"
+            if pivot == "chile"
+            else (
+                "Entendido, cambiamos a **tomate**. ¿Qué síntomas notas o quieres subir una foto en `/diagnose`?"
+                if pivot == "tomate"
+                else "Listo, reiniciamos el caso. ¿Qué cultivo estás revisando y qué síntomas presenta?"
+            )
+        )
+        return {
+            "intent": "consulta_general",
+            "confidence": 1.0,
+            "needs_triage": True,
+            "reply": crop_msg,
+            "citation": "Sin ficha registrada",
+            "triage_questions": ["¿En qué parte de la planta notas el problema?"],
+            "facts": {},
+            "answered_triage": [],
+        }
+
+    # 2. Mensaje fuera de alcance agrícola
+    if _is_offtopic(msg_clean):
+        return {
+            "intent": prev_intent or "consulta_general",
+            "confidence": confidence,
+            "needs_triage": False,
+            "reply": "Solo puedo ayudarte con consultas, triaje y manejo de **tomate** y **chile** (síntomas, fotos en `/diagnose` o referencias de manejo).",
+            "citation": "Sin ficha registrada",
+            "triage_questions": [],
+            "facts": facts,
+            "answered_triage": answered,
+        }
+
+    # 3. Cierre / agradecimiento (incluye "okey muchas gracias", "ya quedó jaja", etc.)
+    is_thanks = _normalize_thanks(msg_clean)
     if is_thanks and prev_intent and prev_intent != "consulta_general":
-        label_es = _resolve_disease_label(prev_intent)
         doc_prev = get_doc_by_id(prev_intent) or {}
+        label_es = _resolve_disease_label(prev_intent, doc_prev)
         citation_prev = (
             doc_prev.get("source")
             or nlp_result.get("citation")
@@ -234,7 +370,7 @@ def compose_turn(
         doc.get("triage_questions") or nlp_result.get("triage_questions") or []
     )
 
-    label_es = _resolve_disease_label(intent)
+    label_es = _resolve_disease_label(intent, doc)
     rec = get_recommendation(intent) or {}
 
     msg_low = (message or "").lower()
