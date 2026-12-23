@@ -115,7 +115,7 @@ def cargar_conjuntos_de_datos(
             )
         return datos_entrenamiento, datos_validacion, list(datos_entrenamiento.classes)
 
-    # Opción 2: una sola carpeta con subcarpetas por enfermedad
+    # Opción 2: una sola carpeta con subcarpetas por enfermedad (división estratificada)
     datos_base = datasets.ImageFolder(carpeta_datos)
     if len(datos_base.classes) < 2:
         raise ValueError(
@@ -123,19 +123,9 @@ def cargar_conjuntos_de_datos(
             f"Encontradas: {datos_base.classes}"
         )
 
-    indices = list(range(len(datos_base)))
-    generador = random.Random(semilla)
-    generador.shuffle(indices)
-
-    cantidad_validacion = max(1, int(len(indices) * proporcion_validacion))
-    cantidad_entrenamiento = len(indices) - cantidad_validacion
-    if cantidad_entrenamiento < 1:
-        raise ValueError(
-            "No hay suficientes imágenes para dividir entre entrenamiento y validación."
-        )
-
-    indices_entrenamiento = indices[:cantidad_entrenamiento]
-    indices_validacion = indices[cantidad_entrenamiento:]
+    indices_entrenamiento, indices_validacion = dividir_indices_estratificado(
+        datos_base.targets, proporcion_validacion, semilla
+    )
 
     datos_entrenamiento = SubconjuntoTransformado(
         Subset(datos_base, indices_entrenamiento), tf_entrenamiento
@@ -144,6 +134,63 @@ def cargar_conjuntos_de_datos(
         Subset(datos_base, indices_validacion), tf_validacion
     )
     return datos_entrenamiento, datos_validacion, list(datos_base.classes)
+
+
+def dividir_indices_estratificado(
+    etiquetas: list[int], proporcion_validacion: float, semilla: int
+) -> tuple[list[int], list[int]]:
+    """Divide índices por clase para que ninguna enfermedad se quede solo en validación."""
+    generador = random.Random(semilla)
+    por_clase: dict[int, list[int]] = {}
+    for indice, etiqueta in enumerate(etiquetas):
+        por_clase.setdefault(etiqueta, []).append(indice)
+
+    indices_entrenamiento: list[int] = []
+    indices_validacion: list[int] = []
+
+    for indices_clase in por_clase.values():
+        generador.shuffle(indices_clase)
+        if len(indices_clase) <= 1:
+            # Si solo hay 1 imagen, se deja en entrenamiento para que el modelo la vea
+            indices_entrenamiento.extend(indices_clase)
+            continue
+        cantidad_val = max(1, int(round(len(indices_clase) * proporcion_validacion)))
+        cantidad_val = min(cantidad_val, len(indices_clase) - 1)
+        indices_validacion.extend(indices_clase[:cantidad_val])
+        indices_entrenamiento.extend(indices_clase[cantidad_val:])
+
+    if not indices_entrenamiento or not indices_validacion:
+        raise ValueError(
+            "No hay suficientes imágenes para dividir entre entrenamiento y validación."
+        )
+
+    return indices_entrenamiento, indices_validacion
+
+
+def obtener_etiquetas_dataset(conjunto: Dataset) -> list[int]:
+    """Obtiene la lista de etiquetas numéricas desde ImageFolder o SubconjuntoTransformado."""
+    if isinstance(conjunto, SubconjuntoTransformado):
+        sub = conjunto.subconjunto
+        if isinstance(sub.dataset, datasets.ImageFolder):
+            return [sub.dataset.targets[i] for i in sub.indices]
+    if isinstance(conjunto, datasets.ImageFolder):
+        return list(conjunto.targets)
+    return []
+
+
+def calcular_pesos_clases(
+    etiquetas: list[int], cantidad_clases: int, dispositivo: torch.device
+) -> torch.Tensor:
+    """Calcula pesos suaves (1 / sqrt(conteo)) para equilibrar clases grandes y pequeñas."""
+    conteos = [0] * cantidad_clases
+    for etiqueta in etiquetas:
+        if 0 <= etiqueta < cantidad_clases:
+            conteos[etiqueta] += 1
+
+    pesos_brutos = [1.0 / (max(1, c) ** 0.5) for c in conteos]
+    promedio = sum(pesos_brutos) / max(1, len(pesos_brutos))
+    pesos_normalizados = [p / promedio for p in pesos_brutos]
+    return torch.tensor(pesos_normalizados, dtype=torch.float32, device=dispositivo)
 
 
 def avisar_clases_sin_ficha(clases: list[str]) -> None:
@@ -229,6 +276,11 @@ def leer_argumentos() -> argparse.Namespace:
     lector.add_argument("--val-split", type=float, default=0.2)
     lector.add_argument("--confidence-threshold", type=float, default=0.70)
     lector.add_argument("--freeze-backbone", action="store_true")
+    lector.add_argument(
+        "--sin-pesos-clases",
+        action="store_true",
+        help="Desactiva el balanceo automático por clase en la función de pérdida.",
+    )
     lector.add_argument("--seed", type=int, default=42)
     return lector.parse_args()
 
@@ -269,7 +321,18 @@ def main() -> None:
     modelo = crear_modelo(
         argumentos.arch, len(clases), argumentos.freeze_backbone
     ).to(dispositivo)
-    funcion_perdida = nn.CrossEntropyLoss()
+
+    if argumentos.sin_pesos_clases:
+        funcion_perdida = nn.CrossEntropyLoss()
+        print("Pesos por clase: desactivados")
+    else:
+        etiquetas_train = obtener_etiquetas_dataset(datos_entrenamiento)
+        pesos_clases = calcular_pesos_clases(
+            etiquetas_train, len(clases), dispositivo
+        )
+        funcion_perdida = nn.CrossEntropyLoss(weight=pesos_clases)
+        print("Pesos por clase: activados (balanceo automático)")
+
     parametros_entrenables = [p for p in modelo.parameters() if p.requires_grad]
     optimizador = torch.optim.Adam(parametros_entrenables, lr=argumentos.lr)
 
