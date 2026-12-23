@@ -77,6 +77,11 @@ def extract_facts(message: str, current_facts: dict | None = None) -> dict:
     facts = dict(current_facts or {})
     low = (message or "").lower()
 
+    if "jitomate" in low or "tomate" in low:
+        facts["cultivo"] = "tomate"
+    elif re.search(r"\b(chile|ají|aji)\b", low):
+        facts["cultivo"] = "chile"
+
     if any(k in low for k in ("hojas bajas", "hojas inferiores", "de abajo", "abajo")):
         facts["posicion"] = "hojas inferiores"
     elif any(k in low for k in ("brotes nuevos", "arriba", "superiores")):
@@ -169,6 +174,73 @@ def _is_offtopic(msg_low: str) -> bool:
     )
 
 
+def _chile_symptom_guidance(msg_low: str) -> tuple[str | None, str | None]:
+    if any(
+        k in msg_low
+        for k in (
+            "insecto",
+            "insectos",
+            "bicho",
+            "bichos",
+            "plaga",
+            "mosquita",
+            "mosca",
+            "pulgón",
+            "pulgon",
+            "trips",
+            "araña",
+            "arana",
+            "gusano",
+            "picudo",
+        )
+    ):
+        return (
+            "En **chile**, cuando hay muchos insectos conviene ubicar el grupo antes de aplicar:\n"
+            "- **Mosca blanca** (`chile_mosca_blanca`): insectos blancos pequeños en el envés que vuelan al mover la planta.\n"
+            "- **Pulgones** (`chile_pulgones`): colonias en brotes tiernos, a veces con melaza pegajosa.\n"
+            "- **Trips** (`chile_trips`): insectos muy delgados y rápidos; raspan hojas o deforman brotes.\n"
+            "- **Araña roja** (`chile_arana_roja`): ácaros diminutos con punteado claro o telaraña fina.\n\n"
+            "**Siguiente paso:** indícame color, ubicación o si hay daño en fruto, o sube una foto en `/diagnose`.",
+            "¿De qué color o tamaño son los insectos y en qué parte del chile se concentran?",
+        )
+    if any(
+        k in msg_low
+        for k in ("secó", "seco", "seca", "marchit", "triste", "caída", "caida")
+    ):
+        return (
+            "En **chile**, si la planta se seca o marchita conviene descartar raíz, cuello y patógenos vasculares:\n"
+            "- **Verticillium** (`chile_verticillium`): marchitez progresiva o en un lado del tallo.\n"
+            "- **Nemátodos** (`chile_nematodos_meloidogyne`): plantas débiles con agallas o nódulos en raíz.\n"
+            "- **Humedad / cuello**: revisar si hay pudrición en la base o sustrato encharcado/seco.\n\n"
+            "**Siguiente paso:** revisa si el tallo está oscurecido por dentro o si la raíz tiene nódulos.",
+            "¿La marchitez es en toda la planta o por ramas, y cómo se ve la base del tallo o la raíz?",
+        )
+    return None, None
+
+
+def _extract_chile_management_sections(body: str) -> list[str]:
+    if not body:
+        return []
+    headings = (
+        "Tratamiento biológico",
+        "Tratamiento físico",
+        "Tratamiento químico",
+        "Manejo",
+    )
+    sections: list[str] = []
+    for heading in headings:
+        pattern = (
+            rf"(?im)^[\s\-*]*\*\*{re.escape(heading)}:\*\*\s*(.+?)"
+            r"(?=^\s*[-*]?\s*\*\*[^*]+:\*\*|\Z)"
+        )
+        match = re.search(pattern, body, flags=re.S | re.M)
+        if match:
+            text = re.sub(r"\s+", " ", match.group(1)).strip()
+            if text:
+                sections.append(f"**{heading}:** {text}")
+    return sections
+
+
 def _detect_answered_questions(
     history: list[dict],
     current_message: str,
@@ -242,7 +314,6 @@ def _already_showed_doc(history: list[dict], intent: str, label_es: str) -> bool
             if msg_intent == intent:
                 return True
             continue
-        # Fallback solo para mensajes antiguos en SQLite sin intent persistido
         if (
             intent != "consulta_general"
             and label_es.lower() in (m.get("content") or "").lower()
@@ -277,6 +348,7 @@ def compose_turn(
     # 1. Cambio de cultivo o reinicio explícito
     pivot = _detect_crop_pivot(msg_clean)
     if pivot is not None:
+        new_facts = {"cultivo": pivot} if pivot in ("chile", "tomate") else {}
         crop_msg = (
             "Entendido, cambiamos a **chile**. ¿Qué síntomas notas (hojas, brotes, tallo o frutos) o quieres subir una foto en `/diagnose`?"
             if pivot == "chile"
@@ -293,7 +365,7 @@ def compose_turn(
             "reply": crop_msg,
             "citation": "Sin ficha registrada",
             "triage_questions": ["¿En qué parte de la planta notas el problema?"],
-            "facts": {},
+            "facts": new_facts,
             "answered_triage": [],
         }
 
@@ -310,7 +382,7 @@ def compose_turn(
             "answered_triage": answered,
         }
 
-    # 3. Cierre / agradecimiento (incluye "okey muchas gracias", "ya quedó jaja", etc.)
+    # 3. Cierre / agradecimiento
     is_thanks = _normalize_thanks(msg_clean)
     if is_thanks and prev_intent and prev_intent != "consulta_general":
         doc_prev = get_doc_by_id(prev_intent) or {}
@@ -342,6 +414,7 @@ def compose_turn(
         and prev_intent != "consulta_general"
         and predicted == "consulta_general"
         and confidence < 0.60
+        and facts.get("cultivo") == (get_doc_by_id(prev_intent) or {}).get("crop")
     ):
         intent = prev_intent
         needs_triage = False
@@ -351,9 +424,14 @@ def compose_turn(
             nlp_result.get("needs_triage", intent == "consulta_general")
         )
 
-    is_chile_context = str(intent).startswith("chile_") or str(
-        prev_intent or ""
-    ).startswith("chile_")
+    doc = get_doc_by_id(intent) or {}
+    doc_crop = str(doc.get("crop") or "").lower()
+    is_chile_context = (
+        doc_crop == "chile"
+        or facts.get("cultivo") == "chile"
+        or str(intent).startswith("chile_")
+    )
+
     if (
         not is_chile_context
         and facts.get("posicion") == "hojas inferiores"
@@ -361,9 +439,9 @@ def compose_turn(
         and intent in ("consulta_general", "marchitez_por_fusarium")
     ):
         intent = "tizon_temprano"
+        doc = get_doc_by_id(intent) or {}
         needs_triage = False
 
-    doc = get_doc_by_id(intent) or {}
     body = (doc.get("body") or nlp_result.get("reply") or "").strip()
     citation = doc.get("source") or nlp_result.get("citation") or "Sin ficha registrada"
     raw_questions = (
@@ -417,15 +495,34 @@ def compose_turn(
         facts_inline = f" *(Datos anotados: {', '.join(parts)})*"
 
     if intent == "consulta_general":
-        intro = (
-            "Hola, revisemos tu cultivo paso a paso."
-            if not history
-            else f"Seguimos acotando el caso{facts_inline}."
-        )
-        summary = (
-            "Revisa si el daño está en hojas bajas o brotes, si hay bordes definidos o exudados, "
-            "y apóyalo con una foto en `/diagnose` antes de aplicar insumos."
-        )
+        if facts.get("cultivo") == "chile":
+            chile_reply, chile_q = _chile_symptom_guidance(msg_clean)
+            if chile_reply:
+                return {
+                    "intent": "consulta_general",
+                    "confidence": confidence,
+                    "needs_triage": True,
+                    "reply": chile_reply,
+                    "citation": "knowledge_base/chile/",
+                    "triage_questions": [chile_q] if chile_q else [],
+                    "facts": facts,
+                    "answered_triage": answered,
+                }
+            intro = f"Seguimos revisando tu planta de **chile**{facts_inline}."
+            summary = (
+                "Indícame si ves manchas, insectos, enrollamiento, daño en fruto o marchitez, "
+                "o sube una foto en `/diagnose`."
+            )
+        else:
+            intro = (
+                "Hola, revisemos tu cultivo paso a paso."
+                if not history
+                else f"Seguimos acotando el caso{facts_inline}."
+            )
+            summary = (
+                "Revisa si el daño está en hojas bajas o brotes, si hay bordes definidos o exudados, "
+                "y apóyalo con una foto en `/diagnose` antes de aplicar insumos."
+            )
         reply = f"{intro}\n\n{summary}"
         if remaining_questions:
             reply += f"\n\n**Siguiente paso:** {remaining_questions[0]}"
@@ -440,16 +537,24 @@ def compose_turn(
             if table_md:
                 sections.append(f"**Opciones referenciales (INTA):**\n{table_md}")
             else:
-                sections.append(
-                    "**Opciones referenciales (INTA):** sin control químico recomendado en el cuadro."
-                )
+                chile_sections = _extract_chile_management_sections(body)
+                if chile_sections:
+                    sections.extend(chile_sections)
+                else:
+                    sections.append(
+                        "**Manejo referencial:** sin tabla química registrada; revisar ficha y etiqueta local."
+                    )
             safety = rec.get("safety_note")
             if safety:
                 sections.append(f"> {safety}")
+            elif doc_crop == "chile" and citation != "Sin ficha registrada":
+                sections.append(
+                    f"> Verificar registro fitosanitario, etiqueta/marbete local, EPP y carencia ({citation})."
+                )
         if is_worsen_q:
             sections.append(
-                "**Si empeora:** avanza la defoliación desde la base, se comprometen tallos y frutos "
-                "y cae el rendimiento; confirma con muestra o asesoría técnica antes de repetir aplicaciones."
+                "**Si empeora:** avanza el daño a tejido sano, tallos o frutos y cae el rendimiento; "
+                "confirma con muestra o asesoría técnica antes de repetir aplicaciones."
             )
         reply = "\n\n".join(sections)
 
@@ -460,8 +565,9 @@ def compose_turn(
         )
 
     else:
+        agent_note = f" (*{doc['agent']}*)" if doc.get("agent") else ""
         intro = (
-            f"La hipótesis más compatible es **{label_es}**{facts_inline} "
+            f"La hipótesis más compatible es **{label_es}**{agent_note}{facts_inline} "
             "(orientación local; no sustituye diagnóstico de laboratorio)."
         )
         reply = f"{intro}\n\n{body}".strip()
