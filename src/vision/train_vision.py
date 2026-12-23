@@ -15,13 +15,13 @@ CARPETA_DATOS_POR_DEFECTO = CARPETA_RAIZ / "datasets" / "raw"
 CARPETA_SALIDA_POR_DEFECTO = CARPETA_RAIZ / "models" / "vision"
 CARPETA_FICHAS_TOMATE = CARPETA_RAIZ / "knowledge_base" / "tomate"
 
-# Valores de normalización estándar de ImageNet (deben coincidir con predictor.py)
+# Valores de normalizacion estandar de ImageNet (deben coincidir con predictor.py)
 MEDIA_IMAGENET = [0.485, 0.456, 0.406]
 DESVIACION_IMAGENET = [0.229, 0.224, 0.225]
 
 
 class SubconjuntoTransformado(Dataset):
-    """Aplica transformaciones (aumento de datos o resize) a un subconjunto de imágenes."""
+    """Aplica transformaciones (aumento de datos o resize) a un subconjunto de imagenes."""
 
     def __init__(self, subconjunto: Subset, transformacion: transforms.Compose) -> None:
         self.subconjunto = subconjunto
@@ -40,7 +40,7 @@ class SubconjuntoTransformado(Dataset):
 def crear_transformaciones(
     tamano_imagen: int,
 ) -> tuple[transforms.Compose, transforms.Compose]:
-    """Crea las transformaciones para entrenamiento y validación."""
+    """Crea las transformaciones para entrenamiento y validacion."""
     transformacion_entrenamiento = transforms.Compose(
         [
             transforms.Resize((tamano_imagen, tamano_imagen)),
@@ -97,12 +97,12 @@ def cargar_conjuntos_de_datos(
     proporcion_validacion: float,
     semilla: int,
 ) -> tuple[Dataset, Dataset, list[str]]:
-    """Carga imágenes desde train/ y val/, o divide automáticamente una sola carpeta."""
+    """Carga imagenes desde train/ y val/, o divide automaticamente una sola carpeta."""
     tf_entrenamiento, tf_validacion = crear_transformaciones(tamano_imagen)
     carpeta_train = carpeta_datos / "train"
     carpeta_val = carpeta_datos / "val"
 
-    # Opción 1: el usuario ya separó las imágenes en train/ y val/
+    # Si las imagenes ya vienen separadas en carpetas train/ y val/, las usamos tal cual
     if carpeta_train.is_dir() and carpeta_val.is_dir():
         datos_entrenamiento = datasets.ImageFolder(
             carpeta_train, transform=tf_entrenamiento
@@ -115,7 +115,7 @@ def cargar_conjuntos_de_datos(
             )
         return datos_entrenamiento, datos_validacion, list(datos_entrenamiento.classes)
 
-    # Opción 2: una sola carpeta con subcarpetas por enfermedad (división estratificada)
+    # Si todas las imagenes estan juntas por enfermedad, separamos entrenamiento y validacion automaticamente
     datos_base = datasets.ImageFolder(carpeta_datos)
     if len(datos_base.classes) < 2:
         raise ValueError(
@@ -139,7 +139,7 @@ def cargar_conjuntos_de_datos(
 def dividir_indices_estratificado(
     etiquetas: list[int], proporcion_validacion: float, semilla: int
 ) -> tuple[list[int], list[int]]:
-    """Divide índices por clase para que ninguna enfermedad se quede solo en validación."""
+    """Divide indices por clase para que ninguna enfermedad se quede solo en validacion."""
     generador = random.Random(semilla)
     por_clase: dict[int, list[int]] = {}
     for indice, etiqueta in enumerate(etiquetas):
@@ -161,14 +161,14 @@ def dividir_indices_estratificado(
 
     if not indices_entrenamiento or not indices_validacion:
         raise ValueError(
-            "No hay suficientes imágenes para dividir entre entrenamiento y validación."
+            "No hay suficientes imagenes para dividir entre entrenamiento y validacion."
         )
 
     return indices_entrenamiento, indices_validacion
 
 
 def obtener_etiquetas_dataset(conjunto: Dataset) -> list[int]:
-    """Obtiene la lista de etiquetas numéricas desde ImageFolder o SubconjuntoTransformado."""
+    """Obtiene la lista de etiquetas numericas desde ImageFolder o SubconjuntoTransformado."""
     if isinstance(conjunto, SubconjuntoTransformado):
         sub = conjunto.subconjunto
         if isinstance(sub.dataset, datasets.ImageFolder):
@@ -213,7 +213,7 @@ def ejecutar_epoca(
     dispositivo: torch.device,
     optimizador: torch.optim.Optimizer | None = None,
 ) -> tuple[float, float]:
-    """Ejecuta una vuelta completa (época) de entrenamiento o validación."""
+    """Ejecuta una vuelta completa (epoca) de entrenamiento o validacion."""
     esta_entrenando = optimizador is not None
     modelo.train() if esta_entrenando else modelo.eval()
 
@@ -248,9 +248,9 @@ def ejecutar_epoca(
 
 
 def leer_argumentos() -> argparse.Namespace:
-    """Define las opciones que se pueden pasar por línea de comandos."""
+    """Define las opciones que se pueden pasar por linea de comandos."""
     lector = argparse.ArgumentParser(
-        description="Entrena un clasificador de imágenes compatible con VisionPredictor."
+        description="Entrena un clasificador de imagenes compatible con VisionPredictor."
     )
     lector.add_argument(
         "--data-dir",
@@ -262,7 +262,7 @@ def leer_argumentos() -> argparse.Namespace:
         "--out-dir",
         type=Path,
         default=CARPETA_SALIDA_POR_DEFECTO,
-        help="Carpeta donde se guardarán vision_best.pth y vision_config.json.",
+        help="Carpeta donde se guardaran vision_best.pth y vision_config.json.",
     )
     lector.add_argument(
         "--arch",
@@ -279,7 +279,7 @@ def leer_argumentos() -> argparse.Namespace:
     lector.add_argument(
         "--sin-pesos-clases",
         action="store_true",
-        help="Desactiva el balanceo automático por clase en la función de pérdida.",
+        help="Desactiva el balanceo automatico por clase en la funcion de perdida.",
     )
     lector.add_argument("--seed", type=int, default=42)
     return lector.parse_args()
@@ -292,7 +292,7 @@ def main() -> None:
 
     if not argumentos.data_dir.is_dir():
         raise FileNotFoundError(
-            f"No existe la carpeta de imágenes: {argumentos.data_dir}\n"
+            f"No existe la carpeta de imagenes: {argumentos.data_dir}\n"
             "Crea subcarpetas por clase dentro de datasets/raw/ (ej: datasets/raw/tizon_temprano/)."
         )
 
@@ -308,7 +308,7 @@ def main() -> None:
     avisar_clases_sin_ficha(clases)
     print(
         f"Clases ({len(clases)}): {clases}\n"
-        f"Imágenes entrenamiento: {len(datos_entrenamiento)} | validación: {len(datos_validacion)}"
+        f"Imagenes entrenamiento: {len(datos_entrenamiento)} | validacion: {len(datos_validacion)}"
     )
 
     cargador_entrenamiento = DataLoader(
@@ -331,7 +331,7 @@ def main() -> None:
             etiquetas_train, len(clases), dispositivo
         )
         funcion_perdida = nn.CrossEntropyLoss(weight=pesos_clases)
-        print("Pesos por clase: activados (balanceo automático)")
+        print("Pesos por clase: activados (balanceo automatico)")
 
     parametros_entrenables = [p for p in modelo.parameters() if p.requires_grad]
     optimizador = torch.optim.Adam(parametros_entrenables, lr=argumentos.lr)
@@ -349,12 +349,12 @@ def main() -> None:
         )
 
         print(
-            f"Época {epoca:02d}/{argumentos.epochs:02d} | "
+            f"Epoca {epoca:02d}/{argumentos.epochs:02d} | "
             f"perdida_train={perdida_train:.4f} precision_train={precision_train:.3f} | "
             f"perdida_val={perdida_val:.4f} precision_val={precision_val:.3f}"
         )
 
-        # Guardamos siempre los pesos de la mejor época en validación
+        # Guardamos siempre los pesos de la mejor epoca en validacion
         if precision_val > mejor_precision_val or (
             precision_val == mejor_precision_val and perdida_val < mejor_perdida_val
         ):
@@ -367,7 +367,7 @@ def main() -> None:
     ruta_config = argumentos.out_dir / "vision_config.json"
 
     torch.save(mejores_pesos, ruta_pesos)
-    # Las llaves de este JSON deben quedar en inglés porque así las lee predictor.py
+    # Las llaves de este JSON deben quedar en ingles porque asi las lee predictor.py
     configuracion = {
         "arch": argumentos.arch,
         "img_size": argumentos.img_size,
@@ -381,8 +381,8 @@ def main() -> None:
 
     print(
         f"\nModelo guardado en: {ruta_pesos}\n"
-        f"Configuración guardada en: {ruta_config}\n"
-        f"Mejor precisión en validación: {mejor_precision_val:.3f} (pérdida={mejor_perdida_val:.4f})"
+        f"Configuracion guardada en: {ruta_config}\n"
+        f"Mejor precision en validacion: {mejor_precision_val:.3f} (perdida={mejor_perdida_val:.4f})"
     )
 
 
