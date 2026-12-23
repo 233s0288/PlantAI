@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 from src.conversation.memory import ConversationMemory
+from src.conversation.memory import delete_conversation as db_delete_conversation
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT_DIR / "data/plantai_prototype.db"
@@ -212,3 +213,16 @@ def get_conversation_messages(
         "conversation": conv,
         "items": conversation_memory.get_messages(username, conversation_id, limit=50),
     }
+
+
+@router.delete("/conversations/{conversation_id}")
+def delete_conversation_endpoint(
+    conversation_id: int,
+    authorization: str | None = Header(default=None),
+) -> dict:
+    username = _current_user(authorization)
+    with conversation_memory._connect() as conn:
+        deleted = db_delete_conversation(conn, username, conversation_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Conversación no encontrada")
+    return {"ok": True, "deleted_id": conversation_id}
