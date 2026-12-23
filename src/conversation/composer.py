@@ -100,9 +100,20 @@ def _detect_answered_questions(
     return answered
 
 
+def _humanize_intent_id(intent: str) -> str:
+    clean = (intent or "").strip()
+    if clean.startswith("chile_"):
+        clean = clean[len("chile_") :]
+    return clean.replace("_", " ")
+
+
 def _resolve_disease_label(intent: str) -> str:
-    rec = get_recommendation(intent)
-    return DISEASE_LABELS.get(intent) or (rec.get("disease") if rec else intent)
+    rec = get_recommendation(intent) or {}
+    if intent in DISEASE_LABELS:
+        return DISEASE_LABELS[intent]
+    if rec.get("disease"):
+        return rec["disease"]
+    return _humanize_intent_id(intent)
 
 
 def _build_chemicals_compact(disease_id: str) -> str:
@@ -121,6 +132,24 @@ def _build_chemicals_compact(disease_id: str) -> str:
             f"| {opt.get('product', '')} | {opt.get('dose_per_100l', '')} | {tc} | {opt.get('mode', '')} |"
         )
     return "\n".join(rows)
+
+
+def _already_showed_doc(history: list[dict], intent: str, label_es: str) -> bool:
+    for m in history or []:
+        if m.get("role") != "assistant":
+            continue
+        msg_intent = (m.get("intent") or "").strip()
+        if msg_intent:
+            if msg_intent == intent:
+                return True
+            continue
+        # Fallback solo para mensajes antiguos en SQLite sin intent persistido
+        if (
+            intent != "consulta_general"
+            and label_es.lower() in (m.get("content") or "").lower()
+        ):
+            return True
+    return False
 
 
 def compose_turn(
@@ -149,7 +178,7 @@ def compose_turn(
 
     if is_thanks and prev_intent and prev_intent != "consulta_general":
         label_es = _resolve_disease_label(prev_intent)
-        doc_prev = get_doc_by_id(prev_intent)
+        doc_prev = get_doc_by_id(prev_intent) or {}
         citation_prev = (
             doc_prev.get("source")
             or nlp_result.get("citation")
@@ -186,15 +215,19 @@ def compose_turn(
             nlp_result.get("needs_triage", intent == "consulta_general")
         )
 
+    is_chile_context = str(intent).startswith("chile_") or str(
+        prev_intent or ""
+    ).startswith("chile_")
     if (
-        facts.get("posicion") == "hojas inferiores"
+        not is_chile_context
+        and facts.get("posicion") == "hojas inferiores"
         and facts.get("patron") == "anillos concéntricos"
         and intent in ("consulta_general", "marchitez_por_fusarium")
     ):
         intent = "tizon_temprano"
         needs_triage = False
 
-    doc = get_doc_by_id(intent)
+    doc = get_doc_by_id(intent) or {}
     body = (doc.get("body") or nlp_result.get("reply") or "").strip()
     citation = doc.get("source") or nlp_result.get("citation") or "Sin ficha registrada"
     raw_questions = (
@@ -212,29 +245,24 @@ def compose_turn(
             "cura",
             "fungicida",
             "aplicar",
+            "aplico",
             "dosis",
             "carencia",
             "manejo",
             "control",
             "recomienda",
             "producto",
+            "pongo",
+            "echo",
+            "qué uso",
+            "que uso",
         )
     )
     is_worsen_q = any(
         k in msg_low for k in ("empeora", "pasa si", "consecuencia", "grave", "pierdo")
     )
 
-    already_showed_doc = any(
-        m.get("role") == "assistant"
-        and (
-            m.get("intent") == intent
-            or (
-                intent != "consulta_general"
-                and label_es.lower() in (m.get("content") or "").lower()
-            )
-        )
-        for m in (history or [])
-    )
+    already_showed_doc = _already_showed_doc(history, intent, label_es)
 
     remaining_questions = []
     if needs_triage:
