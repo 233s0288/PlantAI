@@ -361,6 +361,36 @@ button.small {
     width: 0%;
 }
 
+.candidates-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.candidates-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.candidate-chip {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.candidate-chip.top {
+    background: var(--accent-soft);
+    border-color: #c7dfd0;
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
 .vision-summary {
     max-height: 130px;
     overflow-y: auto;

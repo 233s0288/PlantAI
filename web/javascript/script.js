@@ -556,6 +556,30 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
         document.getElementById("resConf").textContent = `${confPct}%`;
         document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
+
+        const candBox = document.getElementById("resCandidates");
+        if (candBox) {
+            const cands = Array.isArray(vision.candidates) ? vision.candidates : [];
+            candBox.innerHTML = "";
+            if (cands.length > 0) {
+                const labelEl = document.createElement("span");
+                labelEl.className = "candidates-label";
+                labelEl.textContent = "Top-3:";
+                candBox.appendChild(labelEl);
+                cands.slice(0, 3).forEach((cand, idx) => {
+                    const cNum = Number(cand.confidence ?? 0);
+                    const cPct = cNum <= 1 ? Math.round(cNum * 100) : Math.round(cNum);
+                    const chip = document.createElement("span");
+                    chip.className = `candidate-chip${idx === 0 ? " top" : ""}`;
+                    chip.textContent = `${cand.label || "-"} · ${cPct}%`;
+                    candBox.appendChild(chip);
+                });
+                candBox.classList.remove("hidden");
+            } else {
+                candBox.classList.add("hidden");
+            }
+        }
+
         document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
         document.getElementById("resCitation").textContent = diag.citation || "";
 

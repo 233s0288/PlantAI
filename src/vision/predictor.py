@@ -120,7 +120,9 @@ class VisionPredictor:
             ]
         )
 
-    def predict_bytes(self, image_bytes: bytes, top_k: int = 3) -> dict:
+    def predict_bytes(
+        self, image_bytes: bytes, top_k: int = 3, use_tta: bool = True
+    ) -> dict:
         if not self.ready or self.model is None:
             raise FileNotFoundError(self.error or "Modelo de visión no disponible.")
 
@@ -133,11 +135,19 @@ class VisionPredictor:
                 "El archivo no es una imagen válida o está corrupto."
             ) from exc
 
-        tensor = self._transform()(image).unsqueeze(0).to(self.device)
-
-        with torch.no_grad():
-            logits = self.model(tensor)
-            probs = torch.softmax(logits, dim=1)[0]
+        tf = self._transform()
+        if use_tta:
+            # Test-Time Augmentation: promedia imagen original y volteada horizontalmente
+            views = [image, image.transpose(Image.FLIP_LEFT_RIGHT)]
+            tensor = torch.stack([tf(v) for v in views]).to(self.device)
+            with torch.no_grad():
+                logits = self.model(tensor)
+                probs = torch.softmax(logits, dim=1).mean(dim=0)
+        else:
+            tensor = tf(image).unsqueeze(0).to(self.device)
+            with torch.no_grad():
+                logits = self.model(tensor)
+                probs = torch.softmax(logits, dim=1)[0]
 
         k = min(max(1, top_k), len(self.classes))
         top_probs, top_indices = torch.topk(probs, k=k)
