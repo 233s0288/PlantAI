@@ -1,6 +1,7 @@
 import re
+import unicodedata
 
-from src.triage.rag import get_doc_by_id
+from src.triage.rag import KB_DIR, get_doc_by_id, parse_md
 from src.triage.recommendations import get_recommendation
 
 THANKS_MESSAGES = {
@@ -71,6 +72,77 @@ FACT_TOKENS = {
     ),
     "humedad": ("humedad", "riego", "lluvia", "rocío", "rocio", "mojad"),
 }
+
+_ALIAS_CACHE: list[tuple[str, str, str]] | None = None
+
+
+def _strip_accents(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    return "".join(c for c in nfkd if not unicodedata.combining(c)).lower().strip()
+
+
+def _load_disease_aliases() -> list[tuple[str, str, str]]:
+    """Devuelve lista de (doc_id, crop, alias_normalizado) ordenada de más largo a más corto."""
+    global _ALIAS_CACHE
+    if _ALIAS_CACHE is not None:
+        return _ALIAS_CACHE
+
+    entries: list[tuple[str, str, str]] = []
+    if KB_DIR.exists():
+        for path in KB_DIR.rglob("*.md"):
+            doc = parse_md(path)
+            doc_id = (doc.get("id") or "").strip()
+            if not doc_id or doc_id == "consulta_general":
+                continue
+            crop = str(doc.get("crop") or "").strip().lower()
+            disease = str(doc.get("disease") or "").strip()
+
+            aliases = {
+                _strip_accents(disease),
+                _strip_accents(doc_id.replace("_", " ")),
+            }
+            if doc_id.startswith("chile_"):
+                aliases.add(_strip_accents(doc_id[len("chile_") :].replace("_", " ")))
+
+            for alias in aliases:
+                if len(alias) >= 4:
+                    entries.append((doc_id, crop, alias))
+
+    entries.sort(key=lambda item: len(item[2]), reverse=True)
+    _ALIAS_CACHE = entries
+    return _ALIAS_CACHE
+
+
+SYNONYM_MAP = {
+    ("tomate", "antracnosis"): "podredumbre_por_colletotrichum",
+}
+
+
+def _match_explicit_disease(
+    msg_clean: str, active_crop: str | None = None
+) -> str | None:
+    """Detecta si el usuario nombra explícitamente una ficha (ej. 'es tizon temprano')."""
+    norm_msg = _strip_accents(msg_clean)
+    if not norm_msg:
+        return None
+
+    for (crop_key, term), target_id in SYNONYM_MAP.items():
+        norm_term = _strip_accents(term)
+        if active_crop == crop_key and re.search(
+            rf"\b{re.escape(norm_term)}\b", norm_msg
+        ):
+            return target_id
+
+    candidates = []
+    for doc_id, crop, alias in _load_disease_aliases():
+        if re.search(rf"\b{re.escape(alias)}\b", norm_msg):
+            score = 2 if (active_crop and crop == active_crop) else 1
+            candidates.append((score, len(alias), doc_id))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return candidates[0][2]
 
 
 def extract_facts(message: str, current_facts: dict | None = None) -> dict:
@@ -411,15 +483,33 @@ def compose_turn(
             "answered_triage": answered,
         }
 
+    prev_crop = (
+        str((get_doc_by_id(prev_intent) or {}).get("crop") or "").lower()
+        if prev_intent and prev_intent != "consulta_general"
+        else ""
+    )
+    active_crop = facts.get("cultivo") or prev_crop or None
+    same_or_unset_crop = (not facts.get("cultivo")) or (
+        facts.get("cultivo") == prev_crop
+    )
+    explicit_doc_id = _match_explicit_disease(msg_clean, active_crop=active_crop)
+
     if vision_label and (vision_confidence or 0.0) >= confidence_threshold:
         intent = vision_label
+        needs_triage = False
+    elif explicit_doc_id and (
+        predicted == "consulta_general"
+        or confidence < 0.75
+        or explicit_doc_id != predicted
+    ):
+        intent = explicit_doc_id
         needs_triage = False
     elif (
         prev_intent
         and prev_intent != "consulta_general"
         and predicted == "consulta_general"
         and confidence < 0.60
-        and facts.get("cultivo") == (get_doc_by_id(prev_intent) or {}).get("crop")
+        and same_or_unset_crop
     ):
         intent = prev_intent
         needs_triage = False
@@ -431,17 +521,6 @@ def compose_turn(
 
     doc = get_doc_by_id(intent) or {}
     doc_crop = str(doc.get("crop") or "").lower()
-
-    if (
-        facts.get("cultivo") in ("chile", "tomate")
-        and doc_crop in ("chile", "tomate")
-        and doc_crop != facts["cultivo"]
-    ):
-        intent = "consulta_general"
-        doc = {}
-        doc_crop = ""
-        needs_triage = True
-        
     is_chile_context = (
         doc_crop == "chile"
         or facts.get("cultivo") == "chile"
@@ -486,6 +565,12 @@ def compose_turn(
             "echo",
             "qué uso",
             "que uso",
+            "qué hago",
+            "que hago",
+            "cómo lo",
+            "como lo",
+            "qué sigue",
+            "que sigue",
         )
     )
     is_worsen_q = any(
