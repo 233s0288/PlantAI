@@ -1,182 +1,166 @@
 <!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>PlantAI — Diagnóstico y Asistente</title>
-        <link rel="stylesheet" href="/web/css/style.css" />
-    </head>
-    <body>
-        <!-- Login -->
-        <section id="authCard" class="auth-wrapper">
-            <div class="auth-card">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PlantAI — Diagnóstico y Asistente</title>
+    <link rel="stylesheet" href="/web/css/style.css" />
+</head>
+
+<body>
+    <!-- Login -->
+    <section id="authCard" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="brand">PlantAI</div>
+            <p class="meta">
+                Si el usuario no existe en el prototipo local, se registra
+                al ingresar.
+            </p>
+            <form id="loginForm" class="stack">
+                <input id="username" type="text" placeholder="Usuario" required minlength="3" />
+                <input id="password" type="password" placeholder="Contraseña" required minlength="4" />
+                <button type="submit">Entrar</button>
+            </form>
+            <p id="authError" class="meta error-text"></p>
+        </div>
+    </section>
+
+    <!-- App unificada -->
+    <div id="appSection" class="app-shell hidden">
+        <!-- Barra lateral -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
                 <div class="brand">PlantAI</div>
-                <p class="meta">
-                    Si el usuario no existe en el prototipo local, se registra
-                    al ingresar.
-                </p>
-                <form id="loginForm" class="stack">
-                    <input id="username" type="text" placeholder="Usuario"
-                        required minlength="3" />
-                    <input id="password" type="password"
-                        placeholder="Contraseña" required minlength="4" />
-                    <button type="submit">Entrar</button>
-                </form>
-                <p id="authError" class="meta error-text"></p>
+                <button id="newChatBtn" class="btn-full" type="button">+
+                    Nueva conversación</button>
+                <input id="searchConvInput" type="search" placeholder="Buscar conversaciones..." />
             </div>
-        </section>
 
-        <!-- App unificada -->
-        <div id="appSection" class="app-shell hidden">
-            <!-- Barra lateral -->
-            <aside class="sidebar">
-                <div class="sidebar-top">
-                    <div class="brand">PlantAI</div>
-                    <button id="newChatBtn" class="btn-full" type="button">+
-                        Nueva conversación</button>
-                    <input
-                        id="searchConvInput"
-                        type="search"
-                        placeholder="Buscar conversaciones..." />
+            <div class="sidebar-list-wrap">
+                <div class="sidebar-label">Historial de Chats</div>
+                <ul id="conversationList" class="conv-list"></ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="meta" id="healthBadge">API: verificando...</div>
+                <div class="row between" style="margin-top: 8px;">
+                    <span id="userBadge" class="user-name">Sin sesión</span>
+                    <button id="logoutBtn" class="secondary small" type="button">Salir</button>
                 </div>
+            </div>
+        </aside>
 
-                <div class="sidebar-list-wrap">
-                    <div class="sidebar-label">Historial de Chats</div>
-                    <ul id="conversationList" class="conv-list"></ul>
-                </div>
-
-                <div class="sidebar-footer">
-                    <div class="meta" id="healthBadge">API: verificando...</div>
-                    <div class="row between" style="margin-top: 8px;">
-                        <span id="userBadge" class="user-name">Sin sesión</span>
-                        <button id="logoutBtn" class="secondary small"
-                            type="button">Salir</button>
+        <!-- Área principal -->
+        <main class="workspace">
+            <header class="workspace-header">
+                <div>
+                    <h1 id="activeTitle" class="workspace-title">Nuevo
+                        diagnóstico</h1>
+                    <div class="row" style="gap: 8px; margin-top: 4px;">
+                        <span id="visionBadge" class="status-pill">Visión:
+                            pendiente</span>
+                        <span id="chatMeta" class="meta">Hilo nuevo</span>
                     </div>
                 </div>
-            </aside>
 
-            <!-- Área principal -->
-            <main class="workspace">
-                <header class="workspace-header">
-                    <div>
-                        <h1 id="activeTitle" class="workspace-title">Nuevo
-                            diagnóstico</h1>
-                        <div class="row" style="gap: 8px; margin-top: 4px;">
-                            <span id="visionBadge" class="status-pill">Visión:
-                                pendiente</span>
-                            <span id="chatMeta" class="meta">Hilo nuevo</span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <button id="renameActiveBtn" class="secondary small"
-                            type="button" disabled>
-                            Renombrar
-                        </button>
-                        <button id="deleteActiveBtn"
-                            class="danger-outline small" type="button" disabled>
-                            Eliminar
-                        </button>
-                    </div>
-                </header>
+                <div class="crop-selector" role="group" aria-label="Seleccionar cultivo">
+                    <button type="button" class="crop-btn" data-crop="tomate">Tomate</button>
+                    <button type="button" class="crop-btn active" data-crop="chile">Chile</button>
+                    <button type="button" class="crop-btn" data-crop="auto">Detectar auto</button>
+                </div>
 
-                <!-- Panel superior exclusivo de visión artificial -->
-                <section class="vision-panel">
-                    <div class="vision-left">
-                        <form id="diagnoseForm">
-                            <label class="dropzone" for="imageFile"
-                                id="dropzone">
-                                <img id="imagePreview"
-                                    class="preview-img hidden"
-                                    alt="Vista previa de hoja" />
-                                <div id="dropzonePlaceholder"
-                                    class="dropzone-text">
-                                    <strong>Selecciona una foto del
-                                        cultivo</strong>
-                                    <span class="meta">JPG, JPEG o PNG (máx. 5
-                                        MB)</span>
-                                </div>
-                                <input
-                                    id="imageFile"
-                                    type="file"
-                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                                    hidden />
-                            </label>
-                            <div class="row" style="margin-top: 10px;">
-                                <input
-                                    id="diagMessage"
-                                    type="text"
-                                    placeholder="Nota opcional (ej. manchas en hojas bajas)"
-                                    style="flex: 1;" />
-                                <button type="submit">Analizar con IA</button>
+                <div class="row">
+                    <button id="renameActiveBtn" class="secondary small" type="button" disabled>
+                        Renombrar
+                    </button>
+                    <button id="deleteActiveBtn" class="danger-outline small" type="button" disabled>
+                        Eliminar
+                    </button>
+                </div>
+            </header>
+
+            <!-- Panel superior exclusivo de visión artificial -->
+            <section class="vision-panel">
+                <div class="vision-left">
+                    <form id="diagnoseForm">
+                        <label class="dropzone" for="imageFile" id="dropzone">
+                            <img id="imagePreview" class="preview-img hidden" alt="Vista previa de hoja" />
+                            <div id="dropzonePlaceholder" class="dropzone-text">
+                                <strong>Selecciona una foto del
+                                    cultivo</strong>
+                                <span class="meta">JPG, JPEG o PNG (máx. 5
+                                    MB)</span>
                             </div>
-                        </form>
-                        <p id="diagError" class="meta error-text"
-                            style="margin: 6px 0 0;"></p>
-                    </div>
-
-                    <div class="vision-right">
-                        <div id="visionEmpty" class="vision-empty">
-                            <h3>Análisis de Visión</h3>
-                            <p class="meta">
-                                Sube una imagen para obtener la etiqueta,
-                                confianza y ficha base. Si el modelo
-                                aún no está disponible, puedes continuar el caso
-                                abajo con el asistente.
-                            </p>
-                        </div>
-
-                        <div id="visionFallbackBox" class="alert-warn hidden">
-                            <p id="visionFallbackText" style="margin: 0;"></p>
-                        </div>
-
-                        <div id="diagResult" class="hidden">
-                            <div class="row between">
-                                <h3 id="resLabel" style="margin: 0;">-</h3>
-                                <span class="status-pill">Confianza: <strong
-                                        id="resConf">-</strong></span>
-                            </div>
-                            <div class="conf-bar"><div id="resConfBar"
-                                    class="conf-fill"></div></div>
-                            <div id="resReply"
-                                class="markdown-body vision-summary"></div>
-                            <details class="citation-box">
-                                <summary>Referencia de base de
-                                    conocimiento</summary>
-                                <p id="resCitation"></p>
-                            </details>
-                            <div id="resWarn" class="alert-warn hidden"></div>
-                            <ul id="resQuestions" class="meta"></ul>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Panel inferior: chatbot continuo -->
-                <section class="chat-panel">
-                    <div class="chat-panel-header">
-                        <span>Asistente de Triaje y Consulta (RF10)</span>
-                        <span id="chatStatus" class="meta hidden">Generando
-                            respuesta...</span>
-                    </div>
-
-                    <div id="chatThread" class="chat-thread"
-                        aria-live="polite"></div>
-
-                    <form id="chatForm" class="chat-composer">
-                        <textarea
-                            id="chatMessage"
-                            placeholder="Escribe un mensaje, pregunta o describe síntomas..."
-                            required></textarea>
-                        <div class="row">
-                            <button id="stopChatBtn" class="secondary hidden"
-                                type="button">Detener</button>
-                            <button id="sendChatBtn"
-                                type="submit">Enviar</button>
+                            <input id="imageFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                        </label>
+                        <div class="row" style="margin-top: 10px;">
+                            <input id="diagMessage" type="text" placeholder="Nota opcional (ej. manchas en hojas bajas)"
+                                style="flex: 1;" />
+                            <button type="submit">Analizar con IA</button>
                         </div>
                     </form>
-                </section>
-            </main>
-        </div>
+                    <p id="diagError" class="meta error-text" style="margin: 6px 0 0;"></p>
+                </div>
 
-        <script src="/web/javascript/script.js"></script>
-    </body>
+                <div class="vision-right">
+                    <div id="visionEmpty" class="vision-empty">
+                        <h3>Análisis de Visión</h3>
+                        <p class="meta">
+                            Sube una imagen para obtener la etiqueta,
+                            confianza y ficha base. Si el modelo
+                            aún no está disponible, puedes continuar el caso
+                            abajo con el asistente.
+                        </p>
+                    </div>
+
+                    <div id="visionFallbackBox" class="alert-warn hidden">
+                        <p id="visionFallbackText" style="margin: 0;"></p>
+                    </div>
+
+                    <div id="diagResult" class="hidden">
+                        <div class="row between">
+                            <h3 id="resLabel" style="margin: 0;">-</h3>
+                            <span class="status-pill">Confianza: <strong id="resConf">-</strong></span>
+                        </div>
+                        <div class="conf-bar">
+                            <div id="resConfBar" class="conf-fill"></div>
+                        </div>
+                        <div id="resReply" class="markdown-body vision-summary"></div>
+                        <details class="citation-box">
+                            <summary>Referencia de base de
+                                conocimiento</summary>
+                            <p id="resCitation"></p>
+                        </details>
+                        <div id="resWarn" class="alert-warn hidden"></div>
+                        <ul id="resQuestions" class="meta"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel inferior: chatbot continuo -->
+            <section class="chat-panel">
+                <div class="chat-panel-header">
+                    <span>Asistente de Triaje y Consulta (RF10)</span>
+                    <span id="chatStatus" class="meta hidden">Generando
+                        respuesta...</span>
+                </div>
+
+                <div id="chatThread" class="chat-thread" aria-live="polite"></div>
+
+                <form id="chatForm" class="chat-composer">
+                    <textarea id="chatMessage" placeholder="Escribe un mensaje, pregunta o describe síntomas..."
+                        required></textarea>
+                    <div class="row">
+                        <button id="stopChatBtn" class="secondary hidden" type="button">Detener</button>
+                        <button id="sendChatBtn" type="submit">Enviar</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script src="/web/javascript/script.js"></script>
+</body>
+
 </html>

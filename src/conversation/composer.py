@@ -277,33 +277,32 @@ def _humanize_intent_id(intent: str) -> str:
     return clean.replace("_", " ")
 
 
-def _resolve_disease_label(intent: str, doc: dict | None = None) -> str:
+def _resolve_disease_label(intent: str, doc: dict | None = None, crop: str | None = None) -> str:
     doc = doc if doc is not None else (get_doc_by_id(intent) or {})
     if doc.get("disease"):
         return str(doc["disease"]).strip()
-    rec = get_recommendation(intent) or {}
+    rec = get_recommendation(intent, crop=crop) or {}
     if rec.get("disease"):
         return str(rec["disease"]).strip()
     return _humanize_intent_id(intent)
 
-
-def _build_chemicals_compact(disease_id: str) -> str:
-    rec = get_recommendation(disease_id) or {}
+def _build_chemicals_compact(disease_id: str, crop: str | None = None, is_chile: bool = False) -> str:
+    rec = get_recommendation(disease_id, crop=crop) or {}
     chemicals = rec.get("chemical_options") or []
     if not chemicals:
         return ""
+    phi_col = "IS" if is_chile else "TC"
     rows = [
-        "| Producto | Dosis / 100 L | TC | Modo |",
+        f"| Producto | Dosis / 100 L | {phi_col} | Modo |",
         "| --- | --- | --- | --- |",
     ]
     for opt in chemicals:
         phi = opt.get("phi_days")
-        tc = f"{phi} d" if phi is not None else "—"
+        val = f"{phi} d" if phi is not None else "—"
         rows.append(
-            f"| {opt.get('product', '')} | {opt.get('dose_per_100l', '')} | {tc} | {opt.get('mode', '')} |"
+            f"| {opt.get('product', '')} | {opt.get('dose_per_100l', '')} | {val} | {opt.get('mode', '')} |"
         )
     return "\n".join(rows)
-
 
 def _already_showed_doc(history: list[dict], intent: str, label_es: str) -> bool:
     for m in history or []:
@@ -331,8 +330,14 @@ def compose_turn(
     vision_label: str | None = None,
     vision_confidence: float | None = None,
     confidence_threshold: float = 0.70,
+    crop: str | None = None,
 ) -> dict:
     facts = extract_facts(message, conv_state.get("collected_facts", {}))
+
+    crop_norm = (crop or "").strip().lower()
+    if crop_norm in ("tomate", "chile"):
+        facts["cultivo"] = crop_norm
+
     answered = _detect_answered_questions(
         history,
         message,
@@ -426,6 +431,17 @@ def compose_turn(
 
     doc = get_doc_by_id(intent) or {}
     doc_crop = str(doc.get("crop") or "").lower()
+
+    if (
+        facts.get("cultivo") in ("chile", "tomate")
+        and doc_crop in ("chile", "tomate")
+        and doc_crop != facts["cultivo"]
+    ):
+        intent = "consulta_general"
+        doc = {}
+        doc_crop = ""
+        needs_triage = True
+        
     is_chile_context = (
         doc_crop == "chile"
         or facts.get("cultivo") == "chile"
@@ -448,8 +464,8 @@ def compose_turn(
         doc.get("triage_questions") or nlp_result.get("triage_questions") or []
     )
 
-    label_es = _resolve_disease_label(intent, doc)
-    rec = get_recommendation(intent) or {}
+    label_es = _resolve_disease_label(intent, doc, crop=facts.get("cultivo"))
+    rec = get_recommendation(intent, crop=facts.get("cultivo")) or {}
 
     msg_low = (message or "").lower()
     is_treatment_q = any(
@@ -533,9 +549,16 @@ def compose_turn(
             cultural = " ".join(rec.get("cultural_actions") or [])
             if cultural:
                 sections.append(f"**Medidas culturales:** {cultural}")
-            table_md = _build_chemicals_compact(intent)
+            table_md = _build_chemicals_compact(
+                intent, crop=facts.get("cultivo"), is_chile=is_chile_context
+            )
             if table_md:
-                sections.append(f"**Opciones referenciales (INTA):**\n{table_md}")
+                titulo_tabla = (
+                    "Opciones referenciales (COFEPRIS / INIFAP)"
+                    if is_chile_context
+                    else "Opciones referenciales (INTA)"
+                )
+                sections.append(f"**{titulo_tabla}:**\n{table_md}")
             else:
                 chile_sections = _extract_chile_management_sections(body)
                 if chile_sections:

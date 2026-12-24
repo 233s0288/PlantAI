@@ -1,27 +1,1093 @@
 text,label
-"las hojas bajas tienen manchas circulares cafes con anillos concentricos",tizon_temprano
-"tizon temprano en tomate con borde amarillo y aspecto pulverulento",tizon_temprano
-"manchas marrones en las hojas inferiores de mi tomate despues de llovizna",tizon_temprano
-"lesiones necroticas en el cuello de plantines de tomate",tizon_temprano
-"manchas circulares oscuras con anillos en hojas viejas y frutos de tomate",tizon_temprano
-"hojas de abajo con manchas cafes y halo amarillo con dias nublados",tizon_temprano
-"mi tomate tiene manchas redondas oscuras que suben desde las hojas inferiores",tizon_temprano
-"lesiones pequeñas castaño oscuro borde irregular en hojas jovenes de tomate",mancha_gris
-"mancha gris en tomate con perforaciones en el centro de la hoja",mancha_gris
-"manchas oscuras en hojas nuevas y tallos con calor y humedad alta",mancha_gris
-"hojas jovenes con puntos cafes que se aclaran al centro y se caen",mancha_gris
-"manchas irregulares en brotes tiernos de tomate cerca de chile o papa",mancha_gris
-"perforaciones multiples en hojas de tomate por mancha gris",mancha_gris
-"las hojas nuevas tienen manchas cafe oscuro que se secan y dejan hoyos",mancha_gris
-"plantas de tomate verde claro con amarillamiento en hojas basales y marchitez",marchitez_por_fusarium
-"marchitez por fusarium oscurecimiento interno del cuello y raiz del tomate",marchitez_por_fusarium
-"el tomate se marchita como estres hidrico aunque la tierra tenga humedad",marchitez_por_fusarium
-"tallos oscuros por dentro y hojas de abajo amarillas en cosecha",marchitez_por_fusarium
-"marchitez progresiva en suelo arenoso o acido con daño en raices",marchitez_por_fusarium
-"plantas de tomate que dejan de crecer y mueren por fusarium",marchitez_por_fusarium
-"el tallo del tomate esta cafe por dentro y la planta se ve decaida",marchitez_por_fusarium
-"hola que puedes hacer y como funciona el diagnostico",consulta_general
-"necesito ayuda para identificar una plaga en mi cultivo",consulta_general
-"no se que enfermedad tiene mi mata de tomate",consulta_general
-"como subo una foto para revisar mi cultivo",consulta_general
-"que enfermedades de tomate puedes diagnosticar",consulta_general
+Amarillamiento apical (Deriva por herbicida),amarillamiento_apical
+¿Hay amarillamiento marcado en la base de hojas en crecimiento activo?,amarillamiento_apical
+"¿Hay cultivos de soja, poroto u otros lotes tratados con herbicidas cerca?",amarillamiento_apical
+Puntos de crecimiento.,amarillamiento_apical
+Puntos de crecimiento,amarillamiento_apical
+Amarillamiento marcado en la base de hojas en crecimiento y detención del desarrollo (mayor susceptibilidad a patógenos).,amarillamiento_apical
+Amarillamiento marcado en la base de hojas en crecimiento y detención del desarrollo (mayor susceptibilidad a patógenos),amarillamiento_apical
+Deriva de herbicidas (p. ej. glifosato) desde predios vecinos en plantas jóvenes.,amarillamiento_apical
+Deriva de herbicidas (p,amarillamiento_apical
+glifosato) desde predios vecinos en plantas jóvenes,amarillamiento_apical
+Begomovirus,begomovirus
+"¿Hay amarillamiento, moteado clorótico, torsión o acartuchamiento foliar?",begomovirus
+¿La planta muestra achaparramiento o enanismo generalizado?,begomovirus
+¿Se observa mosca blanca o malezas infectadas cerca del cultivo?,begomovirus
+Sistémica (toda la planta).,begomovirus
+Sistémica (toda la planta),begomovirus
+"Amarillamiento, achaparramiento, enanismo, moteado clorótico, torsión y acartuchamiento de hojas.",begomovirus
+torsión y acartuchamiento de hojas,begomovirus
+"Presencia de mosca blanca vectora, malezas hospederas y plantines infectados en almácigo.",begomovirus
+Presencia de mosca blanca vectora,begomovirus
+malezas hospederas y plantines infectados en almácigo,begomovirus
+Cabello de ángel (Cuscuta spp.),cabello_de_angel
+¿Hay tallos finos amarillos enrollados alrededor de las plantas?,cabello_de_angel
+¿El almácigo usó tierra de monte sin desinfectar o hubo tránsito de animales?,cabello_de_angel
+Tallo.,cabello_de_angel
+Tallos finos amarillos (planta parásita) que rodean y cubren el cultivo impidiendo su desarrollo.,cabello_de_angel
+Tallos finos amarillos (planta parásita) que rodean y cubren el cultivo impidiendo su desarrollo,cabello_de_angel
+"Sustrato sin desinfectar con semillas de la maleza, cercanía al monte o tránsito de animales.",cabello_de_angel
+Sustrato sin desinfectar con semillas de la maleza,cabello_de_angel
+cercanía al monte o tránsito de animales,cabello_de_angel
+Cancro bacteriano (Clavibacter michiganensis subsp.),cancro_bacteriano
+¿Ves marchitamiento unilateral en hojas bajas/medias o necrosis marginal?,cancro_bacteriano
+"¿Hay cancros en tallo, raíces adventicias u 'ojo de pájaro' en frutos?",cancro_bacteriano
+"¿Se hicieron podas, desbrotes o entutorado en humedad sin desinfectar?",cancro_bacteriano
+"Sistémica (semilla, tallo, hoja y fruto).",cancro_bacteriano
+Sistémica (semilla,cancro_bacteriano
+"Marchitamiento unilateral en plantas jóvenes; necrosis marginal en hojas bajas, cancros, raíces adventicias, oscurecimiento vascular y lesiones tipo ""ojo de pájaro"".",cancro_bacteriano
+Marchitamiento unilateral en plantas jóvenes,cancro_bacteriano
+necrosis marginal en hojas bajas,cancro_bacteriano
+raíces adventicias,cancro_bacteriano
+"oscurecimiento vascular y lesiones tipo ""ojo de pájaro""",cancro_bacteriano
+"Enfermedad policíclica (18-25 °C y humedad alta), diseminada por semilla, restos, estructuras y labores de manejo.",cancro_bacteriano
+Enfermedad policíclica (18-25 °C y humedad alta),cancro_bacteriano
+diseminada por semilla,cancro_bacteriano
+estructuras y labores de manejo,cancro_bacteriano
+"Chupadera o Mal de los almácigos (Fusarium spp., Phytophthora spp., Rhizoctonia spp. y Pythium spp.)",chupadera_o_mal_de_los_almacigos
+"¿El problema ocurre en almácigo, trasplante o postrasplante?",chupadera_o_mal_de_los_almacigos
+¿Ves estrangulamiento o tejido oscurecido en el cuello que llega a la raíz?,chupadera_o_mal_de_los_almacigos
+"¿Hubo exceso de riego, sustrato sin desinfectar o alta densidad de plantas?",chupadera_o_mal_de_los_almacigos
+"Tallo, raíz.",chupadera_o_mal_de_los_almacigos
+Plantas marchitas en zonas con acumulación de humedad y estrangulamiento marcado en el cuello que se extiende hasta la raíz.,chupadera_o_mal_de_los_almacigos
+Plantas marchitas en zonas con acumulación de humedad y estrangulamiento marcado en el cuello que se extiende hasta la raíz,chupadera_o_mal_de_los_almacigos
+"Enfermedad policíclica asociada a sustrato sin desinfectar, agua de riego contaminada, exceso de humedad, alta densidad y temperaturas elevadas.",chupadera_o_mal_de_los_almacigos
+Enfermedad policíclica asociada a sustrato sin desinfectar,chupadera_o_mal_de_los_almacigos
+agua de riego contaminada,chupadera_o_mal_de_los_almacigos
+alta densidad y temperaturas elevadas,chupadera_o_mal_de_los_almacigos
+Consulta general y triaje fitosanitario,consulta_general
+"¿En qué parte de la planta notas el problema (hojas bajas, brotes nuevos, tallo, raíz o fruto)?",consulta_general
+"¿El daño tiene manchas con anillos, perforaciones, amarillamiento o marchitez pese a la humedad?",consulta_general
+¿Puedes compartir una fotografía nítida de la hoja afectada y del tallo?,consulta_general
+Decoloración del fruto (Toxinas de mosca blanca),decoloracion_del_fruto
+¿Los frutos maduros conservan zonas verdes externas y en la pulpa?,decoloracion_del_fruto
+¿Hay alta presión de mosca blanca en el lote?,decoloracion_del_fruto
+Fruto.,decoloracion_del_fruto
+Frutos en madurez con manchas y pulpa de color verde que no completan la maduración normal.,decoloracion_del_fruto
+Frutos en madurez con manchas y pulpa de color verde que no completan la maduración normal,decoloracion_del_fruto
+Altas poblaciones de mosca blanca.,decoloracion_del_fruto
+Altas poblaciones de mosca blanca,decoloracion_del_fruto
+"Fitotoxicidad por 2,4-D (Deriva por herbicida)",fitotoxicidad_24d
+¿Los brotes nuevos tienen hojas deformadas tipo helecho o nervaduras amarillas?,fitotoxicidad_24d
+"¿Se aplicó o hubo deriva de 2,4-D en el lote o fincas vecinas?",fitotoxicidad_24d
+Tallo y hoja (puntos de crecimiento).,fitotoxicidad_24d
+Tallo y hoja (puntos de crecimiento),fitotoxicidad_24d
+"Hojas afinadas tipo helecho, detención marcada del crecimiento y amarillamiento eventual de nervaduras.",fitotoxicidad_24d
+Hojas afinadas tipo helecho,fitotoxicidad_24d
+detención marcada del crecimiento y amarillamiento eventual de nervaduras,fitotoxicidad_24d
+"Uso inadecuado o deriva de herbicidas hormonales (2,4-D éster).",fitotoxicidad_24d
+Uso inadecuado o deriva de herbicidas hormonales (2,fitotoxicidad_24d
+Hojas cordón de zapato (Cucumber mosaic virus - CMV),hojas_cordon_de_zapato
+"¿Las hojas se ven muy finas, casi solo con la nervadura central?",hojas_cordon_de_zapato
+"¿Hay clorosis, encrespamiento o reducción de crecimiento?",hojas_cordon_de_zapato
+¿Hay pulgones o lotes cercanos con plantas enfermas?,hojas_cordon_de_zapato
+Sistémica con síntomas marcados en hojas.,hojas_cordon_de_zapato
+Sistémica con síntomas marcados en hojas,hojas_cordon_de_zapato
+"Reducción de crecimiento, clorosis, encrespamiento y hojas muy finas donde destaca la nervadura central.",hojas_cordon_de_zapato
+Reducción de crecimiento,hojas_cordon_de_zapato
+encrespamiento y hojas muy finas donde destaca la nervadura central,hojas_cordon_de_zapato
+Lotes aledaños infectados y presencia de pulgones vectores.,hojas_cordon_de_zapato
+Lotes aledaños infectados y presencia de pulgones vectores,hojas_cordon_de_zapato
+Mancha bacteriana (Xanthomonas spp.),mancha_bacteriana
+¿Las manchas oscuras irregulares empiezan en hojas viejas y provocan caída?,mancha_bacteriana
+¿Hay lesiones oscuras en frutos o tallos?,mancha_bacteriana
+"¿Hubo lluvias, viento, alta humedad y 20-30 °C?",mancha_bacteriana
+"Tallo, hoja y fruto.",mancha_bacteriana
+Pequeñas áreas irregulares oscuras en hojas viejas que coalescen en grandes zonas muertas y defoliación; manchas en frutos.,mancha_bacteriana
+Pequeñas áreas irregulares oscuras en hojas viejas que coalescen en grandes zonas muertas y defoliación,mancha_bacteriana
+"Temperaturas de 20-30 °C, lluvias, alta humedad y dispersión rápida por viento.",mancha_bacteriana
+Temperaturas de 20-30 °C,mancha_bacteriana
+alta humedad y dispersión rápida por viento,mancha_bacteriana
+Mancha gris (Stemphylium solani),mancha_gris
+¿Las manchas aparecieron primero en hojas jóvenes o en las hojas más viejas de abajo?,mancha_gris
+¿El centro de las lesiones se aclara o se desprende dejando perforaciones?,mancha_gris
+"¿Hay cerca otras solanáceas (chile, berenjena o papa) o hubo lluvias y calor moderado (25–28 °C)?",mancha_gris
+Tallo y hoja (en plantines y plantas adultas).,mancha_gris
+Tallo y hoja (en plantines y plantas adultas),mancha_gris
+Lesiones pequeñas de color castaño oscuro y borde irregular en hojas jóvenes y tallos; con el avance pueden aclararse al centro y desprenderse dejando perforaciones.,mancha_gris
+Lesiones pequeñas de color castaño oscuro y borde irregular en hojas jóvenes y tallos,mancha_gris
+con el avance pueden aclararse al centro y desprenderse dejando perforaciones,mancha_gris
+"Enfermedad policíclica que sobrevive en restos de cosecha o en otras solanáceas; se favorece con temperaturas de 25–28 °C y humedad relativa alta, dispersándose por lluvia, viento y labores culturales.",mancha_gris
+Enfermedad policíclica que sobrevive en restos de cosecha o en otras solanáceas,mancha_gris
+se favorece con temperaturas de 25–28 °C y humedad relativa alta,mancha_gris
+dispersándose por lluvia,mancha_gris
+viento y labores culturales,mancha_gris
+Marchitamiento bacteriano (Ralstonia solanacearum),marchitamiento_bacteriano
+¿La marchitez es repentina e irreversible empezando por el ápice?,marchitamiento_bacteriano
+¿Hay oscurecimiento vascular interno en tallo y raíces?,marchitamiento_bacteriano
+¿Al colocar un corte de tallo en agua limpia sale exudado blanquecino?,marchitamiento_bacteriano
+Sistémica (sistema vascular de tallo y raíces).,marchitamiento_bacteriano
+Sistémica (sistema vascular de tallo y raíces),marchitamiento_bacteriano
+"Marchitez severa, repentina e irreversible desde el ápice, oscurecimiento vascular y posible suspensión blanquecina (zooglea) al poner el tallo en agua.",marchitamiento_bacteriano
+repentina e irreversible desde el ápice,marchitamiento_bacteriano
+oscurecimiento vascular y posible suspensión blanquecina (zooglea) al poner el tallo en agua,marchitamiento_bacteriano
+"Enfermedad policíclica de alta persistencia en suelo, favorecida por temperaturas altas y humedad elevada en el suelo.",marchitamiento_bacteriano
+Enfermedad policíclica de alta persistencia en suelo,marchitamiento_bacteriano
+favorecida por temperaturas altas y humedad elevada en el suelo,marchitamiento_bacteriano
+Marchitez por fusarium (Fusarium oxysporum),marchitez_por_fusarium
+¿El amarillamiento empezó en las hojas basales y la planta muestra marchitez pese a tener humedad en el suelo?,marchitez_por_fusarium
+¿Al cortar el tallo o cuello se observa oscurecimiento vascular interno?,marchitez_por_fusarium
+"¿Hubo daños en raíces (por labores o nematodos), suelos cálidos/arenosos o desbalances nutricionales?",marchitez_por_fusarium
+"Raíz, cuello, tallo y semilla.",marchitez_por_fusarium
+"Se manifiestan desde el inicio de la cosecha al observar plantas de color verde claro o amarillamiento de hojas basales. A nivel del cuello, eje de la raíz principal y tallos se observa oscurecimiento de los tejidos internos que en condiciones avanzadas llega a afectar la parte externa. Las plantas detienen su crecimiento, manifiestan síntomas de estrés hídrico y finalmente mueren.",marchitez_por_fusarium
+Se manifiestan desde el inicio de la cosecha al observar plantas de color verde claro o amarillamiento de hojas basales,marchitez_por_fusarium
+A nivel del cuello,marchitez_por_fusarium
+eje de la raíz principal y tallos se observa oscurecimiento de los tejidos internos que en condiciones avanzadas llega a afectar la parte externa,marchitez_por_fusarium
+Las plantas detienen su crecimiento,marchitez_por_fusarium
+manifiestan síntomas de estrés hídrico y finalmente mueren,marchitez_por_fusarium
+"Enfermedad monocíclica que sobrevive muy eficientemente por largos períodos en restos vegetales o directamente en el suelo. Ocurre con temperatura elevada del suelo, alta humedad, suelos ácidos o arenosos, niveles bajos de nitrógeno (N) y fósforo (P), elevados de potasio (K), días cortos e intensidad lumínica baja. La ruptura de raíces por labores culturales y nematodos permite la penetración del hongo.",marchitez_por_fusarium
+Enfermedad monocíclica que sobrevive muy eficientemente por largos períodos en restos vegetales o directamente en el suelo,marchitez_por_fusarium
+Ocurre con temperatura elevada del suelo,marchitez_por_fusarium
+suelos ácidos o arenosos,marchitez_por_fusarium
+niveles bajos de nitrógeno (N) y fósforo (P),marchitez_por_fusarium
+elevados de potasio (K),marchitez_por_fusarium
+días cortos e intensidad lumínica baja,marchitez_por_fusarium
+La ruptura de raíces por labores culturales y nematodos permite la penetración del hongo,marchitez_por_fusarium
+Marchitez por Verticillium (Verticillium dahliae),marchitez_por_verticillium
+¿El amarillamiento basal muestra necrosis en forma de 'V'?,marchitez_por_verticillium
+¿Al cortar el tallo ves oscurecimiento leve en los haces vasculares?,marchitez_por_verticillium
+¿El suelo tiene exceso de humedad o temperaturas cercanas a 20 °C?,marchitez_por_verticillium
+Raíz y tallo.,marchitez_por_verticillium
+"Decoloración tenue, amarillamiento de hojas basales con necrosis en ""V"" y oscurecimiento vascular leve al cortar el tallo (similar a Fusarium, pero más leve).",marchitez_por_verticillium
+Decoloración tenue,marchitez_por_verticillium
+"amarillamiento de hojas basales con necrosis en ""V"" y oscurecimiento vascular leve al cortar el tallo (similar a Fusarium",marchitez_por_verticillium
+Alta humedad del suelo por exceso de riego o lluvias y temperaturas cercanas a 20 °C.,marchitez_por_verticillium
+Alta humedad del suelo por exceso de riego o lluvias y temperaturas cercanas a 20 °C,marchitez_por_verticillium
+Médula hueca (Pseudomonas corrugata),medula_hueca
+¿Notas amarillamiento y marchitez cerca de la cosecha?,medula_hueca
+¿Al abrir o cortar el tallo la médula está marrón o hueca?,medula_hueca
+¿Hay noches frías y humedad ambiental alta?,medula_hueca
+Sistémica (interior del tallo / sistema vascular).,medula_hueca
+Sistémica (interior del tallo / sistema vascular),medula_hueca
+Amarillamiento y marchitez cerca de cosecha; corte transversal con médula marrón que se desintegra y queda hueca.,medula_hueca
+Amarillamiento y marchitez cerca de cosecha,medula_hueca
+corte transversal con médula marrón que se desintegra y queda hueca,medula_hueca
+"Bajas temperaturas nocturnas, alta humedad ambiental, semilla infectada y hospederos alternativos.",medula_hueca
+Bajas temperaturas nocturnas,medula_hueca
+alta humedad ambiental,medula_hueca
+semilla infectada y hospederos alternativos,medula_hueca
+Moho blanco (Sclerotinia sclerotiorum),moho_blanco
+¿Hay lesiones acuosas en el tallo medio con micelio blanco algodonoso?,moho_blanco
+¿Ves esclerocios negros irregulares dentro de la lesión o en el fruto?,moho_blanco
+¿Hay temperaturas frescas (15-21 °C) y humedad alta cerca del suelo?,moho_blanco
+Tallo y fruto.,moho_blanco
+Lesiones acuosas en tallo medio con micelio blanco algodonoso que se vuelve blanquecino y forma esclerocios negros irregulares en su interior.,moho_blanco
+Lesiones acuosas en tallo medio con micelio blanco algodonoso que se vuelve blanquecino y forma esclerocios negros irregulares en su interior,moho_blanco
+Enfermedad monocíclica favorecida por temperaturas de 15 a 21 °C y alta humedad en la base/suelo.,moho_blanco
+Enfermedad monocíclica favorecida por temperaturas de 15 a 21 °C y alta humedad en la base/suelo,moho_blanco
+Moho de la hoja (Fulvia fulva o Cladosporium fulvum),moho_de_la_hoja
+¿Las manchas amarillas difusas aparecen primero en hojas viejas?,moho_de_la_hoja
+¿Al revisar el envés de la hoja ves un terciopelo marrón?,moho_de_la_hoja
+¿La humedad relativa supera el 85% o hay riego excesivo?,moho_de_la_hoja
+Hoja.,moho_de_la_hoja
+Manchas verde pálido a amarillas de borde difuso en el haz (que pueden coalescer) y terciopelo marrón en el envés; puede provocar defoliación.,moho_de_la_hoja
+Manchas verde pálido a amarillas de borde difuso en el haz (que pueden coalescer) y terciopelo marrón en el envés,moho_de_la_hoja
+puede provocar defoliación,moho_de_la_hoja
+"Humedad relativa mayor al 85%, alta densidad o exceso de riego, con óptimo entre 22 y 24 °C.",moho_de_la_hoja
+Humedad relativa mayor al 85%,moho_de_la_hoja
+alta densidad o exceso de riego,moho_de_la_hoja
+con óptimo entre 22 y 24 °C,moho_de_la_hoja
+Moho gris (Botrytis cinerea),moho_gris
+¿Notas caída de flores o decoloración amarillenta en el pedúnculo floral?,moho_gris
+¿Hay lesiones pequeñas en pétalos o tejido necrótico en la flor?,moho_gris
+"¿El cultivo está en invernadero poco ventilado, alta densidad o con exceso de nitrógeno?",moho_gris
+Flores y frutos (en las condiciones agroclimáticas reportadas en la guía).,moho_gris
+Flores y frutos (en las condiciones agroclimáticas reportadas en la guía),moho_gris
+Decoloración tenue del pedúnculo floral que pasa a amarillo y luego a necrosis afectando toda la flor; lesiones iniciales en pétalos.,moho_gris
+Decoloración tenue del pedúnculo floral que pasa a amarillo y luego a necrosis afectando toda la flor,moho_gris
+lesiones iniciales en pétalos,moho_gris
+"Enfermedad policíclica dispersada por el viento, favorecida por temperaturas moderadas, humedad relativa alta, invernaderos mal ventilados, alta densidad y exceso de fertilización nitrogenada.",moho_gris
+Enfermedad policíclica dispersada por el viento,moho_gris
+favorecida por temperaturas moderadas,moho_gris
+humedad relativa alta,moho_gris
+invernaderos mal ventilados,moho_gris
+alta densidad y exceso de fertilización nitrogenada,moho_gris
+Pata blanca (Sclerotium rolfsii),pata_blanca
+¿Ves lesiones acuosas en el cuello con micelio blanco radial tipo raíz?,pata_blanca
+¿Hay esclerocios esféricos castaños adheridos a la base del tallo?,pata_blanca
+¿Hay temperaturas moderadamente altas y humedad en contacto con el suelo?,pata_blanca
+Tallo (cuello y órganos en contacto con el suelo).,pata_blanca
+Tallo (cuello y órganos en contacto con el suelo),pata_blanca
+Lesiones acuosas reblandecidas en el cuello con micelio blanco radial (rizomorfo) y esclerocios esféricos castaños; puede causar marchitez severa.,pata_blanca
+Lesiones acuosas reblandecidas en el cuello con micelio blanco radial (rizomorfo) y esclerocios esféricos castaños,pata_blanca
+puede causar marchitez severa,pata_blanca
+"Enfermedad monocíclica con esclerocios en suelo, favorecida por temperaturas moderadamente altas y exceso de humedad en el cuello.",pata_blanca
+Enfermedad monocíclica con esclerocios en suelo,pata_blanca
+favorecida por temperaturas moderadamente altas y exceso de humedad en el cuello,pata_blanca
+"Peste negra (GRSV, TSWV y TCSV)",peste_negra
+"¿Ves bronceado o color morado en hojas, arrocetamiento o deformación?",peste_negra
+¿Hay necrosis o anillos concéntricos en hojas o frutos deformados?,peste_negra
+¿Hay trips o malezas hospederas en el entorno?,peste_negra
+Sistémica.,peste_negra
+"Detención de crecimiento, arrocetamiento, bronceado o color morado, necrosis, deformación foliar y círculos/anillos concéntricos en hojas y frutos.",peste_negra
+Detención de crecimiento,peste_negra
+bronceado o color morado,peste_negra
+deformación foliar y círculos/anillos concéntricos en hojas y frutos,peste_negra
+Malezas hospederas alternativas y trips en estado infectivo.,peste_negra
+Malezas hospederas alternativas y trips en estado infectivo,peste_negra
+Podredumbre blanda (Erwinia carotovora subsp. carotovora),podredumbre_blanda
+¿Hay oscurecimiento externo del tallo con desintegración interna de la médula?,podredumbre_blanda
+¿Algún fruto parece una bolsa de agua adherida a la planta?,podredumbre_blanda
+¿Hubo heridas por desbrote o insectos con agua libre o condensación?,podredumbre_blanda
+"Tallo, hoja y fruto.",podredumbre_blanda
+"Oscurecimiento externo del tallo y pudrición interna de médula; en frutos, descomposición interna con aspecto de bolsa de agua.",podredumbre_blanda
+Oscurecimiento externo del tallo y pudrición interna de médula,podredumbre_blanda
+descomposición interna con aspecto de bolsa de agua,podredumbre_blanda
+"Humedad elevada, agua libre sobre heridas (lluvia, rocío, desbrote, insectos) y exceso de nitrógeno.",podredumbre_blanda
+agua libre sobre heridas (lluvia,podredumbre_blanda
+insectos) y exceso de nitrógeno,podredumbre_blanda
+Podredumbre por Colletotrichum (Colletotrichum spp.),podredumbre_por_colletotrichum
+¿Observas manchas oscuras pequeñas en frutos verdes o en maduración?,podredumbre_por_colletotrichum
+"¿Al madurar el fruto, las lesiones crecen con masa gelatinosa rosada?",podredumbre_por_colletotrichum
+¿Hay temperaturas moderadamente cálidas (25-30 °C) y poca circulación de aire?,podredumbre_por_colletotrichum
+"Tallo, hoja y fruto.",podredumbre_por_colletotrichum
+"Manchas oscuras pequeñas en frutos que, al alcanzar madurez comercial, aumentan de tamaño con una masa gelatinosa rosada.",podredumbre_por_colletotrichum
+Manchas oscuras pequeñas en frutos que,podredumbre_por_colletotrichum
+al alcanzar madurez comercial,podredumbre_por_colletotrichum
+aumentan de tamaño con una masa gelatinosa rosada,podredumbre_por_colletotrichum
+Temperaturas moderadamente cálidas (25-30 °C) y períodos de alta humedad.,podredumbre_por_colletotrichum
+Temperaturas moderadamente cálidas (25-30 °C) y períodos de alta humedad,podredumbre_por_colletotrichum
+Polvillo o cenicilla (Oidium lycopersici y Oidium silicua),polvillo_o_cenicilla
+¿Ves polvo blanco en la cara superior de las hojas bajas o en el tallo?,polvillo_o_cenicilla
+¿Hay manchas amarillas irregulares que luego se vuelven necróticas y caen?,polvillo_o_cenicilla
+"¿El cultivo está en invernadero o con riego por goteo, clima cálido y humedad moderada/baja?",polvillo_o_cenicilla
+"Tallo, hoja.",polvillo_o_cenicilla
+"En el caso de *Oidium lycopersici*, en la cara superior de las hojas basales se observan manchas circulares de color blanco de aspecto polvoriento, que pueden producir la caída de las hojas. En el caso de *Oidium silicua*, en la hoja se observan áreas irregulares de color amarillo que eventualmente se transforman en tejido muerto (necrosis); las manchas circulares blancas pulverulentas son difíciles de observar.",polvillo_o_cenicilla
+En el caso de *Oidium lycopersici*,polvillo_o_cenicilla
+en la cara superior de las hojas basales se observan manchas circulares de color blanco de aspecto polvoriento,polvillo_o_cenicilla
+que pueden producir la caída de las hojas,polvillo_o_cenicilla
+En el caso de *Oidium silicua*,polvillo_o_cenicilla
+en la hoja se observan áreas irregulares de color amarillo que eventualmente se transforman en tejido muerto (necrosis),polvillo_o_cenicilla
+las manchas circulares blancas pulverulentas son difíciles de observar,polvillo_o_cenicilla
+"Enfermedad policíclica que sobrevive en restos de tejido vivo de hospederos alternativos y se dispersa por el viento. Se favorece con temperaturas altas, humedad relativa baja (52 a 75%) y sistemas con riego por goteo (en invernadero o campo, con mayor presencia reportada entre julio y octubre).",polvillo_o_cenicilla
+Enfermedad policíclica que sobrevive en restos de tejido vivo de hospederos alternativos y se dispersa por el viento,polvillo_o_cenicilla
+Se favorece con temperaturas altas,polvillo_o_cenicilla
+humedad relativa baja (52 a 75%) y sistemas con riego por goteo (en invernadero o campo,polvillo_o_cenicilla
+con mayor presencia reportada entre julio y octubre),polvillo_o_cenicilla
+Quemadura por frío (Bajas temperaturas),quemadura_por_frio
+¿Hubo heladas o temperaturas cercanas o menores a 0-1 °C?,quemadura_por_frio
+¿Ves oscurecimiento en bordes foliares y en el interior de los brotes?,quemadura_por_frio
+Planta en general (bordes foliares y brotes).,quemadura_por_frio
+Planta en general (bordes foliares y brotes),quemadura_por_frio
+Oscurecimiento de bordes de hojas que se generaliza; detención del crecimiento y oscurecimiento interno en brotes.,quemadura_por_frio
+Oscurecimiento de bordes de hojas que se generaliza,quemadura_por_frio
+detención del crecimiento y oscurecimiento interno en brotes,quemadura_por_frio
+Temperaturas menores a 0-1 °C y tiempo de exposición.,quemadura_por_frio
+Temperaturas menores a 0-1 °C y tiempo de exposición,quemadura_por_frio
+Raíz corchosa,raiz_corchosa
+¿Ves amarillamiento paulatino en la parte aérea al iniciar la cosecha?,raiz_corchosa
+¿Al revisar raíces hay segmentos necróticos resquebrajados tipo corcho?,raiz_corchosa
+¿El lote tiene baja materia orgánica o escasa actividad microbiana?,raiz_corchosa
+Raíz.,raiz_corchosa
+Segmentos radiculares necróticos y resquebrajados longitudinalmente con aspecto de corcho; amarillamiento paulatino de la planta.,raiz_corchosa
+Segmentos radiculares necróticos y resquebrajados longitudinalmente con aspecto de corcho,raiz_corchosa
+amarillamiento paulatino de la planta,raiz_corchosa
+Suelos con baja materia orgánica y escasa actividad microbiana.,raiz_corchosa
+Suelos con baja materia orgánica y escasa actividad microbiana,raiz_corchosa
+Planta sana,sano
+¿Notas alguna mancha pequeña en el envés de las hojas o en hojas bajas?,sano
+¿El color verde es uniforme en brotes nuevos y hojas viejas?,sano
+¿La planta presenta marchitez durante las horas de más calor?,sano
+"Hoja, tallo y fruto sin síntomas visibles de enfermedad.",sano
+tallo y fruto sin síntomas visibles de enfermedad,sano
+Tizón tardío del tomate (Phytophthora infestans),tizon_tardio
+¿Las manchas en hojas tienen fieltro blanco alrededor del tejido muerto?,tizon_tardio
+¿Hay necrosis oscura en tallos o zonas firmes color chocolate en frutos?,tizon_tardio
+"¿Llevan más de 12 h con humedad alta (niebla, llovizna) y 17-22 °C?",tizon_tardio
+"Tallo, hoja y fruto.",tizon_tardio
+"Áreas necróticas en hojas rodeadas de fieltro blanco, necrosis oscura en tallos (posible estrangulamiento) y manchas color chocolate en frutos.",tizon_tardio
+Áreas necróticas en hojas rodeadas de fieltro blanco,tizon_tardio
+necrosis oscura en tallos (posible estrangulamiento) y manchas color chocolate en frutos,tizon_tardio
+"Oomicete policíclico activo con agua libre, humedad alta (niebla, lloviznas, exceso de riego) y 17-22 °C por más de 12 horas.",tizon_tardio
+Oomicete policíclico activo con agua libre,tizon_tardio
+humedad alta (niebla,tizon_tardio
+exceso de riego) y 17-22 °C por más de 12 horas,tizon_tardio
+Tizón temprano (Alternaria solani),tizon_temprano
+¿Las manchas aparecieron primero en las hojas inferiores o internas?,tizon_temprano
+¿Se distinguen anillos concéntricos oscuros con borde amarillento?,tizon_temprano
+"¿Hubo días nublados, llovizna o humedad alta reciente?",tizon_temprano
+"Tallo, hoja y fruto.",tizon_temprano
+"En plantines causa lesiones necróticas en el cuello; en plantas adultas produce manchas circulares cafés en hojas bajas, usualmente con borde amarillo y anillos concéntricos oscuros de aspecto pulverulento.",tizon_temprano
+En plantines causa lesiones necróticas en el cuello,tizon_temprano
+en plantas adultas produce manchas circulares cafés en hojas bajas,tizon_temprano
+usualmente con borde amarillo y anillos concéntricos oscuros de aspecto pulverulento,tizon_temprano
+"Enfermedad policíclica que sobrevive en restos de cosecha y suelo; se dispersa por plantines, semillas, viento, agua y herramientas, con mayor actividad entre 27 y 30 °C y humedad ambiental alta.",tizon_temprano
+Enfermedad policíclica que sobrevive en restos de cosecha y suelo,tizon_temprano
+se dispersa por plantines,tizon_temprano
+agua y herramientas,tizon_temprano
+con mayor actividad entre 27 y 30 °C y humedad ambiental alta,tizon_temprano
+Virus del bronceado del tomate (TSWV),chile_bronceado_tomate
+"¿Las hojas muestran bronceado, manchas anilladas cloróticas o necróticas?",chile_bronceado_tomate
+¿Los frutos maduran con manchas amarillas irregulares o deformaciones?,chile_bronceado_tomate
+¿Se ha confirmado presencia de trips en flores o follaje?,chile_bronceado_tomate
+¿Hay malezas ornamentales o silvestres alrededor que puedan actuar como reservorio del virus?,chile_bronceado_tomate
+"Hojas, tallos, brotes y frutos.",chile_bronceado_tomate
+"Coloración bronceada o cobriza brillante acompañada de pequeñas manchas necróticas, moteado clorótico y manchas en forma de anillos. Con el avance se produce enrollamiento foliar, muerte descendente de los brotes, estrías necróticas en tallos y poco crecimiento. En los frutos, se presentan deformaciones, textura áspera, manchas anilladas y áreas amarillas o anaranjadas irregulares que no maduran de forma uniforme.",chile_bronceado_tomate
+Coloración bronceada o cobriza brillante acompañada de pequeñas manchas necróticas,chile_bronceado_tomate
+moteado clorótico y manchas en forma de anillos,chile_bronceado_tomate
+Con el avance se produce enrollamiento foliar,chile_bronceado_tomate
+muerte descendente de los brotes,chile_bronceado_tomate
+estrías necróticas en tallos y poco crecimiento,chile_bronceado_tomate
+se presentan deformaciones,chile_bronceado_tomate
+manchas anilladas y áreas amarillas o anaranjadas irregulares que no maduran de forma uniforme,chile_bronceado_tomate
+"Presencia de trips, el virus solo puede ser adquirido por las larvas y son los adultos quienes lo propagan durante el resto de su vida al volar hacia plantas sanas, periodos cálidos y secos, cuando faltan barreras físicas como mallas antiinsectos y ante la presencia de plantas ornamentales o malezas.",chile_bronceado_tomate
+Presencia de trips,chile_bronceado_tomate
+el virus solo puede ser adquirido por las larvas y son los adultos quienes lo propagan durante el resto de su vida al volar hacia plantas sanas,chile_bronceado_tomate
+periodos cálidos y secos,chile_bronceado_tomate
+cuando faltan barreras físicas como mallas antiinsectos y ante la presencia de plantas ornamentales o malezas,chile_bronceado_tomate
+Mancha foliar por Cercospora / Ojo de rana,chile_cercospora
+¿Las hojas muestran manchas circulares con centro claro/blanquecino y borde oscuro ('ojo de rana')?,chile_cercospora
+¿La severidad está causando amarillamiento y defoliación que expone frutos al sol?,chile_cercospora
+¿Se ha presentado humedad foliar elevada o quedaron residuos infectados del ciclo anterior?,chile_cercospora
+"Hojas, tallos y pedúnculos.",chile_cercospora
+tallos y pedúnculos,chile_cercospora
+"Manchas foliares circulares con un centro gris claro a blanquecino rodeado por un borde café oscuro a rojizo, en lesiones avanzadas, el centro claro puede secarse, agrietarse y desprenderse, y bajo condiciones de alta humedad es posible observar una esporulación oscura en el envés de la mancha, las hojas se vuelven amarillas y caen prematuramente, en tallos y pedúnculos las lesiones suelen ser alargadas y hundidas con el mismo patrón de centro claro y margen oscuro.",chile_cercospora
+Manchas foliares circulares con un centro gris claro a blanquecino rodeado por un borde café oscuro a rojizo,chile_cercospora
+en lesiones avanzadas,chile_cercospora
+el centro claro puede secarse,chile_cercospora
+agrietarse y desprenderse,chile_cercospora
+y bajo condiciones de alta humedad es posible observar una esporulación oscura en el envés de la mancha,chile_cercospora
+las hojas se vuelven amarillas y caen prematuramente,chile_cercospora
+en tallos y pedúnculos las lesiones suelen ser alargadas y hundidas con el mismo patrón de centro claro y margen oscuro,chile_cercospora
+"Temperaturas cálidas con alta humedad o lluvias frecuentes, residuos vegetales infectados, malezas solanáceas, viento y salpicaduras de lluvia o riego por aspersión, estrés nutricional y la alta densidad de plantación con poca ventilación.",chile_cercospora
+Temperaturas cálidas con alta humedad o lluvias frecuentes,chile_cercospora
+residuos vegetales infectados,chile_cercospora
+malezas solanáceas,chile_cercospora
+viento y salpicaduras de lluvia o riego por aspersión,chile_cercospora
+estrés nutricional y la alta densidad de plantación con poca ventilación,chile_cercospora
+Caída de plántulas o Damping-off,chile_damping_off
+¿Las plántulas en almácigo o charola presentan estrangulamiento del cuello del tallo y se doblan/caen?,chile_damping_off
+¿Hay semillas que no germinan y se encuentran podridas en el sustrato?,chile_damping_off
+"¿Existe exceso de riego, poca ventilación o sustrato reutilizado sin desinfectar?",chile_damping_off
+¿Las plántulas afectadas aparecen en focos o manchones húmedos dentro de la charola?,chile_damping_off
+"Almácigos, charolas, semillas y cuello del tallo de plántulas.",chile_damping_off
+semillas y cuello del tallo de plántulas,chile_damping_off
+"Pudrición de semillas antes de germinar, estrangulamiento del cuello del tallo, caída y muerte de plántulas recién emergidas dispuestas en focos o manchones húmedos dentro de la charola.",chile_damping_off
+Pudrición de semillas antes de germinar,chile_damping_off
+estrangulamiento del cuello del tallo,chile_damping_off
+caída y muerte de plántulas recién emergidas dispuestas en focos o manchones húmedos dentro de la charola,chile_damping_off
+"Exceso de humedad y riego, poca ventilación, sustratos reutilizados o contaminados y alta densidad de plántulas en el almácigo.",chile_damping_off
+Exceso de humedad y riego,chile_damping_off
+sustratos reutilizados o contaminados y alta densidad de plántulas en el almácigo,chile_damping_off
+Marchitez y pudrición radicular por Fusarium,chile_fusarium
+"¿La planta muestra marchitamiento, amarillamiento y necrosis radicular sin anillo oscuro blando en el cuello?",chile_fusarium
+¿Al cortar el tallo a nivel basal se aprecia oscurecimiento en el sistema vascular?,chile_fusarium
+"¿Se han desinfectado previamente charolas, sustratos y herramientas?",chile_fusarium
+"¿Las raíces secundarias se observan podridas, oscuras o con poco desarrollo radicular?",chile_fusarium
+Sistema radicular y haces vasculares.,chile_fusarium
+Sistema radicular y haces vasculares,chile_fusarium
+"Aclaramiento de nervaduras, pérdida de turgencia y amarillamiento de las hojas inferiores, marchitez en horas calurosas y eventual secamiento total; al hacer un corte longitudinal en el tallo se observa un oscurecimiento café o rojizo en los haces vasculares sin que el cuello presente un anillo oscuro, blando y acuoso. La pudrición radicular provoca escaso desarrollo de la raíz, necrosis y pudrición seca o fibrosa de las raíces secundarias y base del tallo.",chile_fusarium
+Aclaramiento de nervaduras,chile_fusarium
+pérdida de turgencia y amarillamiento de las hojas inferiores,chile_fusarium
+marchitez en horas calurosas y eventual secamiento total,chile_fusarium
+al hacer un corte longitudinal en el tallo se observa un oscurecimiento café o rojizo en los haces vasculares sin que el cuello presente un anillo oscuro,chile_fusarium
+La pudrición radicular provoca escaso desarrollo de la raíz,chile_fusarium
+necrosis y pudrición seca o fibrosa de las raíces secundarias y base del tallo,chile_fusarium
+"Temperaturas cálidas a templadas del suelo, suelos ácidos, drenaje deficiente o riegos excesivos, y heridas en las raíces, sustratos, charolas o semillas contaminados, mal drenaje del terreno, estrés ambiental y siembras repetidas sin rotación de cultivos.",chile_fusarium
+Temperaturas cálidas a templadas del suelo,chile_fusarium
+drenaje deficiente o riegos excesivos,chile_fusarium
+y heridas en las raíces,chile_fusarium
+charolas o semillas contaminados,chile_fusarium
+mal drenaje del terreno,chile_fusarium
+estrés ambiental y siembras repetidas sin rotación de cultivos,chile_fusarium
+Virus jaspeado del tabaco (TEV),chile_jaspeado_tabaco
+"¿Las hojas presentan jaspeados necróticos, moteado o mosaicos con deformación?",chile_jaspeado_tabaco
+¿Existen malezas solanáceas silvestres o presencia de pulgones alrededor?,chile_jaspeado_tabaco
+¿Se han observado brotes con distorsión o manchas necróticas progresivas?,chile_jaspeado_tabaco
+"Hojas, tallos y frutos.",chile_jaspeado_tabaco
+"Jaspeados o líneas finas necróticas sobre la superficie de las hojas, acompañadas de aclaramiento de nervaduras, moteado verde claro y oscuro, mosaicos irregulares y deformación foliar severa. En los brotes provoca distorsión y necrosis, mientras que en cultivares puede causar marchitamiento y muerte de la planta. En etapas tempranas genera frutos pequeños, deformes y con manchas cloróticas o necróticas.",chile_jaspeado_tabaco
+Jaspeados o líneas finas necróticas sobre la superficie de las hojas,chile_jaspeado_tabaco
+acompañadas de aclaramiento de nervaduras,chile_jaspeado_tabaco
+moteado verde claro y oscuro,chile_jaspeado_tabaco
+mosaicos irregulares y deformación foliar severa,chile_jaspeado_tabaco
+En los brotes provoca distorsión y necrosis,chile_jaspeado_tabaco
+mientras que en cultivares puede causar marchitamiento y muerte de la planta,chile_jaspeado_tabaco
+En etapas tempranas genera frutos pequeños,chile_jaspeado_tabaco
+deformes y con manchas cloróticas o necróticas,chile_jaspeado_tabaco
+"Presencia de pulgones vectores, las temperaturas cálidas y los periodos secos con viento favorecen el desplazamiento de pulgones, y malezas/solanáceas silvestres hospederas alrededor de la parcela.",chile_jaspeado_tabaco
+Presencia de pulgones vectores,chile_jaspeado_tabaco
+las temperaturas cálidas y los periodos secos con viento favorecen el desplazamiento de pulgones,chile_jaspeado_tabaco
+y malezas/solanáceas silvestres hospederas alrededor de la parcela,chile_jaspeado_tabaco
+Pudrición radicular por Macrophomina,chile_macrophomina
+¿Las plantas muestran marchitez y secamiento bajo condiciones de estrés hídrico o altas temperaturas?,chile_macrophomina
+¿Al examinar las raíces y base del tallo se observan tejidos oscuros o punteaduras negras diminutas (microesclerocios)?,chile_macrophomina
+¿Existen residuos de cultivos anteriores en el suelo que hayan sufrido estrés por calor o sequía?,chile_macrophomina
+Sistema radicular y base del tallo.,chile_macrophomina
+Sistema radicular y base del tallo,chile_macrophomina
+"Marillamiento y marchitez de las hojas superiores, los tejidos presentan una pudrición seca de color gris plateado a café oscuro, y al desprender la corteza o realizar un corte longitudinal en la médula se distinguen diminutas punteaduras negras y brillantes que le dan al interior del tallo una apariencia de polvo de carbón o ceniza oscura.",chile_macrophomina
+Marillamiento y marchitez de las hojas superiores,chile_macrophomina
+los tejidos presentan una pudrición seca de color gris plateado a café oscuro,chile_macrophomina
+y al desprender la corteza o realizar un corte longitudinal en la médula se distinguen diminutas punteaduras negras y brillantes que le dan al interior del tallo una apariencia de polvo de carbón o ceniza oscura,chile_macrophomina
+"Se dispara bajo estrés hídrico prolongado y altas temperaturas del suelo, suelos arenosos o compactados con baja capacidad de retención de humedad, desbalances nutricionales, heridas en las raíces causadas por nematodos o labores de cultivo, y la permanencia de residuos vegetales infectados de ciclos anteriores.",chile_macrophomina
+Se dispara bajo estrés hídrico prolongado y altas temperaturas del suelo,chile_macrophomina
+suelos arenosos o compactados con baja capacidad de retención de humedad,chile_macrophomina
+desbalances nutricionales,chile_macrophomina
+heridas en las raíces causadas por nematodos o labores de cultivo,chile_macrophomina
+y la permanencia de residuos vegetales infectados de ciclos anteriores,chile_macrophomina
+Mancha bacteriana de la hoja y fruto / Roña,chile_mancha_bacteriana
+¿Las hojas y frutos muestran pequeñas lesiones acuosas que evolucionan a manchas necróticas o costras ásperas?,chile_mancha_bacteriana
+"¿Se han presentado lluvias, ambiente cálido/húmedo o manipulación de plantas cuando estaban mojadas?",chile_mancha_bacteriana
+¿Las lesiones en las hojas provocan amarillamiento y caída prematura del follaje?,chile_mancha_bacteriana
+Hojas y frutos.,chile_mancha_bacteriana
+"Manchas de aspecto húmedo o acuoso que se tornan de color café oscuro a negro, de forma irregular o angular y con un borde ligeramente más claro o un halo amarillento. Cuando aumenta, las manchas coalescen, el tejido se vuelve necrótico y las hojas se tornan amarillas hasta desprenderse. En los frutos aparecen pequeñas pústulas o lesiones inicialmente acuosas y ligeramente elevadas que evolucionan hacia costras ásperas, agrietadas, corchosas o verrugosas de color café oscuro.",chile_mancha_bacteriana
+Manchas de aspecto húmedo o acuoso que se tornan de color café oscuro a negro,chile_mancha_bacteriana
+de forma irregular o angular y con un borde ligeramente más claro o un halo amarillento,chile_mancha_bacteriana
+las manchas coalescen,chile_mancha_bacteriana
+el tejido se vuelve necrótico y las hojas se tornan amarillas hasta desprenderse,chile_mancha_bacteriana
+En los frutos aparecen pequeñas pústulas o lesiones inicialmente acuosas y ligeramente elevadas que evolucionan hacia costras ásperas,chile_mancha_bacteriana
+corchosas o verrugosas de color café oscuro,chile_mancha_bacteriana
+"Ambientes cálidos y húmedos, lluvias frecuentes, manipulación de plantas cuando están mojadas y uso de semillas o plántulas infectadas. La bacteria entra a través de aberturas naturale o heridas microscópicas, pero la principal vía de entrada es el uso de semillas o plántulas infectadas, así como salpicaduras de agua y manipular, podar o cosechar las plantas cuando el follaje está mojado.",chile_mancha_bacteriana
+Ambientes cálidos y húmedos,chile_mancha_bacteriana
+lluvias frecuentes,chile_mancha_bacteriana
+manipulación de plantas cuando están mojadas y uso de semillas o plántulas infectadas,chile_mancha_bacteriana
+La bacteria entra a través de aberturas naturale o heridas microscópicas,chile_mancha_bacteriana
+pero la principal vía de entrada es el uso de semillas o plántulas infectadas,chile_mancha_bacteriana
+así como salpicaduras de agua y manipular,chile_mancha_bacteriana
+podar o cosechar las plantas cuando el follaje está mojado,chile_mancha_bacteriana
+Marchitamiento bacteriano,chile_marchitamiento_bacteriano
+¿La planta sufre un colapso y marchitamiento súbito sin amarillamiento previo?,chile_marchitamiento_bacteriano
+¿Al cortar el tallo basal y sumergirlo en agua limpia se observa exudación blanquecina lechosa saliendo de los haces vasculares?,chile_marchitamiento_bacteriano
+¿El lote presenta zonas con drenaje deficiente o historial de suelos contaminados?,chile_marchitamiento_bacteriano
+Sistema vascular de la planta.,chile_marchitamiento_bacteriano
+Sistema vascular de la planta,chile_marchitamiento_bacteriano
+"Colapso del sistema vascular con marchitamiento, pérdida de turgencia y muerte, en ocasiones sin amarillamiento previo; al cortar una sección limpia del tallo y suspenderla verticalmente en un vaso con agua limpia, en pocos minutos se observa una exudación blanquecina, lechosa y viscosa en forma de hilos saliendo de los haces vasculares cortados.",chile_marchitamiento_bacteriano
+Colapso del sistema vascular con marchitamiento,chile_marchitamiento_bacteriano
+pérdida de turgencia y muerte,chile_marchitamiento_bacteriano
+en ocasiones sin amarillamiento previo,chile_marchitamiento_bacteriano
+al cortar una sección limpia del tallo y suspenderla verticalmente en un vaso con agua limpia,chile_marchitamiento_bacteriano
+en pocos minutos se observa una exudación blanquecina,chile_marchitamiento_bacteriano
+lechosa y viscosa en forma de hilos saliendo de los haces vasculares cortados,chile_marchitamiento_bacteriano
+"Suelo contaminado, su desarrollo se ve favorecido por altas temperaturas, suelos con alta humedad o drenaje deficiente, zonas bajas con encharcamientos, pH del suelo ácido a neutro y presencia de heridas radiculares provocadas por labores mecánicas o nematodos, a través del agua de riego o escorrentía contaminada.",chile_marchitamiento_bacteriano
+su desarrollo se ve favorecido por altas temperaturas,chile_marchitamiento_bacteriano
+suelos con alta humedad o drenaje deficiente,chile_marchitamiento_bacteriano
+zonas bajas con encharcamientos,chile_marchitamiento_bacteriano
+pH del suelo ácido a neutro y presencia de heridas radiculares provocadas por labores mecánicas o nematodos,chile_marchitamiento_bacteriano
+a través del agua de riego o escorrentía contaminada,chile_marchitamiento_bacteriano
+Moho blanco,chile_moho_blanco
+"¿Los tallos, hojas o frutos presentan pudrición húmeda cubierta por un crecimiento blanco algodonoso?",chile_moho_blanco
+¿Dentro o sobre el tejido enfermo se forman cuerpos duros oscuros (esclerocios)?,chile_moho_blanco
+¿La densidad de siembra es elevada con poca circulación de aire y humedad persistente?,chile_moho_blanco
+"Tallos, hojas y frutos.",chile_moho_blanco
+"Manchas acuosas de color verde pálido a café claro en las axilas de las ramas, en pétalos senescentes o en la base del tallo, evolucionando rápidamente hacia una pudrición húmeda y blanda que debilita y estrangula los tejidos conductores, abundante crecimiento de micelio blanco, denso y de aspecto algodonoso que cubre por completo la superficie afectada. Cuando el tejido se seca, se forman cuerpos duros, negros e irregulares parecidas a semillas.",chile_moho_blanco
+Manchas acuosas de color verde pálido a café claro en las axilas de las ramas,chile_moho_blanco
+en pétalos senescentes o en la base del tallo,chile_moho_blanco
+evolucionando rápidamente hacia una pudrición húmeda y blanda que debilita y estrangula los tejidos conductores,chile_moho_blanco
+abundante crecimiento de micelio blanco,chile_moho_blanco
+denso y de aspecto algodonoso que cubre por completo la superficie afectada,chile_moho_blanco
+Cuando el tejido se seca,chile_moho_blanco
+se forman cuerpos duros,chile_moho_blanco
+negros e irregulares parecidas a semillas,chile_moho_blanco
+"Temperaturas frescas a moderadas acompañadas de humedad muy alta, rocío persistente, neblina o suelos constantemente húmedos. Alta densidad de siembra, follaje excesivamente frondoso por exceso de nitrógeno, poca ventilación, riego excesivo y presencia de malezas de hoja ancha hospederas o restos de cosechas anteriores infectadas.",chile_moho_blanco
+Temperaturas frescas a moderadas acompañadas de humedad muy alta,chile_moho_blanco
+neblina o suelos constantemente húmedos,chile_moho_blanco
+Alta densidad de siembra,chile_moho_blanco
+follaje excesivamente frondoso por exceso de nitrógeno,chile_moho_blanco
+riego excesivo y presencia de malezas de hoja ancha hospederas o restos de cosechas anteriores infectadas,chile_moho_blanco
+Moho gris / Podredumbre blanda,chile_moho_gris
+"¿Las flores, tallos o frutos presentan pudrición blanda acuosa cubierta por un moho aterciopelado de color gris?",chile_moho_gris
+"¿El ambiente actual presenta alta humedad, poca ventilación o periodos prolongados de rocío/hoja mojada?",chile_moho_gris
+¿Se ha aplicado fertilización nitrogenada excesiva generando un follaje muy denso?,chile_moho_gris
+"Flores, tallos y frutos.",chile_moho_gris
+"Manchas acuosas de color verde pálido a café claro que se expanden rápidamente formando una pudrición blanda y deprimida, en los tallos produce chancros o lesiones elípticas de color café claro que pueden llegar a estrangular el tallo, provocando el marchitamiento y muerte de las ramas situadas por encima de la lesión. En los frutos, se genera una pudrición acuosa y firme al inicio que luego se ablanda.",chile_moho_gris
+Manchas acuosas de color verde pálido a café claro que se expanden rápidamente formando una pudrición blanda y deprimida,chile_moho_gris
+en los tallos produce chancros o lesiones elípticas de color café claro que pueden llegar a estrangular el tallo,chile_moho_gris
+provocando el marchitamiento y muerte de las ramas situadas por encima de la lesión,chile_moho_gris
+se genera una pudrición acuosa y firme al inicio que luego se ablanda,chile_moho_gris
+"Temperaturas frescas a templadas con alta humedad y agua libre sobre la planta. El riesgo aumenta en cultivos con poca ventilación, alta densidad de plantación, riego excesivo y fertilización nitrogenada desbalanceada que genera un follaje demasiado denso, tierno y sombreado. Las heridas durante la poda, el desbrote, el tutoreo o la cosecha, la presencia de flores marchitas adheridas al fruto y la acumulación de restos vegetales infectados.",chile_moho_gris
+Temperaturas frescas a templadas con alta humedad y agua libre sobre la planta,chile_moho_gris
+El riesgo aumenta en cultivos con poca ventilación,chile_moho_gris
+alta densidad de plantación,chile_moho_gris
+riego excesivo y fertilización nitrogenada desbalanceada que genera un follaje demasiado denso,chile_moho_gris
+tierno y sombreado,chile_moho_gris
+Las heridas durante la poda,chile_moho_gris
+el tutoreo o la cosecha,chile_moho_gris
+la presencia de flores marchitas adheridas al fruto y la acumulación de restos vegetales infectados,chile_moho_gris
+Virus del mosaico dorado del chile (PepGMV),chile_mosaico_dorado
+¿Las hojas jóvenes presentan un mosaico amarillo o dorado brillante con distorsión severa?,chile_mosaico_dorado
+¿Se ha observado mosca blanca en el cultivo o ausencia de mallas antiinsectos?,chile_mosaico_dorado
+¿Las plantas afectadas muestran retraso del crecimiento y caída drástica en la producción de frutos?,chile_mosaico_dorado
+"Follaje joven, brotes apicales, nervaduras, flores y frutos, ya que se trata de una infección sistémica alojada en el floema de la planta.",chile_mosaico_dorado
+ya que se trata de una infección sistémica alojada en el floema de la planta,chile_mosaico_dorado
+"En las hojas jóvenes y los brotes aparece un mosaico amarillo o dorado brillante que inicia entre las nervaduras, acompañado de aclaramiento de venas, deformación, arrugamiento y enrollamiento de los bordes. A nivel de planta se presenta un retraso en el crecimiento, acortamiento de entrenudos y un aspecto arrosetado en brotes nuevos. En flores y frutos provoca aborto floral, caída prematura, reducción drástica en el tamaño y número de chiles, así como frutos deformes con maduración irregular y manchas amarillentas.",chile_mosaico_dorado
+En las hojas jóvenes y los brotes aparece un mosaico amarillo o dorado brillante que inicia entre las nervaduras,chile_mosaico_dorado
+acompañado de aclaramiento de venas,chile_mosaico_dorado
+arrugamiento y enrollamiento de los bordes,chile_mosaico_dorado
+A nivel de planta se presenta un retraso en el crecimiento,chile_mosaico_dorado
+acortamiento de entrenudos y un aspecto arrosetado en brotes nuevos,chile_mosaico_dorado
+En flores y frutos provoca aborto floral,chile_mosaico_dorado
+reducción drástica en el tamaño y número de chiles,chile_mosaico_dorado
+así como frutos deformes con maduración irregular y manchas amarillentas,chile_mosaico_dorado
+"Altas poblaciones de mosca blanca, ausencia de mallas antiinsectos y presencia de malezas hospederas. Las temperaturas cálidas de 25 °C a 35 °C y el clima seco aceleran la reproducción del vector.",chile_mosaico_dorado
+Altas poblaciones de mosca blanca,chile_mosaico_dorado
+ausencia de mallas antiinsectos y presencia de malezas hospederas,chile_mosaico_dorado
+Las temperaturas cálidas de 25 °C a 35 °C y el clima seco aceleran la reproducción del vector,chile_mosaico_dorado
+Virus del mosaico del pepino (CMV),chile_mosaico_pepino
+"¿Las hojas muestran mosaico, distorsión, anillos verdes en hojas amarillas o 'chamusquina' en brotes jóvenes?",chile_mosaico_pepino
+¿Los frutos se deforman y presentan anillos concéntricos o superficie rugosa?,chile_mosaico_pepino
+¿Se ha detectado presencia de pulgones en el cultivo o malezas cercanas?,chile_mosaico_pepino
+¿Hay aborto de flores o retraso evidente en el crecimiento general de la planta?,chile_mosaico_pepino
+"Hojas, brotes jóvenes, flores y frutos.",chile_mosaico_pepino
+"Mosaico foliar, anillos verdes o líneas concéntricas sobre hojas amarillas, distorsión y estrechamiento extremo de las láminas foliares y necrosis, retraso en el crecimiento, deformación, con superficie rugosa o abollada y presencia de anillos o manchas cloróticas.",chile_mosaico_pepino
+anillos verdes o líneas concéntricas sobre hojas amarillas,chile_mosaico_pepino
+distorsión y estrechamiento extremo de las láminas foliares y necrosis,chile_mosaico_pepino
+retraso en el crecimiento,chile_mosaico_pepino
+con superficie rugosa o abollada y presencia de anillos o manchas cloróticas,chile_mosaico_pepino
+"Presencia de pulgones vectores, malezas hospederas cercanas y posible transmisión mecánica o por semilla.",chile_mosaico_pepino
+Presencia de pulgones vectores,chile_mosaico_pepino
+malezas hospederas cercanas y posible transmisión mecánica o por semilla,chile_mosaico_pepino
+Virus del mosaico suave del chile / Pimiento (PMMoV),chile_mosaico_suave
+¿Se observan frutos deformados con abultamientos o mosaico/moteado suave en hojas?,chile_mosaico_suave
+¿Ha habido manipulación mecánica frecuente sin desinfección de manos o herramientas?,chile_mosaico_suave
+¿Se utilizó semilla propia o sin certificar como libre de tobamovirus?,chile_mosaico_suave
+"Hojas, tallos y frutos.",chile_mosaico_suave
+"Se presenta un mosaico o moteado verde pálido a amarillento suave, ligera deformación foliar, aclaramiento de nervaduras y cierto retraso en el crecimiento o acortamiento de entrenudos en etapas tempranas. Los frutos se deforman presentando abultamientos, rugosidad, aspecto grumoso, tamaño reducido, manchas amarillentas o cloróticas irregulares y, en cultivares sensibles o condiciones de estrés, manchas hundidas y maduración desigual.",chile_mosaico_suave
+Se presenta un mosaico o moteado verde pálido a amarillento suave,chile_mosaico_suave
+ligera deformación foliar,chile_mosaico_suave
+aclaramiento de nervaduras y cierto retraso en el crecimiento o acortamiento de entrenudos en etapas tempranas,chile_mosaico_suave
+Los frutos se deforman presentando abultamientos,chile_mosaico_suave
+manchas amarillentas o cloróticas irregulares y,chile_mosaico_suave
+en cultivares sensibles o condiciones de estrés,chile_mosaico_suave
+manchas hundidas y maduración desigual,chile_mosaico_suave
+"Es capaz de permanecer viable durante meses o incluso años en restos vegetales secos, suelo contaminado, cajas de cosecha, ropa y estructuras de invernadero. Transmisión mecánica por contacto directo como el trasplante, la poda, el desbrote, el tutoreo, la cosecha y el simple roce entre plantas propagan el virus a través de las manos de los trabajadores, las herramientas de corte y la maquinaria agrícola.",chile_mosaico_suave
+Es capaz de permanecer viable durante meses o incluso años en restos vegetales secos,chile_mosaico_suave
+ropa y estructuras de invernadero,chile_mosaico_suave
+Transmisión mecánica por contacto directo como el trasplante,chile_mosaico_suave
+la cosecha y el simple roce entre plantas propagan el virus a través de las manos de los trabajadores,chile_mosaico_suave
+las herramientas de corte y la maquinaria agrícola,chile_mosaico_suave
+Virus del mosaico del tabaco (TMV),chile_mosaico_tabaco
+¿Las hojas muestran mosaicos con parches definidos de color verde claro y verde oscuro?,chile_mosaico_tabaco
+¿Hay deformaciones foliares y antecedentes de contacto mecánico o semillas no certificadas?,chile_mosaico_tabaco
+¿Se han desinfectado las herramientas de poda y cosecha entre cada planta o surco?,chile_mosaico_tabaco
+Hojas y estructura general de la planta.,chile_mosaico_tabaco
+Hojas y estructura general de la planta,chile_mosaico_tabaco
+"Mosaico con parches o áreas irregulares de color verde claro y con verde oscuro, acompañado de ampollamiento o abultamiento de las zonas oscuras, enrollamiento, deformaciones y retraso en el crecimiento. En frutos genera manchas, rugosidad, maduración irregular y reducción de tamaño, mientras que en cultivares presenta lesiones y caída de hojas para contener al patógeno.",chile_mosaico_tabaco
+Mosaico con parches o áreas irregulares de color verde claro y con verde oscuro,chile_mosaico_tabaco
+acompañado de ampollamiento o abultamiento de las zonas oscuras,chile_mosaico_tabaco
+deformaciones y retraso en el crecimiento,chile_mosaico_tabaco
+En frutos genera manchas,chile_mosaico_tabaco
+maduración irregular y reducción de tamaño,chile_mosaico_tabaco
+mientras que en cultivares presenta lesiones y caída de hojas para contener al patógeno,chile_mosaico_tabaco
+"Pudiendo sobrevivir durante meses o años en restos vegetales secos, suelo contaminado, charolas, tutores, ropa y herramientas. Contacto mecánico en el trasplante, poda, desbrote, tutoreo, cosecha o el simple roce entre plantas sin desinfección previa. Semilla infectada externamente o a través de las manos que hayan manipulado o consumido productos de tabaco.",chile_mosaico_tabaco
+Pudiendo sobrevivir durante meses o años en restos vegetales secos,chile_mosaico_tabaco
+ropa y herramientas,chile_mosaico_tabaco
+Contacto mecánico en el trasplante,chile_mosaico_tabaco
+cosecha o el simple roce entre plantas sin desinfección previa,chile_mosaico_tabaco
+Semilla infectada externamente o a través de las manos que hayan manipulado o consumido productos de tabaco,chile_mosaico_tabaco
+Virus del moteado del chile (PepMoV),chile_moteado_chile
+¿Las hojas muestran moteado severo con bordes de venas verdes y defoliación?,chile_moteado_chile
+¿Hay anillos necróticos en tallos/frutos y presencia de pulgones?,chile_moteado_chile
+¿Existen malezas solanáceas alrededor del lote que sirvan de reservorio?,chile_moteado_chile
+"Hojas, brotes, tallos y frutos.",chile_moteado_chile
+"Moteado foliar severo acompañado de mosaicos irregulares, aclaramiento de nervaduras y bandas verde oscuro alrededor de las venas, arrugamiento, distorsión foliar y defoliación progresiva en infecciones intensas. En tallos aparecen estrías o manchas necróticas, mientras que los frutos presentan anillos necróticos, manchas hundidas, deformaciones, reducción de tamaño y maduración irregular que afectan directamente su valor comercial.",chile_moteado_chile
+Moteado foliar severo acompañado de mosaicos irregulares,chile_moteado_chile
+aclaramiento de nervaduras y bandas verde oscuro alrededor de las venas,chile_moteado_chile
+distorsión foliar y defoliación progresiva en infecciones intensas,chile_moteado_chile
+En tallos aparecen estrías o manchas necróticas,chile_moteado_chile
+mientras que los frutos presentan anillos necróticos,chile_moteado_chile
+reducción de tamaño y maduración irregular que afectan directamente su valor comercial,chile_moteado_chile
+"Presencia de pulgones, las temperaturas templadas a cálidas y la presencia de malezas solanáceas hospederas alrededor del lote.",chile_moteado_chile
+Presencia de pulgones,chile_moteado_chile
+las temperaturas templadas a cálidas y la presencia de malezas solanáceas hospederas alrededor del lote,chile_moteado_chile
+Antracnosis,chile_antracnosis
+¿Los frutos verdes o maduros muestran lesiones circulares hundidas y decoloradas?,chile_antracnosis
+¿Con alta humedad se observan masas viscosas de esporas anaranjadas o rosadas en las lesiones?,chile_antracnosis
+"¿Se utiliza riego por aspersión, lluvias frecuentes o semilla sin certificar?",chile_antracnosis
+"Frutos, hojas, pedúnculos y tallos.",chile_antracnosis
+pedúnculos y tallos,chile_antracnosis
+"Lesiones circulares o irregulares, inicialmente acuosas y luego hundidas que adquieren un color amarillo pálido, café claro o negro y suelen expandirse formando anillos concéntricos hasta coalecer y pudrir gran parte del fruto, masas viscosas o gelatinosas de esporas de color salmón, anaranjado o rosado, en hojas y tallos puede provocar manchas circulares con centro claro y borde oscuro, mientras que en plántulas o brotes jóvenes puede causar marchitez o necrosis apical.",chile_antracnosis
+Lesiones circulares o irregulares,chile_antracnosis
+inicialmente acuosas y luego hundidas que adquieren un color amarillo pálido,chile_antracnosis
+café claro o negro y suelen expandirse formando anillos concéntricos hasta coalecer y pudrir gran parte del fruto,chile_antracnosis
+masas viscosas o gelatinosas de esporas de color salmón,chile_antracnosis
+anaranjado o rosado,chile_antracnosis
+en hojas y tallos puede provocar manchas circulares con centro claro y borde oscuro,chile_antracnosis
+mientras que en plántulas o brotes jóvenes puede causar marchitez o necrosis apical,chile_antracnosis
+"Temperaturas cálidas combinadas con alta humedad y lluvias frecuentes o riego por aspersión, el patógeno sobrevive de un ciclo a otro en residuos vegetales infectados, frutos momificados, malezas hospederas y en la superficie o interior de semillas contaminadas; asimismo, las heridas causadas por insectos, rozaduras o cosecha húmeda aceleran la entrada del hongo.",chile_antracnosis
+Temperaturas cálidas combinadas con alta humedad y lluvias frecuentes o riego por aspersión,chile_antracnosis
+el patógeno sobrevive de un ciclo a otro en residuos vegetales infectados,chile_antracnosis
+frutos momificados,chile_antracnosis
+malezas hospederas y en la superficie o interior de semillas contaminadas,chile_antracnosis
+las heridas causadas por insectos,chile_antracnosis
+rozaduras o cosecha húmeda aceleran la entrada del hongo,chile_antracnosis
+Oídio o Cenicilla,chile_oidio_cenicilla
+¿En el envés de las hojas se observa un polvillo o micelio blanco/cenizo?,chile_oidio_cenicilla
+¿En el haz corresponden manchas amarillentas irregulares seguidas de desecación y caída foliar?,chile_oidio_cenicilla
+¿Los frutos están quedando expuestos a quemaduras de sol por pérdida de follaje?,chile_oidio_cenicilla
+¿El cultivo presenta poca ventilación o presencia de malezas hospederas alrededor?,chile_oidio_cenicilla
+Principalmente envés de las hojas.,chile_oidio_cenicilla
+Principalmente envés de las hojas,chile_oidio_cenicilla
+"Crecimiento fúngico blanco o ceniciento (polvillo) principalmente en el envés, correspondiente a manchas amarillentas irregulares en el haz que derivan en desecación, caída prematura de hojas y frutos expuestos a quemaduras solares.",chile_oidio_cenicilla
+Crecimiento fúngico blanco o ceniciento (polvillo) principalmente en el envés,chile_oidio_cenicilla
+correspondiente a manchas amarillentas irregulares en el haz que derivan en desecación,chile_oidio_cenicilla
+caída prematura de hojas y frutos expuestos a quemaduras solares,chile_oidio_cenicilla
+"Poca ventilación, presencia de malezas hospederas y variaciones marcadas de humedad y temperatura que favorecen la esporulación e infección.",chile_oidio_cenicilla
+presencia de malezas hospederas y variaciones marcadas de humedad y temperatura que favorecen la esporulación e infección,chile_oidio_cenicilla
+Peca bacteriana,chile_peca_bacteriana
+¿Se observan pequeñas manchas acuosas que se tornan necróticas en hojas o lesiones decoloradas en frutos?,chile_peca_bacteriana
+¿Existe alta humedad foliar o antecedentes de herramientas sin desinfectar?,chile_peca_bacteriana
+¿La enfermedad se propagó tras periodos frescos/húmedos o lloviznas frecuentes?,chile_peca_bacteriana
+Hojas y frutos.,chile_peca_bacteriana
+Pequeñas manchas acuosas que evolucionan a lesiones necróticas oscuras en hojas y lesiones decoloradas en frutos.,chile_peca_bacteriana
+Pequeñas manchas acuosas que evolucionan a lesiones necróticas oscuras en hojas y lesiones decoloradas en frutos,chile_peca_bacteriana
+"Alta humedad foliar, periodos frescos/húmedos o lloviznas, poca ventilación y semillas o herramientas contaminadas.",chile_peca_bacteriana
+Alta humedad foliar,chile_peca_bacteriana
+periodos frescos/húmedos o lloviznas,chile_peca_bacteriana
+poca ventilación y semillas o herramientas contaminadas,chile_peca_bacteriana
+Marchitez del chile / Pudrición de raíz y cuello / Tizón foliar,chile_phytophthora
+¿La planta presenta marchitamiento súbito conservando las hojas verdes inicialmente?,chile_phytophthora
+¿Al revisar el cuello del tallo (a ras de suelo) se observa un anillo o necrosamiento pardo oscuro?,chile_phytophthora
+"¿Existen zonas bajas con encharcamientos, suelo mal drenado o pudrición acuosa con moho blanco en frutos?",chile_phytophthora
+¿Las raíces afectadas muestran 'descortezamiento' fácil al frotarlas con los dedos?,chile_phytophthora
+"Raíces, cuello del tallo, ramas, hojas y frutos.",chile_phytophthora
+"Focos o manchones dentro del lote con un marchitamiento de la planta con hojas verdes antes de amarillear y secarse, en la base del tallo se forma un anillo o lesión hundida de color pardo oscuro a negro, las raíces presentan pudrición café-negruzca, aspecto acuoso y un característico descortezamiento fácil dejando expuesto el cilindro central y así como pudrición blanda en frutos cubierta por un micelio blanco algodonoso o de aspecto azucarado.",chile_phytophthora
+Focos o manchones dentro del lote con un marchitamiento de la planta con hojas verdes antes de amarillear y secarse,chile_phytophthora
+en la base del tallo se forma un anillo o lesión hundida de color pardo oscuro a negro,chile_phytophthora
+las raíces presentan pudrición café-negruzca,chile_phytophthora
+aspecto acuoso y un característico descortezamiento fácil dejando expuesto el cilindro central y así como pudrición blanda en frutos cubierta por un micelio blanco algodonoso o de aspecto azucarado,chile_phytophthora
+"Encharcamientos, suelos pesados o mal drenados, riego excesivo, temperaturas cálidas con humedad libre y transporte de suelo o agua de riego contaminados.",chile_phytophthora
+suelos pesados o mal drenados,chile_phytophthora
+temperaturas cálidas con humedad libre y transporte de suelo o agua de riego contaminados,chile_phytophthora
+Pudrición húmeda bacteriana / Podredumbre blanda,chile_pudricion_blanda_bacteriana
+¿Los frutos o tallos presentan una descomposición muy blanda y acuosa acompañada de olor desagradable?,chile_pudricion_blanda_bacteriana
+"¿Se observaron heridas previas por cosecha, insectos o manipulación mecánica?",chile_pudricion_blanda_bacteriana
+¿Existen condiciones de alta humedad o frutos en contacto directo con suelo encharcado?,chile_pudricion_blanda_bacteriana
+"Frutos, tallos, pedúnculos y, peciolos y hojas.",chile_pudricion_blanda_bacteriana
+"Manchas de aspecto acuoso y translúcido alrededor de heridas o del pedúnculo; el interior del fruto es una masa muy blanda, acuosa y semilíquida contenida temporalmente por la cutícula o epidermis intacta, acompañado de un olor fétido o desagradable. En los tallos produce pudrición húmeda interna que provoca el colapso y marchitamiento repentino de las ramas superiores. En condiciones de humedad se puede observar material viscoso brotando de las grietas o heridas del tejido.",chile_pudricion_blanda_bacteriana
+Manchas de aspecto acuoso y translúcido alrededor de heridas o del pedúnculo,chile_pudricion_blanda_bacteriana
+el interior del fruto es una masa muy blanda,chile_pudricion_blanda_bacteriana
+acuosa y semilíquida contenida temporalmente por la cutícula o epidermis intacta,chile_pudricion_blanda_bacteriana
+acompañado de un olor fétido o desagradable,chile_pudricion_blanda_bacteriana
+En los tallos produce pudrición húmeda interna que provoca el colapso y marchitamiento repentino de las ramas superiores,chile_pudricion_blanda_bacteriana
+En condiciones de humedad se puede observar material viscoso brotando de las grietas o heridas del tejido,chile_pudricion_blanda_bacteriana
+"Puertas de entrada como heridas provocadas durante la cosecha, podas, desbrotes, rozaduras por viento, granizo o daños causados por insectos; las temperaturas cálidas combinadas con alta humedad, agua libre sobre y contaminada, el empaque de frutos húmedos, los golpes y la falta de ventilación o refrigeración adecuada.",chile_pudricion_blanda_bacteriana
+Puertas de entrada como heridas provocadas durante la cosecha,chile_pudricion_blanda_bacteriana
+rozaduras por viento,chile_pudricion_blanda_bacteriana
+granizo o daños causados por insectos,chile_pudricion_blanda_bacteriana
+las temperaturas cálidas combinadas con alta humedad,chile_pudricion_blanda_bacteriana
+agua libre sobre y contaminada,chile_pudricion_blanda_bacteriana
+el empaque de frutos húmedos,chile_pudricion_blanda_bacteriana
+los golpes y la falta de ventilación o refrigeración adecuada,chile_pudricion_blanda_bacteriana
+Virus del rizado amarillo del chile,chile_rizado_amarillo
+¿Las hojas muestran clorosis y enrollamiento hacia arriba junto con frutos pequeños?,chile_rizado_amarillo
+¿Se ha realizado diagnóstico de laboratorio para identificar el begomovirus exacto?,chile_rizado_amarillo
+¿Se ha detectado actividad reciente de mosca blanca en las plantas afectadas?,chile_rizado_amarillo
+Hojas y frutos.,chile_rizado_amarillo
+"Clorosis o amarillamiento acompañado de enrollamiento, arrugamiento, textura coriácea y deformaciones, retraso en el crecimiento y reducción en el amarre floral, lo que deriva en frutos pequeños y deformes. Dado que el virus no produce signos visibles a simple vista, el único signo es la presencia de mosca blanca en el envés de las hojas.",chile_rizado_amarillo
+Clorosis o amarillamiento acompañado de enrollamiento,chile_rizado_amarillo
+textura coriácea y deformaciones,chile_rizado_amarillo
+retraso en el crecimiento y reducción en el amarre floral,chile_rizado_amarillo
+lo que deriva en frutos pequeños y deformes,chile_rizado_amarillo
+Dado que el virus no produce signos visibles a simple vista,chile_rizado_amarillo
+el único signo es la presencia de mosca blanca en el envés de las hojas,chile_rizado_amarillo
+Actividad reciente de mosca blanca vectora y presencia de hospedantes infectados cercanos.,chile_rizado_amarillo
+Actividad reciente de mosca blanca vectora y presencia de hospedantes infectados cercanos,chile_rizado_amarillo
+Virus del rizo de la hoja de chile / Virus Huasteco del chile (PHYVV),chile_rizo_hoja
+¿Se observa enrollamiento/rizado foliar acompañado de amarillamiento severo de nervaduras?,chile_rizo_hoja
+¿Las plantas muestran enanismo y presencia de mosca blanca?,chile_rizo_hoja
+¿Se han eliminado las malezas hospederas y colocado barreras antiinsectos en el entorno?,chile_rizo_hoja
+"Hojas, brotes, nervadura y estructura general de la planta.",chile_rizo_hoja
+nervadura y estructura general de la planta,chile_rizo_hoja
+"Amarillamiento brillante o dorado de las nervaduras que se extiende hacia el tejido entre venas, enrollamiento o rizado severo de los bordes, acucharamiento y deformación foliar. La planta sufre enanismo, acortamiento de entrenudos, porte arbustivo o arrosetado en los brotes nuevos, aborto floral y una reducción en el número, tamaño y calidad, con deformación o maduración irregular.",chile_rizo_hoja
+Amarillamiento brillante o dorado de las nervaduras que se extiende hacia el tejido entre venas,chile_rizo_hoja
+enrollamiento o rizado severo de los bordes,chile_rizo_hoja
+acucharamiento y deformación foliar,chile_rizo_hoja
+La planta sufre enanismo,chile_rizo_hoja
+acortamiento de entrenudos,chile_rizo_hoja
+porte arbustivo o arrosetado en los brotes nuevos,chile_rizo_hoja
+aborto floral y una reducción en el número,chile_rizo_hoja
+con deformación o maduración irregular,chile_rizo_hoja
+"Infestaciones de mosca blanca, las temperaturas cálidas y los periodos secos con ausencia de barreras físicas como mallas antiinsectos, malezas hospederas alternas, trasplante de plántulas infectadas y las siembras escalonadas cercanas a lotes viejos o abandonados.",chile_rizo_hoja
+Infestaciones de mosca blanca,chile_rizo_hoja
+las temperaturas cálidas y los periodos secos con ausencia de barreras físicas como mallas antiinsectos,chile_rizo_hoja
+malezas hospederas alternas,chile_rizo_hoja
+trasplante de plántulas infectadas y las siembras escalonadas cercanas a lotes viejos o abandonados,chile_rizo_hoja
+Virus del rizo severo de la remolacha (BSCTV),chile_rizo_remolacha
+"¿Las plantas muestran enrollamiento severo de hojas, amarillamiento y entrenudos notablemente cortos?",chile_rizo_remolacha
+¿Se han observado chicharritas vectoras en la parcela o malezas hospederas cercanas?,chile_rizo_remolacha
+¿El cultivo está ubicado en una región con reportes previos de curtovirus en jalapeño u otras hortalizas?,chile_rizo_remolacha
+"Hojas, brotes, tallos, frutos y entrenudos.",chile_rizo_remolacha
+frutos y entrenudos,chile_rizo_remolacha
+"Enrollamiento de hojas con textura coriácea, gruesa y quebradiza, acompañado de amarillamiento, engrosamiento o tonalidad púrpura en las nervaduras del envés, entrenudos cortos, deformación de brotes apicales y un retraso en el crecimiento, las flores abortan o no cuajan, y los frutos que logran formarse son pequeños, deformes y de maduración irregular.",chile_rizo_remolacha
+Enrollamiento de hojas con textura coriácea,chile_rizo_remolacha
+gruesa y quebradiza,chile_rizo_remolacha
+acompañado de amarillamiento,chile_rizo_remolacha
+engrosamiento o tonalidad púrpura en las nervaduras del envés,chile_rizo_remolacha
+deformación de brotes apicales y un retraso en el crecimiento,chile_rizo_remolacha
+las flores abortan o no cuajan,chile_rizo_remolacha
+y los frutos que logran formarse son pequeños,chile_rizo_remolacha
+deformes y de maduración irregular,chile_rizo_remolacha
+"Presencia de chicharritas de remolacha, malezas hospederas cercanas y ubicación en regiones con reportes previos como chile jalapeño en Chihuahua.",chile_rizo_remolacha
+Presencia de chicharritas de remolacha,chile_rizo_remolacha
+malezas hospederas cercanas y ubicación en regiones con reportes previos como chile jalapeño en Chihuahua,chile_rizo_remolacha
+Tizón temprano,chile_tizon_temprano
+¿Las hojas presentan manchas circulares marrones con anillos concéntricos visibles?,chile_tizon_temprano
+¿Se cuenta con análisis fitopatológico para confirmar si el agente es Alternaria solani u otra especie de Alternaria?,chile_tizon_temprano
+¿Se han acumulado residuos vegetales infectados o periodos largos de humedad foliar?,chile_tizon_temprano
+"Hojas, tallos y frutos.",chile_tizon_temprano
+"Manchas circulares o irregulares de color café con anillos de tono claro y oscuro. Estas lesiones están rodeadas por un halo y, al unirse, provocan el secado y la caída prematura de las hojas. En los tallos pueden formarse lesiones que debilitan a la planta, mientras que en los frutos se desarrollan manchas coriáceas, deprimidas y oscuras ubicadas cerca del cáliz o pedúnculo. En condiciones de alta humedad, el hongo produce un polvo oscuro aterciopelado sobre las lesiones.",chile_tizon_temprano
+Manchas circulares o irregulares de color café con anillos de tono claro y oscuro,chile_tizon_temprano
+Estas lesiones están rodeadas por un halo y,chile_tizon_temprano
+provocan el secado y la caída prematura de las hojas,chile_tizon_temprano
+En los tallos pueden formarse lesiones que debilitan a la planta,chile_tizon_temprano
+mientras que en los frutos se desarrollan manchas coriáceas,chile_tizon_temprano
+deprimidas y oscuras ubicadas cerca del cáliz o pedúnculo,chile_tizon_temprano
+En condiciones de alta humedad,chile_tizon_temprano
+el hongo produce un polvo oscuro aterciopelado sobre las lesiones,chile_tizon_temprano
+"Bajo temperaturas cálidas a templadas combinadas con alta humedad relativa y periodos prolongados de agua libre sobre las hojas; el riego por aspersión, la alta densidad de plantación con poca ventilación, el estrés hídrico o nutricional y la acumulación de restos de cosecha infectados en el suelo. Las esporas se dispersan fácilmente por el viento y las salpicaduras de agua, penetrando de forma directa, por estomas o a través de heridas.",chile_tizon_temprano
+Bajo temperaturas cálidas a templadas combinadas con alta humedad relativa y periodos prolongados de agua libre sobre las hojas,chile_tizon_temprano
+el riego por aspersión,chile_tizon_temprano
+la alta densidad de plantación con poca ventilación,chile_tizon_temprano
+el estrés hídrico o nutricional y la acumulación de restos de cosecha infectados en el suelo,chile_tizon_temprano
+Las esporas se dispersan fácilmente por el viento y las salpicaduras de agua,chile_tizon_temprano
+penetrando de forma directa,chile_tizon_temprano
+por estomas o a través de heridas,chile_tizon_temprano
+Marchitez vascular por Verticillium / Chamusquina,chile_verticillium
+¿Se observa amarillamiento o marchitamiento progresivo que comienza en las hojas inferiores o en un solo lado de la planta?,chile_verticillium
+¿Al realizar un corte longitudinal en la base del tallo los haces vasculares se ven de color café oscuro o negro?,chile_verticillium
+¿El lote tiene historial de siembras continuas de chile u otras solanáceas?,chile_verticillium
+¿Se han empleado herramientas o maquinaria provenientes de terrenos con antecedentes de marchitez?,chile_verticillium
+"Sistema vascular de raíz y tallo, follaje.",chile_verticillium
+Sistema vascular de raíz y tallo,chile_verticillium
+"Amarillamiento y marchitamiento que inicia en las hojas basales o más viejas, durante las horas más calurosas del día las hojas pierden turgencia y se doblan y recuperándose parcialmente por la noche al principio, para luego mostrar bordes secos o necróticos, defoliación prematura, enanismo y reducción drástica en el tamaño y producción de frutos. Los haces vasculares presentan una coloración café oscuro a negra, mientras que la corteza exterior puede permanecer intacta.",chile_verticillium
+Amarillamiento y marchitamiento que inicia en las hojas basales o más viejas,chile_verticillium
+durante las horas más calurosas del día las hojas pierden turgencia y se doblan y recuperándose parcialmente por la noche al principio,chile_verticillium
+para luego mostrar bordes secos o necróticos,chile_verticillium
+defoliación prematura,chile_verticillium
+enanismo y reducción drástica en el tamaño y producción de frutos,chile_verticillium
+Los haces vasculares presentan una coloración café oscuro a negra,chile_verticillium
+mientras que la corteza exterior puede permanecer intacta,chile_verticillium
+"Altamente favorecida por temperaturas frescas a templadas en el suelo, suelos con historial de solanáceas susceptibles y la presencia de malezas. El hongo entra directamente a través de las raíces jóvenes o por heridas mecánicas y daños causados por nematodos. Su diseminación entre parcelas ocurre principalmente por el traslado de suelo adherido a implementos agrícolas, maquinaria, calzado, agua de riego proveniente de lotes infectados y restos de cosecha contaminados.",chile_verticillium
+Altamente favorecida por temperaturas frescas a templadas en el suelo,chile_verticillium
+suelos con historial de solanáceas susceptibles y la presencia de malezas,chile_verticillium
+El hongo entra directamente a través de las raíces jóvenes o por heridas mecánicas y daños causados por nematodos,chile_verticillium
+Su diseminación entre parcelas ocurre principalmente por el traslado de suelo adherido a implementos agrícolas,chile_verticillium
+agua de riego proveniente de lotes infectados y restos de cosecha contaminados,chile_verticillium
+Virus de la cuchara,chile_virus_cuchara
+¿Las hojas se curvan adoptando una forma cóncava semejante a una cuchara?,chile_virus_cuchara
+¿Existen poblaciones de mosca blanca en el lote?,chile_virus_cuchara
+¿Se acompaña el síntoma de amarillamiento y retraso marcado del crecimiento?,chile_virus_cuchara
+"Hojas y brotes, y estructura general.",chile_virus_cuchara
+y estructura general,chile_virus_cuchara
+"Enrollamiento de las hojas jóvenes, adoptando una forma cóncava y rígida semejante a una cuchara, acompañado de reducción drástica del área foliar, textura quebradiza o y amarillamiento en los bordes hasta las nervaduras, a nivel de planta completa se observa un retraso de crecimiento y deformes.",chile_virus_cuchara
+Enrollamiento de las hojas jóvenes,chile_virus_cuchara
+adoptando una forma cóncava y rígida semejante a una cuchara,chile_virus_cuchara
+acompañado de reducción drástica del área foliar,chile_virus_cuchara
+textura quebradiza o y amarillamiento en los bordes hasta las nervaduras,chile_virus_cuchara
+a nivel de planta completa se observa un retraso de crecimiento y deformes,chile_virus_cuchara
+"Poblaciones de mosca blanca que transmite begomovirus, las temperaturas cálidas y los periodos secos con cultivos que carecen de mallas antiinsectos o microtúneles. Existen malezas hospederas alternas dentro o en los bordes de la parcela, cultivos vecinos infectados de solanáceas y trasplante de plántulas contaminadas desde el almácigo.",chile_virus_cuchara
+Poblaciones de mosca blanca que transmite begomovirus,chile_virus_cuchara
+las temperaturas cálidas y los periodos secos con cultivos que carecen de mallas antiinsectos o microtúneles,chile_virus_cuchara
+Existen malezas hospederas alternas dentro o en los bordes de la parcela,chile_virus_cuchara
+cultivos vecinos infectados de solanáceas y trasplante de plántulas contaminadas desde el almácigo,chile_virus_cuchara
+Virus Y de la papa (PVY),chile_Y_papa
+"¿Se observa aclaramiento de nervaduras, moteado verde oscuro o necrosis foliar/caulinar?",chile_Y_papa
+¿Hay defoliación o manchas en frutos junto con presencia previa de pulgones?,chile_Y_papa
+¿El cultivo se encuentra en una zona cálida cercana a otros cultivos solanáceos o malezas hospederas?,chile_Y_papa
+"Hojas, tallos y frutos.",chile_Y_papa
+"Aclaramiento de venas hacia mosaicos, moteados y bandas verde oscuro, arrugamiento, deformación foliar y defoliación, necrosis en las nervaduras, manchas o estrías necróticas en tallos, y marchitamiento. En los frutos se observan manchas, anillos, deformaciones, reducción de tamaño y maduración irregular. El único signo observable es la presencia de pulgones alados o colonias en el envés de las hojas y brotes tiernos, acompañados de mielecilla.",chile_Y_papa
+Aclaramiento de venas hacia mosaicos,chile_Y_papa
+moteados y bandas verde oscuro,chile_Y_papa
+deformación foliar y defoliación,chile_Y_papa
+necrosis en las nervaduras,chile_Y_papa
+manchas o estrías necróticas en tallos,chile_Y_papa
+En los frutos se observan manchas,chile_Y_papa
+reducción de tamaño y maduración irregular,chile_Y_papa
+El único signo observable es la presencia de pulgones alados o colonias en el envés de las hojas y brotes tiernos,chile_Y_papa
+acompañados de mielecilla,chile_Y_papa
+"El insecto adquiere y transmite las partículas virales en cuestión de segundos o pocos minutos al realizar picaduras, los periodos secos con viento favorecen el vuelo de pulgones alados, el trasplante de plántulas infectadas desde el almácigo y la cercanía a otros cultivos solanáceos incrementan el riesgo de epidemia.",chile_Y_papa
+El insecto adquiere y transmite las partículas virales en cuestión de segundos o pocos minutos al realizar picaduras,chile_Y_papa
+los periodos secos con viento favorecen el vuelo de pulgones alados,chile_Y_papa
+el trasplante de plántulas infectadas desde el almácigo y la cercanía a otros cultivos solanáceos incrementan el riesgo de epidemia,chile_Y_papa
+Araña roja / Ácaros araña,chile_arana_roja
+¿En el haz de las hojas se observan pequeñas punteaduras amarillas o decoloración bronceada?,chile_arana_roja
+¿Con lupa en el envés se distinguen diminutos ácaros rojizos/amarillentos y finas telarañas?,chile_arana_roja
+"¿El cultivo se encuentra en condiciones de calor, sequía, polvo o estrés hídrico?",chile_arana_roja
+¿El daño inició en las hojas cercanas a caminos de tierra polvorientos o bordes soleados del lote?,chile_arana_roja
+"Envés de las hojas, haz, brotes, flores y frutos.",chile_arana_roja
+Envés de las hojas,chile_arana_roja
+"Se observan ácaros ovalados de 0.5 a 1 mm en color amarillo, verde o rojizo con dos manchas oscuras en el abdomen y huevos esféricos translúcidos; su alimentación provoca punteaduras amarillas en el haz que avanzan a bronceado, desecación y caída prematura de hojas, acompañadas de finas telarañas en infestaciones altas.",chile_arana_roja
+Se observan ácaros ovalados de 0,chile_arana_roja
+5 a 1 mm en color amarillo,chile_arana_roja
+verde o rojizo con dos manchas oscuras en el abdomen y huevos esféricos translúcidos,chile_arana_roja
+su alimentación provoca punteaduras amarillas en el haz que avanzan a bronceado,chile_arana_roja
+desecación y caída prematura de hojas,chile_arana_roja
+acompañadas de finas telarañas en infestaciones altas,chile_arana_roja
+"El calor y la baja humedad aceleran su ciclo y multiplicación; además, el polvo en el follaje, el estrés hídrico, la dispersión por viento/herramientas/malezas y el uso de insecticidas de amplio espectro que eliminan depredadores favorecen rebrotes severos.",chile_arana_roja
+El calor y la baja humedad aceleran su ciclo y multiplicación,chile_arana_roja
+el polvo en el follaje,chile_arana_roja
+la dispersión por viento/herramientas/malezas y el uso de insecticidas de amplio espectro que eliminan depredadores favorecen rebrotes severos,chile_arana_roja
+Babosas y Caracoles,chile_babosas_caracoles
+"¿Las hojas inferiores, tallos tiernos o frutos bajos presentan orificios irregulares?",chile_babosas_caracoles
+¿Se observan rastros brillantes y secos de mucosidad sobre las hojas o el suelo?,chile_babosas_caracoles
+"¿El sitio tiene exceso de humedad, malezas o residuos que sirvan de refugio durante el día?",chile_babosas_caracoles
+¿Los daños aumentan notablemente después de riegos pesados o noches húmedas?,chile_babosas_caracoles
+"Hojas, tallos tiernos y frutos bajos cercanos al suelo.",chile_babosas_caracoles
+tallos tiernos y frutos bajos cercanos al suelo,chile_babosas_caracoles
+"Orificios irregulares y defoliación en partes bajas de la planta, acompañados de rastros brillantes y secos de mucosidad sobre hojas, frutos o suelo.",chile_babosas_caracoles
+Orificios irregulares y defoliación en partes bajas de la planta,chile_babosas_caracoles
+acompañados de rastros brillantes y secos de mucosidad sobre hojas,chile_babosas_caracoles
+"Alta humedad ambiental y del suelo, riegos pesados, noches frescas y húmedas, y presencia de malezas, hojarasca o residuos que sirven de refugio durante el día.",chile_babosas_caracoles
+Alta humedad ambiental y del suelo,chile_babosas_caracoles
+noches frescas y húmedas,chile_babosas_caracoles
+y presencia de malezas,chile_babosas_caracoles
+hojarasca o residuos que sirven de refugio durante el día,chile_babosas_caracoles
+Chinches,chile_chinches
+"¿Los frutos presentan pequeñas picaduras circulares rodeadas de halos amarillentos, corchosos o deformaciones?",chile_chinches
+¿Se observan insectos en forma de escudo (verdes o cafés) o masas de huevos en forma de barril en el envés?,chile_chinches
+¿Hay malezas leguminosas o cultivos de grano cercanos al lote?,chile_chinches
+¿Al presionar o cortar el fruto picado se observan zonas esponjosas o decoloradas justo debajo de la cáscara?,chile_chinches
+"Frutos, tallos y follaje.",chile_chinches
+"Insectos en forma de escudo en color verde o café y masas de huevos en forma de barril en el envés; al perforar frutos para succionar savia provocan picaduras circulares con halos amarillentos o corchosos, zonas internas esponjosas/decoloradas y deformaciones que demeritan la calidad comercial.",chile_chinches
+Insectos en forma de escudo en color verde o café y masas de huevos en forma de barril en el envés,chile_chinches
+al perforar frutos para succionar savia provocan picaduras circulares con halos amarillentos o corchosos,chile_chinches
+zonas internas esponjosas/decoloradas y deformaciones que demeritan la calidad comercial,chile_chinches
+"Cercanía a malezas leguminosas hospederas y cultivos alternos de grano donde completan su ciclo reproductivo, migrando hacia el chile durante la etapa de fructificación.",chile_chinches
+Cercanía a malezas leguminosas hospederas y cultivos alternos de grano donde completan su ciclo reproductivo,chile_chinches
+migrando hacia el chile durante la etapa de fructificación,chile_chinches
+Cochinillas / Cochinillas harinosas,chile_cochinillas
+"¿Se observan masas algodonosas blancas en axilas de hojas, tallos o envés foliar?",chile_cochinillas
+"¿Dentro de esas masas hay insectos ovalados, de cuerpo blando y aspecto harinoso?",chile_cochinillas
+"¿Existe presencia de melaza pegajosa, fumagina o actividad de hormigas protegiendo las colonias?",chile_cochinillas
+¿El follaje presenta alta densidad o condiciones protegidas y cálidas que favorecen la acumulación de humedad?,chile_cochinillas
+"Hojas, tallos y axilas foliares.",chile_cochinillas
+tallos y axilas foliares,chile_cochinillas
+"Colonias protegidas por masas algodonosas blancas con insectos ovalados de cuerpo blando y aspecto harinoso; succionan savia debilitando progresivamente la planta, amarillando hojas y segregando melaza pegajosa que favorece fumagina.",chile_cochinillas
+Colonias protegidas por masas algodonosas blancas con insectos ovalados de cuerpo blando y aspecto harinoso,chile_cochinillas
+succionan savia debilitando progresivamente la planta,chile_cochinillas
+amarillando hojas y segregando melaza pegajosa que favorece fumagina,chile_cochinillas
+"Alta densidad foliar, ambientes cálidos y protegidos con invernaderos o malla sombra, poca circulación de aire, presencia de hormigas que defienden las colonias y traslado de plántulas o herramientas contaminadas.",chile_cochinillas
+Alta densidad foliar,chile_cochinillas
+ambientes cálidos y protegidos con invernaderos o malla sombra,chile_cochinillas
+poca circulación de aire,chile_cochinillas
+presencia de hormigas que defienden las colonias y traslado de plántulas o herramientas contaminadas,chile_cochinillas
+Escarabajos pulga / Alticinos,chile_escarabajos_pulga
+¿Las hojas de plántulas o plantas jóvenes presentan numerosos orificios pequeños circulares (aspecto de perdigonada)?,chile_escarabajos_pulga
+¿Al acercarse o tocar la planta saltan pequeños escarabajos oscuros o metálicos?,chile_escarabajos_pulga
+¿Hay malezas hospederas o residuos vegetales en las cercanías que sirvan de refugio?,chile_escarabajos_pulga
+Hojas (principalmente plántulas y plantas jóvenes).,chile_escarabajos_pulga
+Hojas (principalmente plántulas y plantas jóvenes),chile_escarabajos_pulga
+"Pequeños escarabajos oscuros o metálicos que saltan al ser perturbados; producen numerosos orificios circulares pequeños en las hojas , retrasando el vigor y establecimiento de plántulas jóvenes.",chile_escarabajos_pulga
+Pequeños escarabajos oscuros o metálicos que saltan al ser perturbados,chile_escarabajos_pulga
+producen numerosos orificios circulares pequeños en las hojas,chile_escarabajos_pulga
+retrasando el vigor y establecimiento de plántulas jóvenes,chile_escarabajos_pulga
+Presencia de malezas hospederas y acumulación de residuos vegetales en los bordes durante las primeras etapas del cultivo.,chile_escarabajos_pulga
+Presencia de malezas hospederas y acumulación de residuos vegetales en los bordes durante las primeras etapas del cultivo,chile_escarabajos_pulga
+Gorgojo de la vid / de hoja,chile_gorgojo_vid
+¿Los bordes de las hojas muestran muescas o mordeduras en forma de media luna?,chile_gorgojo_vid
+¿Se han detectado escarabajos oscuros o larvas alimentándose en la zona radicular?,chile_gorgojo_vid
+¿Se cuenta con espécimen o fotografía clara para confirmar la especie exacta?,chile_gorgojo_vid
+"¿Existen refugios oscuros, hojarasca o residuos vegetales acumulados alrededor de los tallos?",chile_gorgojo_vid
+"Hojas, tallos y raíces.",chile_gorgojo_vid
+"Muescas o mordeduras semicirculares en los márgenes de las hojas, causadas por los adultos durante su alimentación nocturna; cuando las poblaciones son altas, el borde completo de la hoja queda festoneado o aserrado. En el suelo, las larvas, de color blanco crema, cabeza café y cuerpo curvado se alimentan de las raíces fibrosas y pueden descortezar la raíz principal y el cuello, provocando pérdida de vigor, amarillamiento, marchitez en horas calurosas y eventual muerte de la planta.",chile_gorgojo_vid
+Muescas o mordeduras semicirculares en los márgenes de las hojas,chile_gorgojo_vid
+causadas por los adultos durante su alimentación nocturna,chile_gorgojo_vid
+cuando las poblaciones son altas,chile_gorgojo_vid
+el borde completo de la hoja queda festoneado o aserrado,chile_gorgojo_vid
+de color blanco crema,chile_gorgojo_vid
+cabeza café y cuerpo curvado se alimentan de las raíces fibrosas y pueden descortezar la raíz principal y el cuello,chile_gorgojo_vid
+provocando pérdida de vigor,chile_gorgojo_vid
+marchitez en horas calurosas y eventual muerte de la planta,chile_gorgojo_vid
+"Acumulación de refugios oscuros y húmedos alrededor de la base de las plantas —como hojarasca, residuos vegetales secos, terrones grandes o acolchados mal sellados—, donde los adultos se esconden durante el día. En cultivos protegidos o zonas cercanas a huertos frutales, viveros o malezas perennes, el ingreso suele ocurrir mediante sustratos, charolas o plantas contaminadas con larvas o huevecillos, así como por la migración desde áreas vecinas.",chile_gorgojo_vid
+Acumulación de refugios oscuros y húmedos alrededor de la base de las plantas —como hojarasca,chile_gorgojo_vid
+residuos vegetales secos,chile_gorgojo_vid
+terrones grandes o acolchados mal sellados—,chile_gorgojo_vid
+donde los adultos se esconden durante el día,chile_gorgojo_vid
+En cultivos protegidos o zonas cercanas a huertos frutales,chile_gorgojo_vid
+viveros o malezas perennes,chile_gorgojo_vid
+el ingreso suele ocurrir mediante sustratos,chile_gorgojo_vid
+charolas o plantas contaminadas con larvas o huevecillos,chile_gorgojo_vid
+así como por la migración desde áreas vecinas,chile_gorgojo_vid
+Gusano de cuerno del tabaco,chile_gusano_cuerno_tabaco
+¿Se observan orugas verdes de gran tamaño con siete franjas blancas diagonales a cada lado y un cuerno rojizo posterior?,chile_gusano_cuerno_tabaco
+¿Hay defoliación rápida en la parte superior de la planta acompañada de bolitas grandes de excremento oscuro?,chile_gusano_cuerno_tabaco
+¿Se han encontrado huevos esféricos verde-claros depositados individualmente en el envés de las hojas superiores?,chile_gusano_cuerno_tabaco
+"Hojas, brotes y ocasionalmente frutos.",chile_gusano_cuerno_tabaco
+brotes y ocasionalmente frutos,chile_gusano_cuerno_tabaco
+"Orugas verdes grandes con siete franjas blancas diagonales por lado y un cuerno rojizo en la parte posterior, acompañadas de huevos esféricos verde-claros y grandes excrementos oscuros; provocan defoliación rápida en la parte superior, debilitamiento y daño en frutos.",chile_gusano_cuerno_tabaco
+Orugas verdes grandes con siete franjas blancas diagonales por lado y un cuerno rojizo en la parte posterior,chile_gusano_cuerno_tabaco
+acompañadas de huevos esféricos verde-claros y grandes excrementos oscuros,chile_gusano_cuerno_tabaco
+provocan defoliación rápida en la parte superior,chile_gusano_cuerno_tabaco
+debilitamiento y daño en frutos,chile_gusano_cuerno_tabaco
+Clima cálido y presencia de malezas solanáceas hospederas donde las polillas ovipositan de manera continua.,chile_gusano_cuerno_tabaco
+Clima cálido y presencia de malezas solanáceas hospederas donde las polillas ovipositan de manera continua,chile_gusano_cuerno_tabaco
+Gusano de cuerno del tomate,chile_gusano_cuerno_tomate
+¿Se observan orugas verdes de gran tamaño con ocho marcas blancas en forma de 'V' a cada lado y un cuerno oscuro posterior?,chile_gusano_cuerno_tomate
+¿Hay hojas consumidas parcialmente o por completo junto con excrementos oscuros sobre las hojas inferiores?,chile_gusano_cuerno_tomate
+¿Las larvas desarrolladas también están mordisqueando tejidos superficiales de los frutos?,chile_gusano_cuerno_tomate
+"Hojas, brotes y ocasionalmente frutos.",chile_gusano_cuerno_tomate
+brotes y ocasionalmente frutos,chile_gusano_cuerno_tomate
+"Orugas verdes grandes con ocho marcas blancas en forma de 'V' por lado y un cuerno oscuro en el extremo posterior; ocasionan perforaciones, defoliación severa, presencia de excrementos oscuros en hojas bajas y daños superficiales en frutos.",chile_gusano_cuerno_tomate
+Orugas verdes grandes con ocho marcas blancas en forma de 'V' por lado y un cuerno oscuro en el extremo posterior,chile_gusano_cuerno_tomate
+ocasionan perforaciones,chile_gusano_cuerno_tomate
+defoliación severa,chile_gusano_cuerno_tomate
+presencia de excrementos oscuros en hojas bajas y daños superficiales en frutos,chile_gusano_cuerno_tomate
+Clima cálido y presencia de malezas solanáceas hospederas alrededor de la parcela.,chile_gusano_cuerno_tomate
+Clima cálido y presencia de malezas solanáceas hospederas alrededor de la parcela,chile_gusano_cuerno_tomate
+Gusano del fruto del chile,chile_gusano_fruto
+"¿Los frutos presentan un orificio circular limpio de entrada, a menudo con excrementos húmedos alrededor?",chile_gusano_fruto
+"¿Al abrir el fruto hay galerías y larvas robustas de color variable (verde, amarillo o rosado) con franjas laterales?",chile_gusano_fruto
+¿El cultivo se encuentra en etapa de floración/fructificación o cerca de maíz o tomate?,chile_gusano_fruto
+¿Se observan signos de pudrición blanda secundaria alrededor de los orificios de entrada en los frutos?,chile_gusano_fruto
+Interior de los frutos y flores.,chile_gusano_fruto
+Interior de los frutos y flores,chile_gusano_fruto
+"El daño típico en el follaje consiste en muescas o mordeduras semicirculares limpios de entrada en el fruto con excrementos húmedos alrededor; en el interior se hallan galerías y larvas robustas de color verde, amarillo o rosadas con franjas laterales que devoran tejidos internos y facilitan pudriciones secundarias.",chile_gusano_fruto
+El daño típico en el follaje consiste en muescas o mordeduras semicirculares limpios de entrada en el fruto con excrementos húmedos alrededor,chile_gusano_fruto
+en el interior se hallan galerías y larvas robustas de color verde,chile_gusano_fruto
+amarillo o rosadas con franjas laterales que devoran tejidos internos y facilitan pudriciones secundarias,chile_gusano_fruto
+"Etapas de floración y fructificación, clima cálido y en cultivos protegidos o zonas cercanas a huertos frutales, viveros o malezas perennes, el ingreso suele ocurrir mediante sustratos, charolas o plantas contaminadas con larvas o huevecillos, así como por la migración de adultos desde áreas vecinas.",chile_gusano_fruto
+Etapas de floración y fructificación,chile_gusano_fruto
+clima cálido y en cultivos protegidos o zonas cercanas a huertos frutales,chile_gusano_fruto
+viveros o malezas perennes,chile_gusano_fruto
+el ingreso suele ocurrir mediante sustratos,chile_gusano_fruto
+charolas o plantas contaminadas con larvas o huevecillos,chile_gusano_fruto
+así como por la migración de adultos desde áreas vecinas,chile_gusano_fruto
+Gusano soldado,chile_gusano_soldado
+¿Se observan hojas esqueletizadas (solo nervaduras) o perforaciones irregulares en brotes y frutos?,chile_gusano_soldado
+¿Hay masas de huevos cubiertas por una capa algodonosa/escamas de color claro en el envés de las hojas?,chile_gusano_soldado
+¿Se aprecian larvas con bandas longitudinales oscuras y claras a los costados?,chile_gusano_soldado
+¿Se han detectado polillas nocturnas en trampas de feromonas o en los bordes con malezas?,chile_gusano_soldado
+"Brotes, hojas y frutos.",chile_gusano_soldado
+"Masas de huevos cubiertas por escamas claras algodonosas en el envés y larvas con bandas longitudinales oscuras y claras; consumen brotes y hojas dejando tejido esqueletizado o perforaciones irregulares, además perforan frutos ocasionando pérdidas directas de producción.",chile_gusano_soldado
+Masas de huevos cubiertas por escamas claras algodonosas en el envés y larvas con bandas longitudinales oscuras y claras,chile_gusano_soldado
+consumen brotes y hojas dejando tejido esqueletizado o perforaciones irregulares,chile_gusano_soldado
+además perforan frutos ocasionando pérdidas directas de producción,chile_gusano_soldado
+"Clima cálido, presencia de malezas hospederas en los bordes de la parcela y falta de monitoreo temprano de masas de huevos y vuelos de polillas nocturnas.",chile_gusano_soldado
+presencia de malezas hospederas en los bordes de la parcela y falta de monitoreo temprano de masas de huevos y vuelos de polillas nocturnas,chile_gusano_soldado
+Gusano trozador / Cortador,chile_gusano_trozador
+¿Las plántulas recién trasplantadas aparecen caídas o cortadas a ras del suelo durante la mañana?,chile_gusano_trozador
+¿Al escarbar superficialmente cerca del tallo dañado se encuentra una larva grisácea o café que se enrolla en forma de 'C'?,chile_gusano_trozador
+¿El terreno tenía abundante maleza o rastrojo poco antes del trasplante?,chile_gusano_trozador
+¿El daño se concentra principalmente en plántulas jóvenes durante la noche?,chile_gusano_trozador
+Cuello del tallo de plántulas al nivel del suelo.,chile_gusano_trozador
+Cuello del tallo de plántulas al nivel del suelo,chile_gusano_trozador
+Plántulas recién trasplantadas cortadas o caídas a ras del suelo al amanecer; al escarbar superficialmente junto al tallo dañado suelen encontrarse larvas robustas grisáceas o cafés que se enrollan en forma de 'C' al ser molestadas.,chile_gusano_trozador
+Plántulas recién trasplantadas cortadas o caídas a ras del suelo al amanecer,chile_gusano_trozador
+al escarbar superficialmente junto al tallo dañado suelen encontrarse larvas robustas grisáceas o cafés que se enrollan en forma de 'C' al ser molestadas,chile_gusano_trozador
+"Suelos con abundante rastrojo o maleza eliminada poco antes del trasplante, humedad superficial moderada y alta actividad nocturna en etapas tempranas del cultivo.",chile_gusano_trozador
+Suelos con abundante rastrojo o maleza eliminada poco antes del trasplante,chile_gusano_trozador
+humedad superficial moderada y alta actividad nocturna en etapas tempranas del cultivo,chile_gusano_trozador
+Minadores de la hoja,chile_minadores_hoja
+¿Las hojas muestran caminos o galerías sinuosas transparentes o blanquecinas entre las dos caras de la hoja?,chile_minadores_hoja
+¿Se distinguen pequeños puntos de punción en el haz hechos por las moscas adultas?,chile_minadores_hoja
+¿Se han aplicado recientemente insecticidas de amplio espectro que hayan podido eliminar parasitoides?,chile_minadores_hoja
+¿Al sostener la hoja a contraluz se logra ver una larva diminuta amarillenta dentro del túnel o mina?,chile_minadores_hoja
+Interior del tejido foliar (mesófilo).,chile_minadores_hoja
+Interior del tejido foliar (mesófilo),chile_minadores_hoja
+Puntos diminutos de punción en el haz hechos por adultos y galerías o minas sinuosas transparentes/blanquecinas dentro del tejido foliar donde a contraluz se aprecian larvas amarillentas; reducen el área fotosintética y provocan defoliación en ataques severos.,chile_minadores_hoja
+Puntos diminutos de punción en el haz hechos por adultos y galerías o minas sinuosas transparentes/blanquecinas dentro del tejido foliar donde a contraluz se aprecian larvas amarillentas,chile_minadores_hoja
+reducen el área fotosintética y provocan defoliación en ataques severos,chile_minadores_hoja
+"Uso previo de insecticidas de amplio espectro que eliminan a sus parasitoides naturales, temperaturas cálidas y presencia de malezas hospederas.",chile_minadores_hoja
+Uso previo de insecticidas de amplio espectro que eliminan a sus parasitoides naturales,chile_minadores_hoja
+temperaturas cálidas y presencia de malezas hospederas,chile_minadores_hoja
+Mosca blanca / Mosquita blanca,chile_mosca_blanca
+¿Al sacudir ligeramente las hojas vuelan pequeños insectos blancos de aproximadamente 1-2 mm?,chile_mosca_blanca
+¿Se observa melaza pegajosa o una capa negra (fumagina) en la superficie de las hojas?,chile_mosca_blanca
+"¿Hay hojas jóvenes con mosaico amarillo brillante, enchinamiento o deformación severa?",chile_mosca_blanca
+¿En el envés se distinguen ninfas translúcidas o amarillentas planas adheridas al tejido?,chile_mosca_blanca
+¿Existen malezas hospederas cerca de los bordes o temperaturas cálidas y secas en la parcela/invernadero?,chile_mosca_blanca
+Envés de las hojas.,chile_mosca_blanca
+Envés de las hojas,chile_mosca_blanca
+"Adultos blancos alados de 1–2 mm y ninfas ovaladas, planas y translúcidas adheridas al envés; al succionar savia provocan amarillamiento, debilitamiento, reducción del crecimiento y caída foliar. Excretan abundante melaza pegajosa que favorece el desarrollo del hongo negro de la fumagina que reduce la fotosíntesis y mancha frutos, actúan como vectores clave de begomovirus.",chile_mosca_blanca
+Adultos blancos alados de 1–2 mm y ninfas ovaladas,chile_mosca_blanca
+planas y translúcidas adheridas al envés,chile_mosca_blanca
+al succionar savia provocan amarillamiento,chile_mosca_blanca
+reducción del crecimiento y caída foliar,chile_mosca_blanca
+Excretan abundante melaza pegajosa que favorece el desarrollo del hongo negro de la fumagina que reduce la fotosíntesis y mancha frutos,chile_mosca_blanca
+actúan como vectores clave de begomovirus,chile_mosca_blanca
+"Temperaturas cálidas y ambientes secos o protegidos sin mallas antiinsectos aceleran su reproducción y supervivencia; su dispersión se incrementa por la presencia de malezas hospederas en bordes, cercanía a otros cultivos solanáceos o cucurbitáceos infestados y uso de plántulas contaminadas desde el almácigo.",chile_mosca_blanca
+Temperaturas cálidas y ambientes secos o protegidos sin mallas antiinsectos aceleran su reproducción y supervivencia,chile_mosca_blanca
+su dispersión se incrementa por la presencia de malezas hospederas en bordes,chile_mosca_blanca
+cercanía a otros cultivos solanáceos o cucurbitáceos infestados y uso de plántulas contaminadas desde el almácigo,chile_mosca_blanca
+Nematodos del nudo de la raíz,chile_nematodos_meloidogyne
+"¿Las plantas muestran marchitez en las horas de mayor calor, amarillamiento y retraso del crecimiento en manchones dentro del lote?",chile_nematodos_meloidogyne
+"¿Al extraer cuidadosamente una raíz se observan agallas, nódulos o engrosamientos irregulares?",chile_nematodos_meloidogyne
+¿El suelo es arenoso o ha tenido cultivos continuos de solanáceas sin rotación ni análisis nematológico?,chile_nematodos_meloidogyne
+Sistema radicular.,chile_nematodos_meloidogyne
+"Nematodos microscópicos que forman agallas o nódulos irregulares en las raíces, bloqueando la absorción de agua y nutrientes; esto se refleja en manchones de plantas con amarillamiento, enanismo, marchitez durante las horas de mayor calor y menor rendimiento.",chile_nematodos_meloidogyne
+Nematodos microscópicos que forman agallas o nódulos irregulares en las raíces,chile_nematodos_meloidogyne
+bloqueando la absorción de agua y nutrientes,chile_nematodos_meloidogyne
+esto se refleja en manchones de plantas con amarillamiento,chile_nematodos_meloidogyne
+marchitez durante las horas de mayor calor y menor rendimiento,chile_nematodos_meloidogyne
+"Suelos arenosos o infestados, uso de plántulas contaminadas, traslado de suelo mediante implementos agrícolas y siembras continuas de solanáceas sin rotación ni análisis previo.",chile_nematodos_meloidogyne
+Suelos arenosos o infestados,chile_nematodos_meloidogyne
+uso de plántulas contaminadas,chile_nematodos_meloidogyne
+traslado de suelo mediante implementos agrícolas y siembras continuas de solanáceas sin rotación ni análisis previo,chile_nematodos_meloidogyne
+Paratrioza o Psílido del chile/tomate,chile_paratrioza
+¿Se observan en el envés ninfas planas verde-amarillentas parecidas a escamas o pequeños adultos alados que saltan al ser perturbados?,chile_paratrioza
+¿Hay depósitos blancos granulares similares a azúcar o sal sobre las hojas (excretas)?,chile_paratrioza
+"¿Las hojas superiores presentan amarillamiento en los bordes, coloración morada o enrollamiento?",chile_paratrioza
+¿La planta muestra retraso en el crecimiento o entrenudos acortados?,chile_paratrioza
+"¿Hay cultivos cercanos de papa, jitomate u otras solanáceas que puedan servir como fuente de infestación?",chile_paratrioza
+Envés foliar y brotes.,chile_paratrioza
+Envés foliar y brotes,chile_paratrioza
+"Ninfas planas verde-amarillentas similares a escamas y adultos alados saltarines que producen excretas blancas granulares parecidas al azúcar; al succionar savia e inyectar toxinas causan amarillamiento de bordes, coloración morada, enrollamiento foliar, entrenudos cortos y debilitamiento, además de transmitir la bacteria Candidatus Liberibacter solanacearum.",chile_paratrioza
+Ninfas planas verde-amarillentas similares a escamas y adultos alados saltarines que producen excretas blancas granulares parecidas al azúcar,chile_paratrioza
+al succionar savia e inyectar toxinas causan amarillamiento de bordes,chile_paratrioza
+enrollamiento foliar,chile_paratrioza
+entrenudos cortos y debilitamiento,chile_paratrioza
+además de transmitir la bacteria Candidatus Liberibacter solanacearum,chile_paratrioza
+"Temperaturas moderadas a cálidas, ausencia de mallas antiinsectos, cercanía a cultivos de papa, tomate u otras solanáceas infestadas y malezas hospederas en los alrededores.",chile_paratrioza
+Temperaturas moderadas a cálidas,chile_paratrioza
+ausencia de mallas antiinsectos,chile_paratrioza
+cercanía a cultivos de papa,chile_paratrioza
+tomate u otras solanáceas infestadas y malezas hospederas en los alrededores,chile_paratrioza
+Picudo del chile o Barrenillo / Gorgojos,chile_picudo
+¿Hay caída prematura de botones florales y frutos jóvenes con pequeños orificios de alimentación o cicatrices de oviposición?,chile_picudo
+¿Al abrir frutos caídos o amarillentos se observan semillas oscuras/dañadas o larvas blancas curvas sin patas en el interior?,chile_picudo
+¿Se detectan pequeños escarabajos grisáceos o negruzcos con un pico largo en flores o brotes?,chile_picudo
+¿Se dejaron residuos de cosechas anteriores o hay malezas solanáceas silvestres alrededor de la parcela?,chile_picudo
+"Botones florales, hojas y el interior de los frutos.",chile_picudo
+hojas y el interior de los frutos,chile_picudo
+"Pequeños escarabajos grisáceos o negruzcos de pico largo; los adultos dañan botones florales y frutos dejando pequeños orificios y cicatrices, mientras las larvas blancas curvas sin patas se alimentan en el interior de semillas y placenta, causando oscurecimiento interno, deformación y caída prematura de frutos.",chile_picudo
+Pequeños escarabajos grisáceos o negruzcos de pico largo,chile_picudo
+los adultos dañan botones florales y frutos dejando pequeños orificios y cicatrices,chile_picudo
+mientras las larvas blancas curvas sin patas se alimentan en el interior de semillas y placenta,chile_picudo
+causando oscurecimiento interno,chile_picudo
+deformación y caída prematura de frutos,chile_picudo
+"Cultivo continuo sin destrucción de residuos postcosecha ni socas, presencia de malezas solanáceas silvestres en bordes y temperaturas cálidas que aceleran su multiplicación.",chile_picudo
+Cultivo continuo sin destrucción de residuos postcosecha ni socas,chile_picudo
+presencia de malezas solanáceas silvestres en bordes y temperaturas cálidas que aceleran su multiplicación,chile_picudo
+Pulgones o Áfidos,chile_pulgones
+"¿Se observan colonias densas de insectos blandos (verdes, amarillos o negros) agrupados en brotes tiernos o envés?",chile_pulgones
+"¿Las hojas nuevas se ven enrolladas, abullonadas o deformadas?",chile_pulgones
+¿Existe presencia de hormigas recorriendo los tallos junto con melaza pegajosa o fumagina?,chile_pulgones
+¿Se aprecian síntomas de mosaico o moteado en hojas que sugieran virosis transmitida por vectores?,chile_pulgones
+¿Se ha aplicado recientemente exceso de fertilización nitrogenada que estimule brotes tiernos abundantes?,chile_pulgones
+Envés de las hojas y brotes tiernos.,chile_pulgones
+Envés de las hojas y brotes tiernos,chile_pulgones
+"Forman colonias densas de insectos de cuerpo blando en color verde, amarillos o negros que succionan savia en brotes y envés, provocando enrollamiento, abullonamiento y deformación de hojas nuevas, retraso del crecimiento, abundante melaza que genera fumagina y transmisión eficiente de virus no persistentes como el Virus Y de la papa y el Virus del mosaico del pepino.",chile_pulgones
+Forman colonias densas de insectos de cuerpo blando en color verde,chile_pulgones
+amarillos o negros que succionan savia en brotes y envés,chile_pulgones
+provocando enrollamiento,chile_pulgones
+abullonamiento y deformación de hojas nuevas,chile_pulgones
+retraso del crecimiento,chile_pulgones
+abundante melaza que genera fumagina y transmisión eficiente de virus no persistentes como el Virus Y de la papa y el Virus del mosaico del pepino,chile_pulgones
+"Clima templado a cálido sin lluvias fuertes, fertilización nitrogenada excesiva que produce brotes tiernos muy atractivos, ausencia de barreras físicas, presencia de malezas hospederas circundantes y asociación con hormigas que protegen a las colonias contra sus depredadores naturales.",chile_pulgones
+Clima templado a cálido sin lluvias fuertes,chile_pulgones
+fertilización nitrogenada excesiva que produce brotes tiernos muy atractivos,chile_pulgones
+ausencia de barreras físicas,chile_pulgones
+presencia de malezas hospederas circundantes y asociación con hormigas que protegen a las colonias contra sus depredadores naturales,chile_pulgones
+Trips / Tisanópteros,chile_trips
+"¿Al sacudir una flor sobre una hoja blanca caen insectos muy pequeños, alargados y rápidos (amarillos, marrones o negros)?",chile_trips
+"¿Las hojas o frutos muestran manchas plateadas, bronceadas o cicatrices ásperas superficiales?",chile_trips
+"¿Hay deformación en brotes nuevos, botones florales o frutos jóvenes?",chile_trips
+¿Se presentan anillos cloróticos o necróticos en hojas/frutos que indiquen posible TSWV?,chile_trips
+¿El cultivo está en plena floración bajo condiciones cálidas y secas con malezas en los bordes?,chile_trips
+"Hojas, flores y frutos.",chile_trips
+"Insectos diminutos y alargados (1–2 mm) que raspan y succionan el tejido epidérmico dejando manchas plateadas o bronceadas con diminutos puntos negros de excremento, deformación de brotes, cicatrices ásperas o corchosas en frutos jóvenes y transmisión del Virus del bronceado del tomate, visible como anillos cloróticos o necróticos.",chile_trips
+Insectos diminutos y alargados (1–2 mm) que raspan y succionan el tejido epidérmico dejando manchas plateadas o bronceadas con diminutos puntos negros de excremento,chile_trips
+deformación de brotes,chile_trips
+cicatrices ásperas o corchosas en frutos jóvenes y transmisión del Virus del bronceado del tomate,chile_trips
+visible como anillos cloróticos o necróticos,chile_trips
+"Ambientes cálidos y secos que aceleran su reproducción, etapa de floración abundante donde se refugian y alimentan de polen, cercanía a malezas floridas hospederas y ausencia de mallas protectoras o monitoreo temprano.",chile_trips
+Ambientes cálidos y secos que aceleran su reproducción,chile_trips
+etapa de floración abundante donde se refugian y alimentan de polen,chile_trips
+cercanía a malezas floridas hospederas y ausencia de mallas protectoras o monitoreo temprano,chile_trips
+hola,consulta_general
+necesito ayuda con mi planta,consulta_general
+mi cultivo se ve mal,consulta_general
+tengo una plaga pero no se cual es,consulta_general
+que enfermedad tiene mi planta,consulta_general
+me puedes ayudar a diagnosticar,consulta_general
+las hojas se ven raras,consulta_general
+no se que le pasa a mi cultivo,consulta_general

@@ -32,6 +32,7 @@ class ChatRequest(BaseModel):
     vision_confidence: float | None = None
     conversation_id: int | None = None
     history: list[dict] = Field(default_factory=list)
+    crop: str = "auto"
 
 
 def _validate_image_upload(file: UploadFile, data: bytes) -> None:
@@ -50,7 +51,7 @@ def _validate_image_upload(file: UploadFile, data: bytes) -> None:
 
 
 def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
-    nlp_result = predictor.predict(req.message)
+    nlp_result = predictor.predict(req.message, crop=req.crop)
     threshold = getattr(vision_predictor, "confidence_threshold", 0.70)
     username = resolve_optional_user(authorization)
 
@@ -72,6 +73,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
         vision_label=req.vision_label,
         vision_confidence=req.vision_confidence,
         confidence_threshold=threshold,
+        crop=req.crop,
     )
 
     final_intent = composed["intent"]
@@ -158,7 +160,6 @@ def health() -> dict:
 def chat(req: ChatRequest, authorization: str | None = Header(default=None)) -> dict:
     return _run_chat_turn(req, authorization)
 
-
 @app.post("/chat/stream")
 async def chat_stream(
     req: ChatRequest,
@@ -200,6 +201,7 @@ async def diagnose(
     message: str = Form("Diagnóstico visual de la muestra enviada"),
     conversation_id: int | None = Form(default=None),
     authorization: str | None = Header(default=None),
+    crop: str = Form("auto"),
 ) -> dict:
     image_bytes = await file.read()
     _validate_image_upload(file, image_bytes)
@@ -221,6 +223,7 @@ async def diagnose(
             conversation_id=conversation_id,
             vision_label=vision_result["label"],
             vision_confidence=vision_result["confidence"],
+            crop=crop,
         ),
         authorization=authorization,
     )

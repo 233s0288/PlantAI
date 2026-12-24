@@ -9,6 +9,15 @@ let localHistory = [];
 let streamController = null;
 let isSendingChat = false;
 let isDiagnosing = false;
+let selectedCrop = "chile";
+
+document.querySelectorAll(".crop-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".crop-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCrop = btn.dataset.crop;
+    });
+});
 
 const authCard = document.getElementById("authCard");
 const appSection = document.getElementById("appSection");
@@ -510,7 +519,9 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
     }
 
     const fd = new FormData();
+    fd.append("crop", selectedCrop);
     fd.append("file", file);
+
     fd.append(
         "message",
         document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada"
@@ -556,6 +567,30 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
         document.getElementById("resConf").textContent = `${confPct}%`;
         document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
+
+        const candBox = document.getElementById("resCandidates");
+        if (candBox) {
+            const cands = Array.isArray(vision.candidates) ? vision.candidates : [];
+            candBox.innerHTML = "";
+            if (cands.length > 0) {
+                const labelEl = document.createElement("span");
+                labelEl.className = "candidates-label";
+                labelEl.textContent = "Top-3:";
+                candBox.appendChild(labelEl);
+                cands.slice(0, 3).forEach((cand, idx) => {
+                    const cNum = Number(cand.confidence ?? 0);
+                    const cPct = cNum <= 1 ? Math.round(cNum * 100) : Math.round(cNum);
+                    const chip = document.createElement("span");
+                    chip.className = `candidate-chip${idx === 0 ? " top" : ""}`;
+                    chip.textContent = `${cand.label || "-"} · ${cPct}%`;
+                    candBox.appendChild(chip);
+                });
+                candBox.classList.remove("hidden");
+            } else {
+                candBox.classList.add("hidden");
+            }
+        }
+
         document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
         document.getElementById("resCitation").textContent = diag.citation || "";
 
@@ -592,6 +627,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
                     filename: data.filename || file.name,
                     predicted_label: vision.label,
                     confidence: confNum,
+                    crop: selectedCrop,
                 }),
             });
         }
@@ -647,6 +683,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                 message,
                 conversation_id: activeConversationId,
                 history: localHistory.slice(-10),
+                crop: selectedCrop,
             }),
         });
 
@@ -714,6 +751,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                     message,
                     conversation_id: activeConversationId,
                     history: localHistory.slice(-10),
+                    crop: selectedCrop,
                 }),
             });
             const fallbackData = await safeJson(fallbackRes);

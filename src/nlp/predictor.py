@@ -9,7 +9,12 @@ class NLPPredictor:
     def __init__(self, model_path: Path = MODEL_PATH) -> None:
         self.model = joblib.load(model_path)
 
-    def predict(self, message: str, threshold: float = 0.45) -> dict:
+    def predict(
+        self,
+        message: str,
+        threshold: float = 0.45,
+        crop: str | None = None,
+    ) -> dict:
         clean = (message or "").strip()
         if not clean:
             doc = get_doc_by_id("consulta_general")
@@ -24,7 +29,24 @@ class NLPPredictor:
 
         probs = self.model.predict_proba([clean])[0]
         classes = self.model.classes_
-        idx = int(probs.argmax())
+        crop_norm = (crop or "").strip().lower()
+
+        valid_indices = list(range(len(classes)))
+        if crop_norm == "chile":
+            valid_indices = [
+                i for i, c in enumerate(classes)
+                if str(c).startswith("chile_") or str(c) == "consulta_general"
+            ]
+        elif crop_norm == "tomate":
+            valid_indices = [
+                i for i, c in enumerate(classes)
+                if not str(c).startswith("chile_")
+            ]
+
+        if not valid_indices:
+            valid_indices = list(range(len(classes)))
+
+        idx = max(valid_indices, key=lambda i: probs[i])
         predicted_intent = str(classes[idx])
         confidence = round(float(probs[idx]), 4)
 
