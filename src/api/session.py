@@ -226,3 +226,37 @@ def delete_conversation_endpoint(
     if not deleted:
         raise HTTPException(status_code=404, detail="Conversación no encontrada")
     return {"ok": True, "deleted_id": conversation_id}
+
+
+class ConversationRenameRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=120)
+
+
+@router.patch("/conversations/{conversation_id}")
+def rename_conversation_endpoint(
+    conversation_id: int,
+    payload: ConversationRenameRequest,
+    authorization: str | None = Header(default=None),
+) -> dict:
+    username = _current_user(authorization)
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="El título no puede estar vacío.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with conversation_memory._connect() as conn:
+        cur = conn.execute(
+            """
+            UPDATE conversations
+            SET title = ?, updated_at = ?
+            WHERE id = ? AND username = ?
+            """,
+            (title, now, conversation_id, username),
+        )
+        conn.commit()
+
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Conversación no encontrada.")
+
+    conv = conversation_memory.get_conversation(username, conversation_id)
+    return {"ok": True, "id": conversation_id, "title": title, "conversation": conv}
