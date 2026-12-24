@@ -43,10 +43,10 @@ def crear_transformaciones(
     """Crea las transformaciones para entrenamiento y validacion."""
     transformacion_entrenamiento = transforms.Compose(
         [
-            transforms.Resize((tamano_imagen, tamano_imagen)),
+            transforms.RandomResizedCrop(tamano_imagen, scale=(0.75, 1.0)),
             transforms.RandomHorizontalFlip(),
-            transforms.RandomRotation(15),
-            transforms.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.15),
+            transforms.RandomRotation(20),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
             transforms.ToTensor(),
             transforms.Normalize(mean=MEDIA_IMAGENET, std=DESVIACION_IMAGENET),
         ]
@@ -323,18 +323,25 @@ def main() -> None:
     ).to(dispositivo)
 
     if argumentos.sin_pesos_clases:
-        funcion_perdida = nn.CrossEntropyLoss()
+        funcion_perdida = nn.CrossEntropyLoss(label_smoothing=0.05)
         print("Pesos por clase: desactivados")
     else:
         etiquetas_train = obtener_etiquetas_dataset(datos_entrenamiento)
         pesos_clases = calcular_pesos_clases(
             etiquetas_train, len(clases), dispositivo
         )
-        funcion_perdida = nn.CrossEntropyLoss(weight=pesos_clases)
+        funcion_perdida = nn.CrossEntropyLoss(
+            weight=pesos_clases, label_smoothing=0.05
+        )
         print("Pesos por clase: activados (balanceo automatico)")
 
     parametros_entrenables = [p for p in modelo.parameters() if p.requires_grad]
-    optimizador = torch.optim.Adam(parametros_entrenables, lr=argumentos.lr)
+    optimizador = torch.optim.AdamW(
+        parametros_entrenables, lr=argumentos.lr, weight_decay=1e-4
+    )
+    ajustador_lr = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizador, mode="min", factor=0.5, patience=3
+    )
 
     mejor_precision_val = -1.0
     mejor_perdida_val = float("inf")
@@ -347,6 +354,7 @@ def main() -> None:
         perdida_val, precision_val = ejecutar_epoca(
             modelo, cargador_validacion, funcion_perdida, dispositivo
         )
+        ajustador_lr.step(perdida_val)
 
         print(
             f"Epoca {epoca:02d}/{argumentos.epochs:02d} | "
