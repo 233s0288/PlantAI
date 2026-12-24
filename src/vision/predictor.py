@@ -121,7 +121,7 @@ class VisionPredictor:
         )
 
     def predict_bytes(
-        self, image_bytes: bytes, top_k: int = 3, use_tta: bool = True
+        self, image_bytes: bytes, top_k: int = 3, use_tta: bool = False
     ) -> dict:
         if not self.ready or self.model is None:
             raise FileNotFoundError(self.error or "Modelo de visión no disponible.")
