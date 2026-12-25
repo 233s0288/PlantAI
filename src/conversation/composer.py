@@ -313,6 +313,31 @@ def _extract_chile_management_sections(body: str) -> list[str]:
     return sections
 
 
+def _extract_structured_sections(body: str) -> dict[str, str]:
+    """Extrae campos clave y pasos de manejo escalonado desde el cuerpo del .md."""
+    keys = (
+        "Localización",
+        "Síntomas y signos",
+        "Diagnóstico diferencial",
+        "Condiciones predisponentes",
+        "Saneamiento inmediato",
+        "Ambiente y cultivo",
+        "Alternativas preventivas / biológicas",
+        "Respaldo químico y rotación",
+        "Cuándo escalar",
+    )
+    out: dict[str, str] = {}
+    if not body:
+        return out
+
+    for key in keys:
+        pattern = rf"(?im)^\s*[-*]*\s*\*\*{re.escape(key)}:\*\*\s*(.+)$"
+        m = re.search(pattern, body, flags=re.M)
+        if m:
+            out[key] = m.group(1).strip()
+    return out
+
+
 def _detect_answered_questions(
     history: list[dict],
     current_message: str,
@@ -349,7 +374,9 @@ def _humanize_intent_id(intent: str) -> str:
     return clean.replace("_", " ")
 
 
-def _resolve_disease_label(intent: str, doc: dict | None = None, crop: str | None = None) -> str:
+def _resolve_disease_label(
+    intent: str, doc: dict | None = None, crop: str | None = None
+) -> str:
     doc = doc if doc is not None else (get_doc_by_id(intent) or {})
     if doc.get("disease"):
         return str(doc["disease"]).strip()
@@ -358,7 +385,10 @@ def _resolve_disease_label(intent: str, doc: dict | None = None, crop: str | Non
         return str(rec["disease"]).strip()
     return _humanize_intent_id(intent)
 
-def _build_chemicals_compact(disease_id: str, crop: str | None = None, is_chile: bool = False) -> str:
+
+def _build_chemicals_compact(
+    disease_id: str, crop: str | None = None, is_chile: bool = False
+) -> str:
     rec = get_recommendation(disease_id, crop=crop) or {}
     chemicals = rec.get("chemical_options") or []
     if not chemicals:
@@ -375,6 +405,7 @@ def _build_chemicals_compact(disease_id: str, crop: str | None = None, is_chile:
             f"| {opt.get('product', '')} | {opt.get('dose_per_100l', '')} | {val} | {opt.get('mode', '')} |"
         )
     return "\n".join(rows)
+
 
 def _already_showed_doc(history: list[dict], intent: str, label_es: str) -> bool:
     for m in history or []:
@@ -629,29 +660,65 @@ def compose_turn(
             reply += f"\n\n**Siguiente paso:** {remaining_questions[0]}"
 
     elif is_treatment_q or is_worsen_q:
-        sections = [f"### Manejo y seguimiento — **{label_es}**{facts_inline}"]
+        sec = _extract_structured_sections(body)
+        sections = [f"### Guía de manejo — **{label_es}**{facts_inline}"]
+
         if is_treatment_q:
-            cultural = " ".join(rec.get("cultural_actions") or [])
-            if cultural:
-                sections.append(f"**Medidas culturales:** {cultural}")
+            # 1. Contexto visual y diferencial breve (mantiene el hilo del caso)
+            context_lines = []
+            if sec.get("Síntomas y signos"):
+                context_lines.append(
+                    f"- **Qué se observa:** {sec['Síntomas y signos']}"
+                )
+            if sec.get("Diagnóstico diferencial"):
+                context_lines.append(
+                    f"- **Cómo diferenciarlo:** {sec['Diagnóstico diferencial']}"
+                )
+            if sec.get("Condiciones predisponentes"):
+                context_lines.append(
+                    f"- **Favorecido por:** {sec['Condiciones predisponentes']}"
+                )
+            if context_lines:
+                sections.append(
+                    "**1. Contexto del problema**\n" + "\n".join(context_lines)
+                )
+
+            # 2. Manejo escalonado desde el .md (con respaldo a cultural_actions)
+            steps = []
+            for label in (
+                "Saneamiento inmediato",
+                "Ambiente y cultivo",
+                "Alternativas preventivas / biológicas",
+                "Respaldo químico y rotación",
+            ):
+                if sec.get(label):
+                    steps.append(f"- **{label}:** {sec[label]}")
+            if steps:
+                sections.append("**2. Plan de acción escalonado**\n" + "\n".join(steps))
+            else:
+                cultural = " ".join(rec.get("cultural_actions") or [])
+                if cultural:
+                    sections.append(f"**2. Medidas culturales:** {cultural}")
+
+            # 3. Referencia química secundaria (para no opacar el plan)
             table_md = _build_chemicals_compact(
                 intent, crop=facts.get("cultivo"), is_chile=is_chile_context
             )
             if table_md:
                 titulo_tabla = (
-                    "Opciones referenciales (COFEPRIS / INIFAP)"
+                    "Referencia química (COFEPRIS / INIFAP)"
                     if is_chile_context
-                    else "Opciones referenciales (INTA)"
+                    else "Referencia histórica (INTA)"
                 )
-                sections.append(f"**{titulo_tabla}:**\n{table_md}")
+                sections.append(f"**3. {titulo_tabla}:**\n{table_md}")
             else:
                 chile_sections = _extract_chile_management_sections(body)
                 if chile_sections:
                     sections.extend(chile_sections)
-                else:
-                    sections.append(
-                        "**Manejo referencial:** sin tabla química registrada; revisar ficha y etiqueta local."
-                    )
+
+            if sec.get("Cuándo escalar"):
+                sections.append(f"**4. Cuándo escalar:** {sec['Cuándo escalar']}")
+
             safety = rec.get("safety_note")
             if safety:
                 sections.append(f"> {safety}")
@@ -659,11 +726,14 @@ def compose_turn(
                 sections.append(
                     f"> Verificar registro fitosanitario, etiqueta/marbete local, EPP y carencia ({citation})."
                 )
+
         if is_worsen_q:
-            sections.append(
-                "**Si empeora:** avanza el daño a tejido sano, tallos o frutos y cae el rendimiento; "
+            extra = sec.get("Cuándo escalar") or (
+                "avanza el daño a tejido sano, tallos o frutos y cae el rendimiento; "
                 "confirma con muestra o asesoría técnica antes de repetir aplicaciones."
             )
+            sections.append(f"**Si empeora:** {extra}")
+
         reply = "\n\n".join(sections)
 
     elif already_showed_doc:

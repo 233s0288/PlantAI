@@ -46,6 +46,12 @@ function escapeHtml(text) {
         .replace(/"/g, "&quot;");
 }
 
+function truncateText(text, maxLen = 170) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= maxLen) return clean;
+    return `${clean.slice(0, maxLen - 1).trim()}…`;
+}
+
 async function safeJson(res) {
     const text = await res.text();
     if (!text) return {};
@@ -88,14 +94,14 @@ function renderMarkdownLite(mdText) {
         }
 
         const lines = blocks[i].split("\n");
-        let inList = false;
+        let listType = null; // "ul" | "ol" | null
         let inQuote = false;
         let idx = 0;
 
         const closeBlocks = () => {
-            if (inList) {
-                html += "</ul>";
-                inList = false;
+            if (listType) {
+                html += `</${listType}>`;
+                listType = null;
             }
             if (inQuote) {
                 html += "</blockquote>";
@@ -143,9 +149,9 @@ function renderMarkdownLite(mdText) {
             }
 
             if (line.startsWith(">")) {
-                if (inList) {
-                    html += "</ul>";
-                    inList = false;
+                if (listType) {
+                    html += `</${listType}>`;
+                    listType = null;
                 }
                 if (!inQuote) {
                     html += "<blockquote>";
@@ -162,29 +168,37 @@ function renderMarkdownLite(mdText) {
             }
 
             if (line.startsWith("### ")) {
-                if (inList) {
-                    html += "</ul>";
-                    inList = false;
-                }
+                closeBlocks();
                 html += `<h4>${formatInlineMarkdown(line.slice(4))}</h4>`;
                 idx += 1;
                 continue;
             }
 
-            if (line.startsWith("- ") || line.startsWith("* ")) {
-                if (!inList) {
+            const ulMatch = line.match(/^[-*]\s+(.+)$/);
+            if (ulMatch) {
+                if (listType !== "ul") {
+                    if (listType) html += `</${listType}>`;
                     html += "<ul>";
-                    inList = true;
+                    listType = "ul";
                 }
-                html += `<li>${formatInlineMarkdown(line.slice(2))}</li>`;
+                html += `<li>${formatInlineMarkdown(ulMatch[1])}</li>`;
                 idx += 1;
                 continue;
             }
 
-            if (inList) {
-                html += "</ul>";
-                inList = false;
+            const olMatch = line.match(/^\d+\.\s+(.+)$/);
+            if (olMatch) {
+                if (listType !== "ol") {
+                    if (listType) html += `</${listType}>`;
+                    html += "<ol>";
+                    listType = "ol";
+                }
+                html += `<li>${formatInlineMarkdown(olMatch[1])}</li>`;
+                idx += 1;
+                continue;
             }
+
+            closeBlocks();
             html += `<p>${formatInlineMarkdown(line)}</p>`;
             idx += 1;
         }
@@ -193,6 +207,31 @@ function renderMarkdownLite(mdText) {
     }
 
     return html;
+}
+
+/* Resumen compacto exclusivo para la tarjeta superior de diagnóstico */
+function buildUpperDiagnosisSummary(mdText, intent, crop) {
+    const text = String(mdText || "");
+    const grabField = (label) => {
+        const re = new RegExp(`\\*\\*${label}:\\*\\*\\s*(.+)`, "i");
+        const m = text.match(re);
+        return m ? m[1].trim() : "";
+    };
+
+    const loc = grabField("Localización");
+    const sym = grabField("Síntomas y signos");
+    const diff = grabField("Diagnóstico diferencial");
+
+    const bullets = [];
+    if (crop) bullets.push(`- **Cultivo:** ${crop}`);
+    if (loc) bullets.push(`- **Localización:** ${truncateText(loc, 110)}`);
+    if (sym) bullets.push(`- **Rasgo clave:** ${truncateText(sym, 165)}`);
+    if (diff) bullets.push(`- **Diferencia rápida:** ${truncateText(diff, 140)}`);
+
+    if (!bullets.length && intent) {
+        bullets.push(`- **Caso activo:** ${intent} (consulta el asistente abajo para detalle y manejo).`);
+    }
+    return bullets.join("\n");
 }
 
 function buildCitationDetails(citation) {
@@ -242,6 +281,7 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     if (citationBox) div.appendChild(citationBox);
 
     chatThread.appendChild(div);
+    div.scrollIntoView({ block: "nearest" });
     chatThread.scrollTop = chatThread.scrollHeight;
     return { div, body };
 }
@@ -350,9 +390,21 @@ function startNewChat() {
     renderConversationList();
 }
 
+function clearStaleSession() {
+    token = "";
+    currentUser = "";
+    sessionStorage.removeItem("plantai_token");
+    sessionStorage.removeItem("plantai_user");
+    syncSessionUI();
+}
+
 async function loadConversations(selectId = null) {
     if (!token) return;
     const res = await fetch(`${API}/session/conversations`, { headers: authHeaders() });
+    if (res.status === 401) {
+        clearStaleSession();
+        return;
+    }
     if (!res.ok) return;
     const data = await safeJson(res);
     allConversations = data.items || [];
@@ -372,6 +424,10 @@ async function openConversation(convId) {
     const res = await fetch(`${API}/session/conversations/${convId}/messages`, {
         headers: authHeaders(),
     });
+    if (res.status === 401) {
+        clearStaleSession();
+        return;
+    }
     if (!res.ok) return;
     const data = await safeJson(res);
     activeConversationId = convId;
@@ -457,13 +513,9 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
 
 logoutBtn?.addEventListener("click", async () => {
     await fetch(`${API}/session/logout`, { method: "POST", headers: authHeaders() });
-    token = "";
-    currentUser = "";
     allConversations = [];
     startNewChat();
-    sessionStorage.removeItem("plantai_token");
-    sessionStorage.removeItem("plantai_user");
-    syncSessionUI();
+    clearStaleSession();
 });
 
 document.getElementById("newChatBtn")?.addEventListener("click", startNewChat);
@@ -521,11 +573,9 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
     const fd = new FormData();
     fd.append("crop", selectedCrop);
     fd.append("file", file);
-
-    fd.append(
-        "message",
-        document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada"
-    );
+    const diagNote =
+        document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada";
+    fd.append("message", diagNote);
     if (activeConversationId) {
         fd.append("conversation_id", String(activeConversationId));
     }
@@ -561,10 +611,12 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const diag = data.diagnosis || {};
         const confNum = Number(vision.confidence ?? 0);
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
+        const finalIntent = diag.intent || vision.label || "-";
 
+        // Panel superior: solo enfermedad, confianza, Top-3 y resumen corto
         emptyBox?.classList.add("hidden");
         resultBox?.classList.remove("hidden");
-        document.getElementById("resLabel").textContent = diag.intent || vision.label || "-";
+        document.getElementById("resLabel").textContent = finalIntent;
         document.getElementById("resConf").textContent = `${confPct}%`;
         document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
 
@@ -591,7 +643,8 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             }
         }
 
-        document.getElementById("resReply").innerHTML = renderMarkdownLite(diag.reply || "");
+        const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", finalIntent, selectedCrop);
+        document.getElementById("resReply").innerHTML = renderMarkdownLite(compactSummary);
         document.getElementById("resCitation").textContent = diag.citation || "";
 
         const warnEl = document.getElementById("resWarn");
@@ -616,8 +669,28 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
 
         if (diag.conversation_id) {
             activeConversationId = diag.conversation_id;
+            const chatMeta = document.getElementById("chatMeta");
+            if (chatMeta) {
+                chatMeta.textContent = `Hilo #${activeConversationId} · Tema: ${finalIntent}`;
+            }
             await loadConversations(activeConversationId);
         }
+
+        // Contexto inicial en el chat inferior (sin duplicar el panel superior)
+        const chatContextNote =
+            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${selectedCrop}*). ` +
+            `Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
+        appendMessageBubble({
+            role: "assistant",
+            content: chatContextNote,
+            intent: finalIntent,
+            citation: diag.citation || "",
+        });
+        localHistory.push({
+            role: "assistant",
+            content: diag.reply || chatContextNote,
+            intent: finalIntent,
+        });
 
         if (token && vision.label) {
             await fetch(`${API}/session/history`, {
@@ -730,6 +803,10 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             const headerStrong = assistantSlot?.div?.querySelector(".msg-header span");
             if (headerStrong) {
                 headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
+            }
+            const chatMeta = document.getElementById("chatMeta");
+            if (chatMeta && doneMeta.intent) {
+                chatMeta.textContent = `Hilo #${activeConversationId} · Tema: ${doneMeta.intent}`;
             }
             if (doneMeta.citation && assistantSlot?.div && !assistantSlot.div.querySelector(".citation-box")) {
                 const details = buildCitationDetails(doneMeta.citation);
