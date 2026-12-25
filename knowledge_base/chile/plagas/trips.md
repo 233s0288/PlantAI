@@ -14,15 +14,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, flores y frutos.
-
-- **Síntomas y signos:** Insectos diminutos y alargados (1–2 mm) que raspan y succionan el tejido epidérmico dejando manchas plateadas o bronceadas con diminutos puntos negros de excremento, deformación de brotes, cicatrices ásperas o corchosas en frutos jóvenes y transmisión del Virus del bronceado del tomate, visible como anillos cloróticos o necróticos.
-
-- **Condiciones predisponentes:** Ambientes cálidos y secos que aceleran su reproducción, etapa de floración abundante donde se refugian y alimentan de polen, cercanía a malezas floridas hospederas y ausencia de mallas protectoras o monitoreo temprano.
-
-- **Tratamiento biológico:** Liberación o conservación de ácaros depredadores como Amblyseius swirskii y chinches depredadoras del género Orius que se alimentan activamente de ninfas y adultos en flores y follaje.
-
-- **Tratamiento físico:** Instalación de trampas adhesivas amarillas o azules para monitoreo en bordes y flores, uso de acolchados reflectantes, mallas antiinsectos, eliminación preventiva de malezas hospederas e inspección frecuente sacudiendo flores sobre papel blanco.
-
-- **Tratamiento químico:** Aplicación de insecticidas específicos registrados como spinosad u otras alternativas autorizadas, alternando modos de acción para evitar la rápida resistencia y evitando aplicaciones innecesarias que eliminen a Orius spp. y ácaros depredadores; verificar registro COFEPRIS vigente y dosis para chile.
-
-Espinosinas, diamidas antranílicas, avermectinas, pirroles, cetoenoles, neonicotinoides, sulfoximinas, butenolidas. Deben aplicarse de forma selectiva dirigiendo la aspersión hacia flores, brotes y envés foliar, evitando aplicaciones innecesarias que eliminen a Orius spp. y ácaros depredadores.
+- **Síntomas y signos:** Insectos diminutos y alargados (1–2 mm) que raspan el tejido dejando manchas plateadas/bronceadas, puntos negros de excremento, deformación de brotes, cicatrices corchosas en frutos y transmisión de TSWV (anillos cloróticos/necróticos).
+- **Diagnóstico diferencial:** A diferencia de araña roja (telarañas finas y punteado fino sin cicatrices plateadas de raspado en flores), los trips se detectan al sacudir flores sobre papel blanco y dejan manchas plateadas/cicatrices.
+- **Condiciones predisponentes:** Ambientes cálidos y secos, floración abundante, malezas floridas en bordes y ausencia de mallas o monitoreo.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Eliminar malezas floridas en bordes y retirar residuos o flores muy dañadas.
+  - **Ambiente y cultivo:** Colocar trampas amarillas o azules, mallas antiinsectos, acolchados reflectantes y revisar sacudiendo flores sobre papel blanco.
+  - **Alternativas preventivas / biológicas:** Liberar o conservar *Amblyseius swirskii* y chinches *Orius* spp. en flores y follaje.
+  - **Respaldo químico y rotación:** Rotar grupos selectivos autorizados dirigidos a flores, brotes y envés (espinosinas como spinosad, diamidas antranílicas, avermectinas, pirroles, cetoenoles, neonicotinoides, sulfoximinas, butenolidas) evitando eliminar fauna benéfica, con registro COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si las cicatrices en fruto o los anillos de TSWV avanzan en floración, solicitar asesoría técnica para ajustar monitoreo y rotación.

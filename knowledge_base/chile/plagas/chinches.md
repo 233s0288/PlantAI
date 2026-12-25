@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Frutos, tallos y follaje.
-
-- **Síntomas y signos:** Insectos en forma de escudo en color verde o café y masas de huevos en forma de barril en el envés; al perforar frutos para succionar savia provocan picaduras circulares con halos amarillentos o corchosos, zonas internas esponjosas/decoloradas y deformaciones que demeritan la calidad comercial.
-
-- **Condiciones predisponentes:** Cercanía a malezas leguminosas hospederas y cultivos alternos de grano donde completan su ciclo reproductivo, migrando hacia el chile durante la etapa de fructificación.
-
-- **Tratamiento biológico:** Conservación de parasitoides de huevos como Trissolcus basalis, especialmente asociado al control natural de Nezara viridula, evitando insecticidas de amplio espectro que reduzcan su población.
-
-- **Tratamiento físico:** Monitoreo periódico de adultos, ninfas y masas de huevos en bordes y frutos, eliminación de malezas hospederas, retirada manual en parcelas pequeñas y mantenimiento de la limpieza general del cultivo.
-
-- **Tratamiento químico:** Insecticidas autorizados contra chinches en chile; el documento menciona piretroides como lambda-cihalotrina, deltametrina y bifentrina, cuya autorización COFEPRIS, dosis y eficacia específica deben verificarse antes de aplicar.
+- **Síntomas y signos:** Adultos en forma de escudo (verdes o cafés) y masas de huevos en forma de barril en el envés; picaduras circulares con halos amarillentos o corchosos, deformaciones y zonas internas esponjosas o decoloradas bajo la cáscara.
+- **Diagnóstico diferencial:** A diferencia de la antracnosis o pudriciones fúngicas (lesiones hundidas con esporulación o masas gelatinosas), el daño por chinches parte de piquetes puntuales con tejido subepidérmico esponjoso/decolorado.
+- **Condiciones predisponentes:** Cercanía a malezas leguminosas hospederas y cultivos de grano donde se reproducen y migran hacia el chile en fructificación.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Retirar manualmente adultos, ninfas y masas de huevos en parcelas pequeñas y eliminar malezas leguminosas en bordes.
+  - **Ambiente y cultivo:** Monitorear bordes y frutos desde el cuajado y mantener limpieza general del lote.
+  - **Alternativas preventivas / biológicas:** Conservar parasitoides de huevos (como *Trissolcus basalis* en *Nezara viridula*) evitando insecticidas de amplio espectro que los eliminen.
+  - **Respaldo químico y rotación:** Si el umbral lo justifica, emplear insecticidas autorizados para chinches en chile (p. ej. piretroides como lambda-cihalotrina, deltametrina o bifentrina) verificando registro COFEPRIS vigente, dosis, IRAC e IS.
+- **Cuándo escalar:** Si las picaduras y deformaciones avanzan en varios lotes de cosecha pese al control de bordes, solicitar asesoría fitosanitaria para ajustar monitoreo y rotación.

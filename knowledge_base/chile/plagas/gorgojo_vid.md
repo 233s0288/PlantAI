@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, tallos y raíces.
-
-- **Síntomas y signos:** Muescas o mordeduras semicirculares en los márgenes de las hojas, causadas por los adultos durante su alimentación nocturna; cuando las poblaciones son altas, el borde completo de la hoja queda festoneado o aserrado. En el suelo, las larvas, de color blanco crema, cabeza café y cuerpo curvado se alimentan de las raíces fibrosas y pueden descortezar la raíz principal y el cuello, provocando pérdida de vigor, amarillamiento, marchitez en horas calurosas y eventual muerte de la planta.
-
-- **Condiciones predisponentes:** Acumulación de refugios oscuros y húmedos alrededor de la base de las plantas —como hojarasca, residuos vegetales secos, terrones grandes o acolchados mal sellados—, donde los adultos se esconden durante el día. En cultivos protegidos o zonas cercanas a huertos frutales, viveros o malezas perennes, el ingreso suele ocurrir mediante sustratos, charolas o plantas contaminadas con larvas o huevecillos, así como por la migración desde áreas vecinas.
-
-- **Tratamiento biológico:** Aplicación al suelo en drench o riego por goteo de nematodos entomopatógenos principalmente Heterorhabditis bacteriophora o Steinernema carpocapsae / S. feltiae en suelo húmedo y temperaturas templadas, los cuales buscan y parasitan activamente a las larvas en la zona radicular. De forma complementaria, pueden evaluarse hongos entomopatógenos como Metarhizium anisopliae o Beauveria bassiana dirigidos al suelo y base del tallo.
-
-- **Tratamiento físico:** Inspección de hojas, tallos y raíces, colecta e identificación del insecto, eliminación de refugios y retirada manual de adultos en superficies pequeñas.
-
-- **Tratamiento químico:** En caso de confirmarse poblaciones elevadas de adultos que justifiquen intervención química, las aplicaciones deben realizarse preferentemente al atardecer o de noche y usar grupos químicos, según COFEPRIS.
+- **Síntomas y signos:** Muescas semicirculares en bordes de hojas por adultos nocturnos (borde festoneado/aserrado en altas poblaciones); en suelo, larvas blanco-crema curvadas con cabeza café que dañan raíces fibrosas y descortezan raíz principal/cuello, causando amarillamiento y marchitez.
+- **Diagnóstico diferencial:** A diferencia de daños foliares aislados sin daño radical, el complejo de gorgojos combina muescas marginales en hojas con descortezamiento o larvas curvadas en la rizosfera.
+- **Condiciones predisponentes:** Refugios oscuros y húmedos en la base (hojarasca, residuos, terrones, acolchados mal sellados), sustratos/plantas infestadas o migración desde huertos, viveros o malezas perennes.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Retirar refugios basales y recolectar adultos manualmente en superficies pequeñas.
+  - **Ambiente y cultivo:** Inspeccionar hojas, cuello y raíces, y evitar introducir sustratos o plantas sin revisión.
+  - **Alternativas preventivas / biológicas:** Aplicar al suelo (drench o goteo en humedad y temperatura templada) nematodos entomopatógenos (*Heterorhabditis bacteriophora*, *Steinernema carpocapsae* o *S. feltiae*) y valorar hongos entomopatógenos (*Metarhizium anisopliae*, *Beauveria bassiana*).
+  - **Respaldo químico y rotación:** Si se confirman poblaciones elevadas de adultos, aplicar preferentemente al atardecer o de noche usando grupos químicos autorizados según COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si el descortezamiento radicular o la marchitez se extienden en el lote, solicitar identificación taxonómica y asesoría técnica para manejo de suelo.

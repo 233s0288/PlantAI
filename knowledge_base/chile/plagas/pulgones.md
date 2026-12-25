@@ -14,13 +14,12 @@ triage_questions:
 ---
 
 - **Localización:** Envés de las hojas y brotes tiernos.
-
-- **Síntomas y signos:** Forman colonias densas de insectos de cuerpo blando en color verde, amarillos o negros que succionan savia en brotes y envés, provocando enrollamiento, abullonamiento y deformación de hojas nuevas, retraso del crecimiento, abundante melaza que genera fumagina y transmisión eficiente de virus no persistentes como el Virus Y de la papa y el Virus del mosaico del pepino.
-
-- **Condiciones predisponentes:** Clima templado a cálido sin lluvias fuertes, fertilización nitrogenada excesiva que produce brotes tiernos muy atractivos, ausencia de barreras físicas, presencia de malezas hospederas circundantes y asociación con hormigas que protegen a las colonias contra sus depredadores naturales.
-
-- **Tratamiento biológico:** Conservación o liberación de enemigos naturales como catarinas, crisopas, larvas de moscas sírfidas y avispas parasitoides como Aphidius matricariae y Lysiphlebus testaceipes, evitando productos de amplio espectro que los destruyan.
-
-- **Tratamiento físico:** Eliminación de malezas y residuos vegetales que alberguen áfidos o virus, uso de acolchados reflectantes para desorientar vuelos migratorios, instalación de mallas antiinsectos, inspección frecuente de brotes y control moderado de nitrógeno.
-
-- **Tratamiento químico:** Pueden emplearse jabones insecticidas o aceites hortícolas por contacto directo sobre las colonias y, cuando el monitoreo lo justifique, insecticidas registrados como imidacloprid u otros selectivos; tener presente que los insecticidas no garantizan detener la transmisión de virus no persistentes y se debe verificar el registro COFEPRIS vigente.
+- **Síntomas y signos:** Colonias densas de insectos blandos (verdes, amarillos o negros) en brotes y envés; enrollamiento/abullonamiento foliar, melaza con fumagina y transmisión de virus no persistentes (PVY, CMV).
+- **Diagnóstico diferencial:** A diferencia de trips (raspaduras plateadas sin colonias densas pegadas) o mosca blanca (adultos alados blancos y ninfas planas), los pulgones forman colonias móviles agrupadas con hormigas frecuentes.
+- **Condiciones predisponentes:** Clima templado a cálido sin lluvias fuertes, exceso de nitrógeno (brotes tiernos), falta de barreras, malezas hospederas y hormigas que protegen las colonias.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Eliminar malezas y residuos hospederos y retirar brotes con focos iniciales cuando sea viable.
+  - **Ambiente y cultivo:** Moderar nitrógeno, inspeccionar brotes, instalar mallas antiinsectos y usar acolchados reflectantes.
+  - **Alternativas preventivas / biológicas:** Conservar o liberar catarinas, crisopas, sírfidos y parasitoides (*Aphidius matricariae*, *Lysiphlebus testaceipes*), evitando productos de amplio espectro.
+  - **Respaldo químico y rotación:** Usar jabones insecticidas o aceites hortícolas por contacto; si el monitoreo lo justifica, aplicar insecticidas selectivos/registrados (p. ej. imidacloprid) sabiendo que no garantizan frenar virus no persistentes, con registro COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si las colonias rebotan rápido o coinciden con mosaicos en brotes, solicitar revisión técnica para ajustar rotación y manejo de vectores.

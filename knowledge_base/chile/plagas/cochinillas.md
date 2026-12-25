@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, tallos y axilas foliares.
-
-- **Síntomas y signos:** Colonias protegidas por masas algodonosas blancas con insectos ovalados de cuerpo blando y aspecto harinoso; succionan savia debilitando progresivamente la planta, amarillando hojas y segregando melaza pegajosa que favorece fumagina.
-
-- **Condiciones predisponentes:** Alta densidad foliar, ambientes cálidos y protegidos con invernaderos o malla sombra, poca circulación de aire, presencia de hormigas que defienden las colonias y traslado de plántulas o herramientas contaminadas.
-
-- **Tratamiento biológico:** Utilización del depredador Cryptolaemus montrouzieri (catarina destructora de cochinillas) y avispas parasitoides como Anagyrus pseudococci, seleccionando el agente adecuado para la especie de cochinilla presente.
-
-- **Tratamiento físico:** Inspección de tallos, axilas y hojas, poda o eliminación de focos muy infestados, limpieza y desinfección de herramientas, control de hormigas asociadas y utilización de plántulas libres de infestación.
-
-- **Tratamiento químico:** Aplicación de jabones insecticidas o aceites hortícolas registrados con buena penetración en axilas; los insecticidas sistémicos deben emplearse únicamente si existe registro COFEPRIS y eficacia específica comprobada para la especie en chile.
+- **Síntomas y signos:** Masas algodonosas blancas con insectos ovalados, blandos y harinosos; debilitamiento, amarillamiento, melaza pegajosa, fumagina y hormigas asociadas.
+- **Diagnóstico diferencial:** A diferencia del moho blanco (*Sclerotinia*, con pudrición húmeda y esclerocios negros), las cochinillas forman cúmulos cerosos/algodonosos focalizados en axilas o tallos con insectos identificables y melaza.
+- **Condiciones predisponentes:** Follaje denso, ambientes cálidos/protegidos (invernadero o malla sombra), poca ventilación, hormigas que defienden colonias y traslado de plantas o herramientas infestadas.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Podar o retirar focos muy infestados, desinfectar herramientas y controlar las hormigas asociadas.
+  - **Ambiente y cultivo:** Usar plántulas limpias, mejorar circulación de aire y evitar saturación del follaje.
+  - **Alternativas preventivas / biológicas:** Liberar o conservar depredadores y parasitoides adecuados a la especie (como *Cryptolaemus montrouzieri* o *Anagyrus pseudococci*).
+  - **Respaldo químico y rotación:** Aplicar jabones insecticidas o aceites hortícolas registrados con buena penetración en axilas; usar sistémicos solo si cuentan con registro COFEPRIS y eficacia comprobada para la especie en chile, respetando IRAC e IS.
+- **Cuándo escalar:** Si las colonias reaparecen en axilas o rebrotes tras podas y lavados, solicitar confirmación de especie y ajuste técnico del manejo.

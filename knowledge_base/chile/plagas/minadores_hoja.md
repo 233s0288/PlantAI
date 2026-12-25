@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Interior del tejido foliar (mesófilo).
-
-- **Síntomas y signos:** Puntos diminutos de punción en el haz hechos por adultos y galerías o minas sinuosas transparentes/blanquecinas dentro del tejido foliar donde a contraluz se aprecian larvas amarillentas; reducen el área fotosintética y provocan defoliación en ataques severos.
-
-- **Condiciones predisponentes:** Uso previo de insecticidas de amplio espectro que eliminan a sus parasitoides naturales, temperaturas cálidas y presencia de malezas hospederas.
-
-- **Tratamiento biológico:** Conservación de avispas parasitoides naturales, especialmente especies del género Diglyphus, que suelen mantener la plaga bajo control cuando no se alteran con químicos agresivos.
-
-- **Tratamiento físico:** Inspección frecuente de hojas, eliminación de malezas hospederas y retirada de hojas fuertemente minadas cuando resulte viable.
-
-- **Tratamiento químico:** Avermectinas, espinosinas, reguladores de crecimiento, diamidas antranílicas y pirroles como clorfenapir. Deben aplicarse de forma selectiva evitando insecticidas de amplio espectro que eliminen a los parasitoides naturales, respetando los días a cosecha.
+- **Síntomas y signos:** Puntos de punción en el haz y galerías sinuosas transparentes/blanquecinas con larvas amarillentas visibles a contraluz; pérdida de área fotosintética y defoliación en ataques severos.
+- **Diagnóstico diferencial:** A diferencia de manchas fúngicas o bacterianas (bordes definidos o halos con esporulación), las minas son túneles internos entre epidermis con larva móvil en su interior.
+- **Condiciones predisponentes:** Insecticidas de amplio espectro que eliminan parasitoides, temperaturas cálidas y malezas hospederas.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Retirar hojas muy minadas cuando sea viable y eliminar malezas hospederas.
+  - **Ambiente y cultivo:** Inspeccionar el follaje con frecuencia y evitar aplicaciones indiscriminadas que alteren el equilibrio del lote.
+  - **Alternativas preventivas / biológicas:** Conservar avispas parasitoides naturales (especialmente *Diglyphus* spp.).
+  - **Respaldo químico y rotación:** Intervenir de forma selectiva rotando avermectinas, espinosinas, reguladores de crecimiento, diamidas antranílicas o clorfenapir, cuidando parasitoides y respetando registro COFEPRIS, IRAC e intervalo de seguridad (IS).
+- **Cuándo escalar:** Si las galerías provocan defoliación acelerada pese a la selección de activos, solicitar revisión técnica para ajustar rotación y umbrales.

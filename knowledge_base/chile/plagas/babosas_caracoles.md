@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, tallos tiernos y frutos bajos cercanos al suelo.
-
 - **Síntomas y signos:** Orificios irregulares y defoliación en partes bajas de la planta, acompañados de rastros brillantes y secos de mucosidad sobre hojas, frutos o suelo.
-
-- **Condiciones predisponentes:** Alta humedad ambiental y del suelo, riegos pesados, noches frescas y húmedas, y presencia de malezas, hojarasca o residuos que sirven de refugio durante el día.
-
-- **Tratamiento biológico:** Conservación de depredadores naturales como determinados escarabajos del suelo; no se recomienda un agente biológico específico sin identificar la especie de molusco y confirmar su eficacia.
-
-- **Tratamiento físico:** Recolección manual nocturna o al amanecer, eliminación de malezas, residuos y refugios húmedos, mejora del drenaje y riego, barreras físicas de cobre en superficies pequeñas y trampas de captura.
-
-- **Tratamiento químico:** Cebos molusquicidas autorizados a base de fosfato férrico; las formulaciones con metaldehído requieren extrema precaución por toxicidad hacia fauna y animales domésticos.
+- **Diagnóstico diferencial:** A diferencia de gusanos trozadores o escarabajos pulga (que no dejan estelas plateadas/brillantes de baba), las babosas y caracoles dejan rastros mucosos característicos tras riegos o noches húmedas.
+- **Condiciones predisponentes:** Alta humedad ambiental y del suelo, riegos pesados, noches frescas y húmedas, malezas, hojarasca y residuos que sirven de refugio diurno.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Recolectar manualmente de noche o al amanecer y retirar malezas, hojarasca y refugios húmedos.
+  - **Ambiente y cultivo:** Mejorar drenaje, moderar riegos, usar trampas de captura y colocar barreras físicas de cobre en superficies pequeñas.
+  - **Alternativas preventivas / biológicas:** Conservar depredadores naturales del suelo (como escarabajos benéficos); sin agente biológico específico universal sin identificar la especie.
+  - **Respaldo químico y rotación:** Priorizar cebos molusquicidas autorizados a base de fosfato férrico; evitar o extremar precauciones con metaldehído por toxicidad en fauna y mascotas, verificando registro local e IS.
+- **Cuándo escalar:** Si el daño en frutos bajos y plántulas persiste tras riegos pesados y limpieza perimetral, solicitar evaluación técnica del drenaje y especies presentes.

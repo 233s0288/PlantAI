@@ -12,13 +12,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, brotes y ocasionalmente frutos.
-
-- **Síntomas y signos:** Orugas verdes grandes con ocho marcas blancas en forma de 'V' por lado y un cuerno oscuro en el extremo posterior; ocasionan perforaciones, defoliación severa, presencia de excrementos oscuros en hojas bajas y daños superficiales en frutos.
-
-- **Condiciones predisponentes:** Clima cálido y presencia de malezas solanáceas hospederas alrededor de la parcela.
-
-- **Tratamiento biológico:** Conservación de avispas parasitoides de huevos y larvas, además de formulaciones biológicas a base de Bacillus thuringiensis para controlar larvas jóvenes.
-
-- **Tratamiento físico:** Inspección periódica del follaje, recolección manual de orugas, eliminación de malezas hospederas, rotación de cultivos y laboreo postcosecha del suelo para disminuir la supervivencia de pupas.
-
-- **Tratamiento químico:** Insecticidas registrados contra orugas defoliadoras como formulaciones autorizadas de spinosad dirigidas a larvas pequeñas, evitando productos que afecten fauna benéfica.
+- **Síntomas y signos:** Orugas verdes grandes con ocho marcas blancas en "V" por lado y cuerno oscuro posterior; perforaciones, defoliación severa, excrementos oscuros en hojas bajas y daños superficiales en frutos.
+- **Diagnóstico diferencial:** A diferencia de *Manduca sexta* (siete franjas diagonales y cuerno rojizo), *Manduca quinquemaculata* muestra marcas en forma de "V" y cuerno oscuro.
+- **Condiciones predisponentes:** Clima cálido y malezas solanáceas hospederas alrededor de la parcela.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Recolectar manualmente orugas visibles y eliminar malezas solanáceas cercanas.
+  - **Ambiente y cultivo:** Revisar el follaje de forma periódica, rotar cultivos y hacer laboreo postcosecha para disminuir pupas.
+  - **Alternativas preventivas / biológicas:** Conservar parasitoides de huevos y larvas y aplicar *Bacillus thuringiensis* en estadios larvales jóvenes.
+  - **Respaldo químico y rotación:** Usar insecticidas autorizados para orugas defoliadoras (p. ej. spinosad) en larvas pequeñas, cuidando fauna benéfica y verificando registro COFEPRIS vigente, IRAC e IS.
+- **Cuándo escalar:** Si los daños superficiales en frutos y la defoliación se extienden en el lote, solicitar revisión técnica en campo.

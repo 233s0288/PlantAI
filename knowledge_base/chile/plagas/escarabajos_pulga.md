@@ -12,13 +12,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas (principalmente plántulas y plantas jóvenes).
-
-- **Síntomas y signos:** Pequeños escarabajos oscuros o metálicos que saltan al ser perturbados; producen numerosos orificios circulares pequeños en las hojas , retrasando el vigor y establecimiento de plántulas jóvenes.
-
-- **Condiciones predisponentes:** Presencia de malezas hospederas y acumulación de residuos vegetales en los bordes durante las primeras etapas del cultivo.
-
-- **Tratamiento biológico:** Conservación de enemigos naturales; hasta el momento no se ha identificado un agente biológico específico con eficacia suficientemente confirmada para recomendación general en chile.
-
-- **Tratamiento físico:** Eliminación de malezas hospederas, limpieza de residuos vegetales, uso de plántulas sanas y vigilancia frecuente durante las etapas iniciales de desarrollo.
-
-- **Tratamiento químico:** Insecticidas registrados contra escarabajos pulga, incluidos determinados productos de contacto autorizados cuando el daño lo justifique; verificar registro COFEPRIS vigente y dosis.
+- **Síntomas y signos:** Pequeños escarabajos oscuros o metálicos que saltan al ser perturbados y numerosos orificios circulares pequeños ("perdigonada") que frenan el establecimiento.
+- **Diagnóstico diferencial:** A diferencia de babosas/caracoles (mordeduras grandes con baba) o minadores (galerías internas), los alticinos dejan perforaciones puntuales circulares y saltan al tocar el follaje.
+- **Condiciones predisponentes:** Malezas hospederas y residuos vegetales en bordes durante las primeras etapas del cultivo.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Eliminar malezas hospederas y residuos vegetales en el perímetro del lote.
+  - **Ambiente y cultivo:** Partir de plántulas sanas y vigilar con frecuencia las etapas iniciales de desarrollo.
+  - **Alternativas preventivas / biológicas:** Conservar enemigos naturales locales (sin agente biológico específico universalmente confirmado para chile).
+  - **Respaldo químico y rotación:** Si el daño compromete el establecimiento, aplicar insecticidas registrados contra escarabajos pulga (incluidos productos de contacto autorizados) verificando registro COFEPRIS vigente, dosis, IRAC e IS.
+- **Cuándo escalar:** Si la perdigonada defolia plántulas en varios surcos pese a la limpieza de bordes, solicitar asesoría técnica en campo.

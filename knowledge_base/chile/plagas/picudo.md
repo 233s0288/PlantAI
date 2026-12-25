@@ -13,13 +13,12 @@ triage_questions:
 ---
 
 - **Localización:** Botones florales, hojas y el interior de los frutos.
-
-- **Síntomas y signos:** Pequeños escarabajos grisáceos o negruzcos de pico largo; los adultos dañan botones florales y frutos dejando pequeños orificios y cicatrices, mientras las larvas blancas curvas sin patas se alimentan en el interior de semillas y placenta, causando oscurecimiento interno, deformación y caída prematura de frutos.
-
-- **Condiciones predisponentes:** Cultivo continuo sin destrucción de residuos postcosecha ni socas, presencia de malezas solanáceas silvestres en bordes y temperaturas cálidas que aceleran su multiplicación.
-
-- **Tratamiento biológico:** Conservación de avispas parasitoides naturales de las larvas como medida complementaria dentro de un manejo integrado, ya que su eficacia aislada suele ser limitada frente a altas infestaciones.
-
-- **Tratamiento físico:** Recolección y destrucción frecuente de frutos caídos e infestados, destrucción inmediata de residuos postcosecha, eliminación de malezas solanáceas, rotación con cultivos no hospedantes y trampas adhesivas con feromonas para monitoreo de adultos.
-
-- **Tratamiento químico:** Neonicotinoides, imidacloprid o acetamiprid, carbamatos, diamidas antranílicas, espinosinas, fenilpirazoles, oxadiazinas y piretroides. Deben aplicarse dirigidos exclusivamente contra adultos —ya que las larvas permanecen protegidas dentro del fruto— cuando el monitoreo con trampas de feromonas o inspección de yemas florales alcance el umbral económico.
+- **Síntomas y signos:** Escarabajos grisáceos/negruzcos con pico largo; orificios y cicatrices en botones/frutos, caída prematura y larvas blancas curvas sin patas dañando semillas y placenta.
+- **Diagnóstico diferencial:** A diferencia del gusano del fruto (*Helicoverpa*, larva mayor con franjas y orificio amplio con excretas), el picudo deja larvas pequeñas sin patas en semillas/placenta y caída marcada de frutos jóvenes.
+- **Condiciones predisponentes:** Cultivo continuo sin destruir residuos ni socas, malezas solanáceas silvestres en bordes y temperaturas cálidas.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Recolectar y destruir frutos caídos/infestados, eliminar malezas solanáceas y destruir socas/residuos postcosecha.
+  - **Ambiente y cultivo:** Rotar con cultivos no hospedantes y monitorear adultos con trampas adhesivas con feromonas y revisión de yemas.
+  - **Alternativas preventivas / biológicas:** Conservar parasitoides naturales de larvas como complemento (eficacia aislada limitada en altas infestaciones).
+  - **Respaldo químico y rotación:** Dirigir exclusivamente contra adultos (las larvas están protegidas dentro del fruto) al alcanzar umbral (p. ej. neonicotinoides como imidacloprid/acetamiprid, carbamatos, diamidas, espinosinas, fenilpirazoles, oxadiazinas o piretroides) según registro COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si la caída de botones y frutos supera focos aislados, coordinar destrucción de residuos y programa de trampeo con asesoría SENASICA/técnica.

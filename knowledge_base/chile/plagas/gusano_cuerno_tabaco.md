@@ -12,13 +12,12 @@ triage_questions:
 ---
 
 - **Localización:** Hojas, brotes y ocasionalmente frutos.
-
-- **Síntomas y signos:** Orugas verdes grandes con siete franjas blancas diagonales por lado y un cuerno rojizo en la parte posterior, acompañadas de huevos esféricos verde-claros y grandes excrementos oscuros; provocan defoliación rápida en la parte superior, debilitamiento y daño en frutos.
-
-- **Condiciones predisponentes:** Clima cálido y presencia de malezas solanáceas hospederas donde las polillas ovipositan de manera continua.
-
-- **Tratamiento biológico:** Conservación de avispas parasitoides de larvas y parasitoides de huevos del género Trichogramma, complementados con aplicaciones de Bacillus thuringiensis sobre larvas pequeñas.
-
-- **Tratamiento físico:** Inspección frecuente de hojas y brotes para detectar huevos y daños, recolección manual de larvas en huertos pequeños, eliminación de malezas hospederas, rotación con no susceptibles y laboreo postcosecha para reducir pupas.
-
-- **Tratamiento químico:** Aplicación de insecticidas con ingredientes activos registrados como spinosad dirigidos preferentemente a larvas pequeñas cuando el monitoreo lo justifique; verificar registro COFEPRIS vigente.
+- **Síntomas y signos:** Orugas verdes grandes con siete franjas blancas diagonales por lado y un cuerno rojizo posterior; huevos esféricos verde-claros, grandes excrementos oscuros, defoliación rápida en la parte superior y daño en frutos.
+- **Diagnóstico diferencial:** A diferencia de *Manduca quinquemaculata* (ocho marcas en "V" y cuerno oscuro), *Manduca sexta* presenta siete franjas diagonales rectas y un cuerno rojizo.
+- **Condiciones predisponentes:** Clima cálido y presencia de malezas solanáceas hospederas con oviposición continua.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Retirar manualmente orugas y hojas con huevos en huertos pequeños y eliminar malezas solanáceas.
+  - **Ambiente y cultivo:** Inspeccionar hojas y brotes con frecuencia, rotar con cultivos no susceptibles y realizar laboreo postcosecha para reducir pupas.
+  - **Alternativas preventivas / biológicas:** Conservar parasitoides de huevos (*Trichogramma* spp.) y larvas, y aplicar *Bacillus thuringiensis* sobre larvas pequeñas.
+  - **Respaldo químico y rotación:** Si el monitoreo lo justifica, aplicar insecticidas registrados dirigidos a larvas jóvenes (p. ej. spinosad) evitando afectar fauna benéfica, verificando registro COFEPRIS vigente, IRAC e intervalo de seguridad (IS).
+- **Cuándo escalar:** Si la defoliación avanza a múltiples surcos pese al control de larvas pequeñas, solicitar asesoría técnica para ajustar monitoreo y rotación.

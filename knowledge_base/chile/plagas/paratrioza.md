@@ -14,13 +14,12 @@ triage_questions:
 ---
 
 - **Localización:** Envés foliar y brotes.
-
-- **Síntomas y signos:** Ninfas planas verde-amarillentas similares a escamas y adultos alados saltarines que producen excretas blancas granulares parecidas al azúcar; al succionar savia e inyectar toxinas causan amarillamiento de bordes, coloración morada, enrollamiento foliar, entrenudos cortos y debilitamiento, además de transmitir la bacteria Candidatus Liberibacter solanacearum.
-
-- **Condiciones predisponentes:** Temperaturas moderadas a cálidas, ausencia de mallas antiinsectos, cercanía a cultivos de papa, tomate u otras solanáceas infestadas y malezas hospederas en los alrededores.
-
-- **Tratamiento biológico:** Conservación de depredadores naturales de huevos y ninfas como crisopas, catarinas y determinadas chinches depredadoras, evaluando su eficacia según la presión de plaga y condiciones del cultivo.
-
-- **Tratamiento físico:** Monitoreo constante con trampas adhesivas amarillas e inspección periódica del envés foliar en bordes, eliminación de malezas solanáceas hospederas y uso de plántulas sanas protegidas contra la entrada del insecto.
-
-- **Tratamiento químico:** Neonicotinoides, tiametoxam o acetamiprid, cetoenoles, avermectinas, diamidas antranílicas, espinosinas, butenolidas, sulfoximinas, moduladores de la alimentación y piretroides para el control de adultos. Deben seleccionarse según predominen adultos o ninfas, dirigiendo la aspersión al envés foliar y brotes tiernos.
+- **Síntomas y signos:** Ninfas planas verde-amarillentas tipo escama y adultos saltarines con excretas blancas granulares ("azúcar/sal"); amarillamiento marginal, coloración morada, enrollamiento, entrenudos cortos y posible transmisión de *Candidatus* Liberibacter solanacearum.
+- **Diagnóstico diferencial:** A diferencia de la mosca blanca (sin el típico polvo blanco granular de "azúcar" ni el moteado morado asociado a toxina/psílido), la paratrioza combina adultos saltarines con ninfas escamiformes y depósitos cristalinos.
+- **Condiciones predisponentes:** Temperaturas moderadas a cálidas, falta de mallas antiinsectos, cercanía a papa, tomate u otras solanáceas y malezas hospederas.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Eliminar malezas solanáceas en bordes y retirar focos iniciales detectados en inspección.
+  - **Ambiente y cultivo:** Monitorear con trampas amarillas y revisión de envés en bordes; usar plántulas sanas protegidas con malla.
+  - **Alternativas preventivas / biológicas:** Conservar depredadores de huevos y ninfas (crisopas, catarinas, chinches depredadoras) evaluando su eficacia según presión.
+  - **Respaldo químico y rotación:** Seleccionar según predominen adultos o ninfas (neonicotinoides como tiametoxam/acetamiprid, cetoenoles, avermectinas, diamidas antranílicas, espinosinas, butenolidas, sulfoximinas, moduladores de alimentación o piretroides para adultos) dirigiendo a envés y brotes, con registro COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si aparecen síntomas de amarillamiento/morado en brotes o focos múltiples, solicitar vigilancia fitosanitaria y ajuste técnico inmediato.

@@ -12,14 +12,13 @@ triage_questions:
   - "¿El daño se concentra principalmente en plántulas jóvenes durante la noche?"
 ---
 
-- **Localización:** Cuello del tallo de plántulas al nivel del suelo.
-
-- **Síntomas y signos:** Plántulas recién trasplantadas cortadas o caídas a ras del suelo al amanecer; al escarbar superficialmente junto al tallo dañado suelen encontrarse larvas robustas grisáceas o cafés que se enrollan en forma de 'C' al ser molestadas.
-
-- **Condiciones predisponentes:** Suelos con abundante rastrojo o maleza eliminada poco antes del trasplante, humedad superficial moderada y alta actividad nocturna en etapas tempranas del cultivo.
-
-- **Tratamiento biológico:** Conservación de enemigos naturales del suelo y utilización de agentes biológicos específicos únicamente cuando exista evidencia de eficacia para la especie identificada.
-
-- **Tratamiento físico:** Eliminación temprana de malezas antes del trasplante, adecuada preparación del terreno para exponer larvas y pupas, inspección nocturna en focos y colocación de barreras físicas alrededor de los tallos en huertos pequeños.
-
-- **Tratamiento químico:** Piretroides, lambda-cihalotrina o cipermetrina, organofosforados o malatión, carbamatos, y diamidas antranílicas como clorantraniliprol o ciantraniliprol. Deben aplicarse preferentemente al atardecer de forma localizada en la base de los tallos o mediante cebos insecticidas.
+- **Localización:** Cuello del tallo de plántulas a nivel del suelo.
+- **Síntomas y signos:** Plántulas recién trasplantadas cortadas o caídas a ras del suelo al amanecer; larvas robustas grisáceas o cafés que se enrollan en "C" al escarbar cerca del tallo.
+- **Diagnóstico diferencial:** A diferencia del damping-off (estrangulamiento húmedo en manchones de charola), el gusano trozador corta mecánicamente el tallo a ras del suelo y deja larvas enrolladas en "C".
+- **Condiciones predisponentes:** Abundante rastrojo o maleza eliminada poco antes del trasplante, humedad superficial moderada y actividad nocturna en etapas tempranas.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Revisar focos de noche, retirar larvas localizadas y eliminar malezas con anticipación al trasplante.
+  - **Ambiente y cultivo:** Preparar bien el suelo para exponer larvas/pupas y colocar barreras físicas alrededor de tallos en huertos pequeños.
+  - **Alternativas preventivas / biológicas:** Conservar enemigos naturales del suelo; usar agentes biológicos específicos solo si existe evidencia de eficacia para la especie.
+  - **Respaldo químico y rotación:** Aplicar de forma localizada en base de tallos o cebos insecticidas al atardecer (diamidas antranílicas como clorantraniliprol/ciantraniliprol, piretroides, organofosforados o carbamatos) verificando registro COFEPRIS, IRAC e IS.
+- **Cuándo escalar:** Si las fallas de establecimiento obligan a resiembras repetidas en varios surcos, solicitar asesoría técnica para manejo pretrasplante.
