@@ -10,41 +10,62 @@ let streamController = null;
 let previewObjectUrl = null;
 let isSendingChat = false;
 let isDiagnosing = false;
-let selectedCrop = "chile";
+let cropMode = "auto"; // "auto" | "manual"
+let selectedCrop = "auto";
 
 const CROP_LABELS = {
     chile: "Chile",
     tomate: "Tomate",
     jitomate: "Tomate",
+    auto: "Detectar auto",
 };
 
-function normalizeCrop(value, intent = "") {
+function normalizeCrop(value, intent = "", { allowAuto = true } = {}) {
     const raw = String(value || "").trim().toLowerCase();
     if (raw === "jitomate") return "tomate";
-    if (raw && raw !== "auto") return raw;
+    if (raw === "chile" || raw === "tomate") return raw;
+    if (raw === "auto") return allowAuto ? "auto" : "";
 
     const ref = String(intent || "").trim().toLowerCase();
     if (ref.startsWith("chile_")) return "chile";
     if (ref.startsWith("tomate_") || ref.includes("colletotrichum")) return "tomate";
-    return "chile";
+
+    return allowAuto ? "auto" : "";
 }
 
-function formatCropLabel(crop) {
-    const key = normalizeCrop(crop);
+function formatCropLabel(crop, intent = "") {
+    const key = normalizeCrop(crop, intent, { allowAuto: true });
     return CROP_LABELS[key] || (key.charAt(0).toUpperCase() + key.slice(1));
 }
 
-function setSelectedCrop(crop, intent = "") {
-    const nextCrop = normalizeCrop(crop, intent);
+function setSelectedCrop(crop, intent = "", { allowAuto = true, mode = null } = {}) {
+    const nextCrop = normalizeCrop(crop, intent, { allowAuto });
+    if (!nextCrop) return;
     selectedCrop = nextCrop;
+    if (mode === "auto" || mode === "manual") {
+        cropMode = mode;
+    } else if (nextCrop === "auto") {
+        cropMode = "auto";
+    }
     document.querySelectorAll(".crop-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.crop === nextCrop);
     });
 }
 
+function getOutboundCrop() {
+    if (cropMode === "auto") return "auto";
+    return selectedCrop === "auto" ? "auto" : selectedCrop;
+}
+
 document.querySelectorAll(".crop-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-        setSelectedCrop(btn.dataset.crop || "chile");
+        const clicked = btn.dataset.crop || "auto";
+        const mode = clicked === "auto" ? "auto" : "manual";
+        setSelectedCrop(clicked, "", { allowAuto: true, mode });
+        if (!activeConversationId) {
+            const chatMeta = document.getElementById("chatMeta");
+            if (chatMeta) chatMeta.textContent = `Hilo nuevo · Cultivo: ${formatCropLabel(selectedCrop)}`;
+        }
     });
 });
 
@@ -249,8 +270,9 @@ function buildUpperDiagnosisSummary(mdText, intent, crop) {
     const sym = grabField("Síntomas y signos");
     const diff = grabField("Diagnóstico diferencial");
 
+    const resolved = normalizeCrop(crop, intent, { allowAuto: false });
     const bullets = [];
-    if (crop) bullets.push(`- **Cultivo:** ${formatCropLabel(crop)}`);
+    if (resolved) bullets.push(`- **Cultivo:** ${formatCropLabel(resolved, intent)}`);
     if (loc) bullets.push(`- **Localización:** ${truncateText(loc, 110)}`);
     if (sym) bullets.push(`- **Rasgo clave:** ${truncateText(sym, 165)}`);
     if (diff) bullets.push(`- **Diferencia rápida:** ${truncateText(diff, 140)}`);
@@ -415,10 +437,23 @@ function resetDiagnosisPanel() {
     const fallbackBox = document.getElementById("visionFallbackBox");
     const emptyBox = document.getElementById("visionEmpty");
     const resultBox = document.getElementById("diagResult");
+    const img = document.getElementById("imagePreview");
+    const placeholder = document.getElementById("dropzonePlaceholder");
+    const fileInput = document.getElementById("imageFile");
     if (diagError) diagError.textContent = "";
     fallbackBox?.classList.add("hidden");
     resultBox?.classList.add("hidden");
     emptyBox?.classList.remove("hidden");
+    if (fileInput) fileInput.value = "";
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+    }
+    if (img) {
+        img.src = "";
+        img.classList.add("hidden");
+    }
+    placeholder?.classList.remove("hidden");
 }
 
 function startNewChat() {
@@ -427,6 +462,7 @@ function startNewChat() {
     localHistory = [];
     if (chatThread) chatThread.innerHTML = "";
     if (activeTitle) activeTitle.textContent = "Nuevo diagnóstico";
+    setSelectedCrop("auto", "", { allowAuto: true, mode: "auto" });
     const chatMeta = document.getElementById("chatMeta");
     if (chatMeta) chatMeta.textContent = `Hilo nuevo · Cultivo: ${formatCropLabel(selectedCrop)}`;
     resetDiagnosisPanel();
@@ -494,11 +530,16 @@ async function openConversation(convId) {
     }
 
     const conv = data.conversation || {};
-    setSelectedCrop(conv.crop, conv.active_intent || "");
+    const factCrop = String(conv.collected_facts?.cultivo || "").trim().toLowerCase();
+    const convCrop = normalizeCrop(conv.crop || factCrop, conv.active_intent || "", { allowAuto: true });
+    setSelectedCrop(convCrop || "auto", conv.active_intent || "", {
+        allowAuto: true,
+        mode: convCrop === "auto" ? "auto" : "manual",
+    });
     if (activeTitle) activeTitle.textContent = conv.title || `Conversación #${convId}`;
     const chatMeta = document.getElementById("chatMeta");
     if (chatMeta) {
-        chatMeta.textContent = `Hilo #${convId} · Cultivo: ${formatCropLabel(selectedCrop)} · Tema: ${conv.active_intent || "sin tema"}`;
+        chatMeta.textContent = `Hilo #${convId} · Cultivo: ${formatCropLabel(selectedCrop, conv.active_intent || "")} · Tema: ${conv.active_intent || "sin tema"}`;
     }
     updateHeaderButtons();
     renderConversationList();
@@ -509,6 +550,7 @@ function syncSessionUI() {
         authCard?.classList.add("hidden");
         appSection?.classList.remove("hidden");
         if (userBadge) userBadge.textContent = currentUser;
+        setSelectedCrop(selectedCrop, "", { allowAuto: true, mode: cropMode });
         loadConversations();
     } else {
         authCard?.classList.remove("hidden");
@@ -618,7 +660,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
     }
 
     const fd = new FormData();
-    fd.append("crop", selectedCrop);
+    fd.append("crop", getOutboundCrop());
     fd.append("file", file);
     const diagNote =
         document.getElementById("diagMessage")?.value || "Diagnóstico visual de la muestra enviada";
@@ -663,8 +705,9 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const confNum = Number(vision.confidence ?? 0);
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
         const finalIntent = diag.intent || vision.label || "-";
-        const resolvedCrop = normalizeCrop(diag.crop || data.crop || selectedCrop, finalIntent);
-        setSelectedCrop(resolvedCrop, finalIntent);
+        const factCrop = String(diag.facts?.cultivo || "").trim().toLowerCase();
+        const resolvedCrop = normalizeCrop(diag.crop || data.crop || factCrop || selectedCrop, finalIntent, { allowAuto: true }) || "auto";
+        if (resolvedCrop !== "auto") setSelectedCrop(resolvedCrop, finalIntent);
 
         emptyBox?.classList.add("hidden");
         resultBox?.classList.remove("hidden");
@@ -723,13 +766,13 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             activeConversationId = diag.conversation_id;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop)} · Tema: ${finalIntent}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop, finalIntent)} · Tema: ${finalIntent}`;
             }
             await loadConversations(activeConversationId);
         }
 
         const chatContextNote =
-            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop)}*). ` +
+            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*). ` +
             `Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
         appendMessageBubble({
             role: "assistant",
@@ -779,6 +822,8 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
     const message = input?.value.trim() || "";
     if (!message) return;
 
+    const outboundCrop = getOutboundCrop();
+
     input.value = "";
     appendMessageBubble({ role: "user", content: message });
     localHistory.push({ role: "user", content: message });
@@ -807,7 +852,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                 message,
                 conversation_id: activeConversationId,
                 history: localHistory.slice(-10),
-                crop: selectedCrop,
+                crop: outboundCrop,
             }),
         });
 
@@ -855,15 +900,23 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
 
         if (doneMeta) {
             if (doneMeta.conversation_id) activeConversationId = doneMeta.conversation_id;
-            const resolvedCrop = normalizeCrop(doneMeta.crop || selectedCrop, doneMeta.intent || "");
-            setSelectedCrop(resolvedCrop, doneMeta.intent || "");
+            const factCrop = String(doneMeta.facts?.cultivo || "").trim().toLowerCase();
+            const resolvedCrop = normalizeCrop(
+                doneMeta.crop || factCrop || "",
+                doneMeta.intent || "",
+                { allowAuto: true }
+            );
+            if (resolvedCrop === "chile" || resolvedCrop === "tomate") {
+                setSelectedCrop(resolvedCrop, doneMeta.intent || "", { allowAuto: true, mode: cropMode });
+            }
             const headerStrong = assistantSlot?.div?.querySelector(".msg-header span");
             if (headerStrong) {
                 headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
             }
+            const cropForMeta = resolvedCrop || selectedCrop;
             const chatMeta = document.getElementById("chatMeta");
-            if (chatMeta && doneMeta.intent) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop)} · Tema: ${doneMeta.intent}`;
+            if (chatMeta) {
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, doneMeta.intent || "")} · Tema: ${doneMeta.intent || "consulta_general"}`;
             }
             attachCitationOnce(assistantSlot?.div, doneMeta.citation);
             if (token && activeConversationId) await loadConversations(activeConversationId);
@@ -882,7 +935,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                     message,
                     conversation_id: activeConversationId,
                     history: localHistory.slice(-10),
-                    crop: selectedCrop,
+                    crop: outboundCrop,
                 }),
             });
             if (fallbackRes.status === 401) {
@@ -894,8 +947,20 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(fullReply);
             attachCitationOnce(assistantSlot?.div, fallbackData.citation);
             if (fallbackData.conversation_id) activeConversationId = fallbackData.conversation_id;
-            const resolvedCrop = normalizeCrop(fallbackData.crop || selectedCrop, fallbackData.intent || "");
-            setSelectedCrop(resolvedCrop, fallbackData.intent || "");
+            const factCrop = String(fallbackData.facts?.cultivo || "").trim().toLowerCase();
+            const resolvedCrop = normalizeCrop(
+                fallbackData.crop || factCrop || "",
+                fallbackData.intent || "",
+                { allowAuto: true }
+            );
+            if (resolvedCrop === "chile" || resolvedCrop === "tomate") {
+                setSelectedCrop(resolvedCrop, fallbackData.intent || "", { allowAuto: true, mode: cropMode });
+            }
+            const cropForMeta = resolvedCrop || selectedCrop;
+            const chatMeta = document.getElementById("chatMeta");
+            if (chatMeta) {
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, fallbackData.intent || "")} · Tema: ${fallbackData.intent || "consulta_general"}`;
+            }
             localHistory.push({ role: "assistant", content: fullReply, intent: fallbackData.intent || "" });
             await loadConversations(activeConversationId);
         }

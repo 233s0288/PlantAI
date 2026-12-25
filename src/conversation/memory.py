@@ -40,6 +40,21 @@ def _normalize_intent(intent: str | None) -> str | None:
     return cleaned or None
 
 
+def _normalize_crop(crop: str | None) -> str | None:
+    if crop is None:
+        return None
+    cleaned = crop.strip().lower()
+    if not cleaned:
+        return None
+    if cleaned == "jitomate":
+        return "tomate"
+    if cleaned in ("aji", "ají"):
+        return "chile"
+    if cleaned in ("chile", "tomate", "auto"):
+        return cleaned
+    return cleaned
+
+
 class ConversationMemory:
     def __init__(self, db_path: Path = DB_PATH) -> None:
         self.db_path = Path(db_path)
@@ -69,6 +84,7 @@ class ConversationMemory:
                 username TEXT NOT NULL,
                 title TEXT NOT NULL,
                 active_intent TEXT,
+                crop TEXT,
                 confidence REAL,
                 answered_triage_json TEXT NOT NULL DEFAULT '[]',
                 collected_facts_json TEXT NOT NULL DEFAULT '{}',
@@ -89,6 +105,7 @@ class ConversationMemory:
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
             )
             """)
+        self._ensure_column(conn, "conversations", "crop", "TEXT")
         self._ensure_column(conn, "conversation_messages", "intent", "TEXT")
         self._ensure_column(conn, "conversation_messages", "citation", "TEXT")
         conn.commit()
@@ -119,9 +136,9 @@ class ConversationMemory:
                 cur = conn.execute(
                     """
                     INSERT INTO conversations (
-                        username, title, active_intent, confidence,
+                        username, title, active_intent, crop, confidence,
                         answered_triage_json, collected_facts_json, created_at, updated_at
-                    ) VALUES (?, ?, NULL, NULL, '[]', '{}', ?, ?)
+                    ) VALUES (?, ?, NULL, 'auto', NULL, '[]', '{}', ?, ?)
                     """,
                     (user, title, now, now),
                 )
@@ -230,27 +247,39 @@ class ConversationMemory:
         confidence: float | None,
         answered_questions: list[str],
         facts: dict,
+        crop: str | None = None,
         title: str | None = None,
     ) -> None:
         user = _normalize_user(username)
         normalized_intent = _normalize_intent(active_intent)
+        normalized_crop = _normalize_crop(crop)
         now = _now_iso()
         with closing(self._connect()) as conn:
             with conn:
-                sql = """
-                    UPDATE conversations
-                    SET {title_clause}active_intent = ?, confidence = ?,
-                        answered_triage_json = ?, collected_facts_json = ?, updated_at = ?
-                    WHERE id = ? AND username = ?
-                """
+                clauses = []
                 params: list = []
-                title_clause = ""
+
                 if title:
-                    title_clause = "title = ?, "
+                    clauses.append("title = ?")
                     params.append(title[:60])
+
+                clauses.append("active_intent = ?")
+                params.append(normalized_intent)
+
+                if normalized_crop is not None:
+                    clauses.append("crop = ?")
+                    params.append(normalized_crop)
+
+                clauses.extend(
+                    [
+                        "confidence = ?",
+                        "answered_triage_json = ?",
+                        "collected_facts_json = ?",
+                        "updated_at = ?",
+                    ]
+                )
                 params.extend(
                     [
-                        normalized_intent,
                         confidence,
                         json.dumps(answered_questions[-20:], ensure_ascii=False),
                         json.dumps(facts, ensure_ascii=False),
@@ -259,7 +288,13 @@ class ConversationMemory:
                         user,
                     ]
                 )
-                conn.execute(sql.format(title_clause=title_clause), params)
+
+                sql = f"""
+                    UPDATE conversations
+                    SET {", ".join(clauses)}
+                    WHERE id = ? AND username = ?
+                """
+                conn.execute(sql, params)
 
     @staticmethod
     def is_followup(message: str) -> bool:
@@ -271,6 +306,7 @@ class ConversationMemory:
     @staticmethod
     def _row_to_conv(row: sqlite3.Row) -> dict:
         data = dict(row)
+        data["crop"] = _normalize_crop(data.get("crop")) or "auto"
         data["answered_triage"] = json.loads(data.pop("answered_triage_json") or "[]")
         data["collected_facts"] = json.loads(data.pop("collected_facts_json") or "{}")
         return data

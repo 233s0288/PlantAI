@@ -20,6 +20,7 @@ ALLOWED_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 ALLOWED_EXTS = {".jpg", ".jpeg", ".png"}
 MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 
+
 app = FastAPI(title="PlantAI API", version="0.2.0")
 app.include_router(session)
 predictor = NLPPredictor()
@@ -51,8 +52,6 @@ def _validate_image_upload(file: UploadFile, data: bytes) -> None:
 
 
 def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
-    nlp_result = predictor.predict(req.message, crop=req.crop)
-    threshold = getattr(vision_predictor, "confidence_threshold", 0.70)
     username = resolve_optional_user(authorization)
 
     conv = None
@@ -64,6 +63,14 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             seed_title=req.message,
         )
         history_rows = conversation_memory.get_messages(username, conv["id"], limit=12)
+
+    state_crop = (conv or {}).get("crop")
+    effective_crop = (
+        req.crop if (req.crop and req.crop != "auto") else (state_crop or "auto")
+    )
+
+    nlp_result = predictor.predict(req.message, crop=effective_crop)
+    threshold = getattr(vision_predictor, "confidence_threshold", 0.70)
 
     composed = compose_turn(
         message=req.message,
@@ -77,6 +84,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
     )
 
     final_intent = composed["intent"]
+    final_crop = composed["crop"]
     final_reply = composed["reply"]
     final_citation = composed["citation"]
     final_needs_triage = composed["needs_triage"]
@@ -96,6 +104,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             ):
                 doc = get_doc_by_id(req.vision_label) or {}
                 final_intent = req.vision_label
+                final_crop = doc.get("crop") or final_crop
                 final_reply = doc.get("body", final_reply)
                 final_citation = doc.get("source", final_citation)
                 final_needs_triage = False
@@ -105,6 +114,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
     result = {
         **nlp_result,
         "intent": final_intent,
+        "crop": final_crop,
         "reply": final_reply,
         "citation": final_citation,
         "needs_triage": final_needs_triage,
@@ -133,15 +143,27 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             intent=result["intent"],
             citation=result["citation"],
         )
-        conversation_memory.update_state(
-            username,
-            conv["id"],
-            active_intent=result["intent"],
-            confidence=final_confidence,
-            answered_questions=composed["answered_triage"],
-            facts=composed["facts"],
-            title=req.message if not history_rows else None,
-        )
+        try:
+            conversation_memory.update_state(
+                username,
+                conv["id"],
+                active_intent=result["intent"],
+                confidence=final_confidence,
+                answered_questions=composed["answered_triage"],
+                facts=composed["facts"],
+                crop=final_crop,
+                title=req.message if not history_rows else None,
+            )
+        except TypeError:
+            conversation_memory.update_state(
+                username,
+                conv["id"],
+                active_intent=result["intent"],
+                confidence=final_confidence,
+                answered_questions=composed["answered_triage"],
+                facts=composed["facts"],
+                title=req.message if not history_rows else None,
+            )
 
     return result
 
@@ -159,6 +181,7 @@ def health() -> dict:
 @app.post("/chat")
 def chat(req: ChatRequest, authorization: str | None = Header(default=None)) -> dict:
     return _run_chat_turn(req, authorization)
+
 
 @app.post("/chat/stream")
 async def chat_stream(
@@ -183,6 +206,7 @@ async def chat_stream(
             {
                 "conversation_id": result.get("conversation_id"),
                 "intent": result.get("intent"),
+                "crop": result.get("crop"),
                 "confidence": result.get("confidence"),
                 "citation": result.get("citation"),
                 "triage_questions": result.get("triage_questions", []),
