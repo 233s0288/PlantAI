@@ -7,15 +7,44 @@ let activeConversationId = null;
 let allConversations = [];
 let localHistory = [];
 let streamController = null;
+let previewObjectUrl = null;
 let isSendingChat = false;
 let isDiagnosing = false;
 let selectedCrop = "chile";
 
+const CROP_LABELS = {
+    chile: "Chile",
+    tomate: "Tomate",
+    jitomate: "Tomate",
+};
+
+function normalizeCrop(value, intent = "") {
+    const raw = String(value || "").trim().toLowerCase();
+    if (raw === "jitomate") return "tomate";
+    if (raw && raw !== "auto") return raw;
+
+    const ref = String(intent || "").trim().toLowerCase();
+    if (ref.startsWith("chile_")) return "chile";
+    if (ref.startsWith("tomate_") || ref.includes("colletotrichum")) return "tomate";
+    return "chile";
+}
+
+function formatCropLabel(crop) {
+    const key = normalizeCrop(crop);
+    return CROP_LABELS[key] || (key.charAt(0).toUpperCase() + key.slice(1));
+}
+
+function setSelectedCrop(crop, intent = "") {
+    const nextCrop = normalizeCrop(crop, intent);
+    selectedCrop = nextCrop;
+    document.querySelectorAll(".crop-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.crop === nextCrop);
+    });
+}
+
 document.querySelectorAll(".crop-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-        document.querySelectorAll(".crop-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedCrop = btn.dataset.crop;
+        setSelectedCrop(btn.dataset.crop || "chile");
     });
 });
 
@@ -94,7 +123,7 @@ function renderMarkdownLite(mdText) {
         }
 
         const lines = blocks[i].split("\n");
-        let listType = null; // "ul" | "ol" | null
+        let listType = null;
         let inQuote = false;
         let idx = 0;
 
@@ -110,8 +139,7 @@ function renderMarkdownLite(mdText) {
         };
 
         while (idx < lines.length) {
-            const rawLine = lines[idx];
-            const line = rawLine.trim();
+            const line = lines[idx].trim();
 
             if (!line) {
                 closeBlocks();
@@ -209,7 +237,6 @@ function renderMarkdownLite(mdText) {
     return html;
 }
 
-/* Resumen compacto exclusivo para la tarjeta superior de diagnóstico */
 function buildUpperDiagnosisSummary(mdText, intent, crop) {
     const text = String(mdText || "");
     const grabField = (label) => {
@@ -223,7 +250,7 @@ function buildUpperDiagnosisSummary(mdText, intent, crop) {
     const diff = grabField("Diagnóstico diferencial");
 
     const bullets = [];
-    if (crop) bullets.push(`- **Cultivo:** ${crop}`);
+    if (crop) bullets.push(`- **Cultivo:** ${formatCropLabel(crop)}`);
     if (loc) bullets.push(`- **Localización:** ${truncateText(loc, 110)}`);
     if (sym) bullets.push(`- **Rasgo clave:** ${truncateText(sym, 165)}`);
     if (diff) bullets.push(`- **Diferencia rápida:** ${truncateText(diff, 140)}`);
@@ -244,6 +271,12 @@ function buildCitationDetails(citation) {
     return details;
 }
 
+function attachCitationOnce(container, citation) {
+    if (!container || !citation || container.querySelector(".citation-box")) return;
+    const details = buildCitationDetails(citation);
+    if (details) container.appendChild(details);
+}
+
 function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     if (!chatThread) return null;
     const div = document.createElement("div");
@@ -261,7 +294,7 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     copyBtn.textContent = "Copiar";
     copyBtn.addEventListener("click", async () => {
         try {
-            await navigator.clipboard?.writeText(content);
+            await navigator.clipboard?.writeText(body.innerText || content);
             copyBtn.textContent = "Copiado";
             setTimeout(() => (copyBtn.textContent = "Copiar"), 1200);
         } catch {
@@ -277,11 +310,9 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     div.appendChild(header);
     div.appendChild(body);
 
-    const citationBox = role === "assistant" ? buildCitationDetails(citation) : null;
-    if (citationBox) div.appendChild(citationBox);
+    if (role === "assistant") attachCitationOnce(div, citation);
 
     chatThread.appendChild(div);
-    div.scrollIntoView({ block: "nearest" });
     chatThread.scrollTop = chatThread.scrollHeight;
     return { div, body };
 }
@@ -379,13 +410,26 @@ async function deleteConv(convId) {
     await loadConversations();
 }
 
+function resetDiagnosisPanel() {
+    const diagError = document.getElementById("diagError");
+    const fallbackBox = document.getElementById("visionFallbackBox");
+    const emptyBox = document.getElementById("visionEmpty");
+    const resultBox = document.getElementById("diagResult");
+    if (diagError) diagError.textContent = "";
+    fallbackBox?.classList.add("hidden");
+    resultBox?.classList.add("hidden");
+    emptyBox?.classList.remove("hidden");
+}
+
 function startNewChat() {
+    streamController?.abort();
     activeConversationId = null;
     localHistory = [];
     if (chatThread) chatThread.innerHTML = "";
     if (activeTitle) activeTitle.textContent = "Nuevo diagnóstico";
     const chatMeta = document.getElementById("chatMeta");
-    if (chatMeta) chatMeta.textContent = "Hilo nuevo";
+    if (chatMeta) chatMeta.textContent = `Hilo nuevo · Cultivo: ${formatCropLabel(selectedCrop)}`;
+    resetDiagnosisPanel();
     updateHeaderButtons();
     renderConversationList();
 }
@@ -450,10 +494,11 @@ async function openConversation(convId) {
     }
 
     const conv = data.conversation || {};
+    setSelectedCrop(conv.crop, conv.active_intent || "");
     if (activeTitle) activeTitle.textContent = conv.title || `Conversación #${convId}`;
     const chatMeta = document.getElementById("chatMeta");
     if (chatMeta) {
-        chatMeta.textContent = `Hilo #${convId} · Tema: ${conv.active_intent || "sin tema"}`;
+        chatMeta.textContent = `Hilo #${convId} · Cultivo: ${formatCropLabel(selectedCrop)} · Tema: ${conv.active_intent || "sin tema"}`;
     }
     updateHeaderButtons();
     renderConversationList();
@@ -538,7 +583,9 @@ document.getElementById("imageFile")?.addEventListener("change", (e) => {
     const img = document.getElementById("imagePreview");
     const placeholder = document.getElementById("dropzonePlaceholder");
     if (!file || !img || !placeholder) return;
-    img.src = URL.createObjectURL(file);
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = URL.createObjectURL(file);
+    img.src = previewObjectUrl;
     img.classList.remove("hidden");
     placeholder.classList.add("hidden");
 });
@@ -589,6 +636,10 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             headers: authHeaders(),
             body: fd,
         });
+        if (res.status === 401) {
+            clearStaleSession();
+            return;
+        }
         const data = await safeJson(res);
 
         if (res.status === 503) {
@@ -612,8 +663,9 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const confNum = Number(vision.confidence ?? 0);
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
         const finalIntent = diag.intent || vision.label || "-";
+        const resolvedCrop = normalizeCrop(diag.crop || data.crop || selectedCrop, finalIntent);
+        setSelectedCrop(resolvedCrop, finalIntent);
 
-        // Panel superior: solo enfermedad, confianza, Top-3 y resumen corto
         emptyBox?.classList.add("hidden");
         resultBox?.classList.remove("hidden");
         document.getElementById("resLabel").textContent = finalIntent;
@@ -643,7 +695,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             }
         }
 
-        const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", finalIntent, selectedCrop);
+        const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", finalIntent, resolvedCrop);
         document.getElementById("resReply").innerHTML = renderMarkdownLite(compactSummary);
         document.getElementById("resCitation").textContent = diag.citation || "";
 
@@ -671,14 +723,13 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             activeConversationId = diag.conversation_id;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Tema: ${finalIntent}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop)} · Tema: ${finalIntent}`;
             }
             await loadConversations(activeConversationId);
         }
 
-        // Contexto inicial en el chat inferior (sin duplicar el panel superior)
         const chatContextNote =
-            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${selectedCrop}*). ` +
+            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop)}*). ` +
             `Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
         appendMessageBubble({
             role: "assistant",
@@ -700,7 +751,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
                     filename: data.filename || file.name,
                     predicted_label: vision.label,
                     confidence: confNum,
-                    crop: selectedCrop,
+                    crop: resolvedCrop,
                 }),
             });
         }
@@ -760,6 +811,10 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             }),
         });
 
+        if (res.status === 401) {
+            clearStaleSession();
+            return;
+        }
         if (!res.ok || !res.body) throw new Error("Stream no disponible");
 
         const reader = res.body.getReader();
@@ -800,18 +855,17 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
 
         if (doneMeta) {
             if (doneMeta.conversation_id) activeConversationId = doneMeta.conversation_id;
+            const resolvedCrop = normalizeCrop(doneMeta.crop || selectedCrop, doneMeta.intent || "");
+            setSelectedCrop(resolvedCrop, doneMeta.intent || "");
             const headerStrong = assistantSlot?.div?.querySelector(".msg-header span");
             if (headerStrong) {
                 headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
             }
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta && doneMeta.intent) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Tema: ${doneMeta.intent}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop)} · Tema: ${doneMeta.intent}`;
             }
-            if (doneMeta.citation && assistantSlot?.div && !assistantSlot.div.querySelector(".citation-box")) {
-                const details = buildCitationDetails(doneMeta.citation);
-                if (details) assistantSlot.div.appendChild(details);
-            }
+            attachCitationOnce(assistantSlot?.div, doneMeta.citation);
             if (token && activeConversationId) await loadConversations(activeConversationId);
         }
         localHistory.push({ role: "assistant", content: fullReply, intent: doneMeta?.intent || "" });
@@ -831,14 +885,17 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                     crop: selectedCrop,
                 }),
             });
+            if (fallbackRes.status === 401) {
+                clearStaleSession();
+                return;
+            }
             const fallbackData = await safeJson(fallbackRes);
             fullReply = fallbackData.reply || fallbackData.detail || "No se pudo completar la consulta.";
             if (assistantSlot?.body) assistantSlot.body.innerHTML = renderMarkdownLite(fullReply);
-            if (fallbackData.citation && assistantSlot?.div && !assistantSlot.div.querySelector(".citation-box")) {
-                const details = buildCitationDetails(fallbackData.citation);
-                if (details) assistantSlot.div.appendChild(details);
-            }
+            attachCitationOnce(assistantSlot?.div, fallbackData.citation);
             if (fallbackData.conversation_id) activeConversationId = fallbackData.conversation_id;
+            const resolvedCrop = normalizeCrop(fallbackData.crop || selectedCrop, fallbackData.intent || "");
+            setSelectedCrop(resolvedCrop, fallbackData.intent || "");
             localHistory.push({ role: "assistant", content: fullReply, intent: fallbackData.intent || "" });
             await loadConversations(activeConversationId);
         }

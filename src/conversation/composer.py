@@ -76,9 +76,24 @@ FACT_TOKENS = {
 _ALIAS_CACHE: list[tuple[str, str, str]] | None = None
 
 
+def clear_alias_cache() -> None:
+    """Limpia el caché de alias tras recargar la base de conocimiento."""
+    global _ALIAS_CACHE
+    _ALIAS_CACHE = None
+
+
 def _strip_accents(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text or "")
     return "".join(c for c in nfkd if not unicodedata.combining(c)).lower().strip()
+
+
+def _normalize_crop_name(value: str | None) -> str:
+    raw = _strip_accents(value or "")
+    if raw == "jitomate":
+        return "tomate"
+    if raw in ("aji", "ají"):
+        return "chile"
+    return raw
 
 
 def _load_disease_aliases() -> list[tuple[str, str, str]]:
@@ -94,7 +109,7 @@ def _load_disease_aliases() -> list[tuple[str, str, str]]:
             doc_id = (doc.get("id") or "").strip()
             if not doc_id or doc_id == "consulta_general":
                 continue
-            crop = str(doc.get("crop") or "").strip().lower()
+            crop = _normalize_crop_name(doc.get("crop"))
             disease = str(doc.get("disease") or "").strip()
 
             aliases = {
@@ -115,6 +130,7 @@ def _load_disease_aliases() -> list[tuple[str, str, str]]:
 
 SYNONYM_MAP = {
     ("tomate", "antracnosis"): "podredumbre_por_colletotrichum",
+    ("chile", "antracnosis"): "chile_antracnosis",
 }
 
 
@@ -126,9 +142,17 @@ def _match_explicit_disease(
     if not norm_msg:
         return None
 
+    mentioned_crop = None
+    if re.search(r"\b(jitomate|tomate)\b", norm_msg):
+        mentioned_crop = "tomate"
+    elif re.search(r"\b(chile|aji)\b", norm_msg):
+        mentioned_crop = "chile"
+
+    effective_crop = mentioned_crop or _normalize_crop_name(active_crop)
+
     for (crop_key, term), target_id in SYNONYM_MAP.items():
         norm_term = _strip_accents(term)
-        if active_crop == crop_key and re.search(
+        if effective_crop == crop_key and re.search(
             rf"\b{re.escape(norm_term)}\b", norm_msg
         ):
             return target_id
@@ -136,7 +160,9 @@ def _match_explicit_disease(
     candidates = []
     for doc_id, crop, alias in _load_disease_aliases():
         if re.search(rf"\b{re.escape(alias)}\b", norm_msg):
-            score = 2 if (active_crop and crop == active_crop) else 1
+            if mentioned_crop and crop and crop != mentioned_crop:
+                continue
+            score = 2 if (effective_crop and crop == effective_crop) else 1
             candidates.append((score, len(alias), doc_id))
 
     if not candidates:
@@ -147,11 +173,11 @@ def _match_explicit_disease(
 
 def extract_facts(message: str, current_facts: dict | None = None) -> dict:
     facts = dict(current_facts or {})
-    low = (message or "").lower()
+    low = _strip_accents(message or "")
 
     if "jitomate" in low or "tomate" in low:
         facts["cultivo"] = "tomate"
-    elif re.search(r"\b(chile|ají|aji)\b", low):
+    elif re.search(r"\b(chile|aji)\b", low):
         facts["cultivo"] = "chile"
 
     if any(k in low for k in ("hojas bajas", "hojas inferiores", "de abajo", "abajo")):
@@ -159,7 +185,7 @@ def extract_facts(message: str, current_facts: dict | None = None) -> dict:
     elif any(k in low for k in ("brotes nuevos", "arriba", "superiores")):
         facts["posicion"] = "brotes superiores"
 
-    if any(k in low for k in ("anillos", "círculos", "circulos", "diana")):
+    if any(k in low for k in ("anillos", "circulos", "diana")):
         facts["patron"] = "anillos concéntricos"
     elif any(k in low for k in ("polvo blanco", "cenicilla")):
         facts["patron"] = "polvo blanquecino"
@@ -169,7 +195,7 @@ def extract_facts(message: str, current_facts: dict | None = None) -> dict:
 
     if any(
         k in low
-        for k in ("lluvia", "riego excesivo", "mucha humedad", "rocío", "rocio")
+        for k in ("lluvia", "riego excesivo", "mucha humedad", "rocio", "mojad")
     ):
         facts["humedad"] = "alta o frecuente"
 
@@ -177,9 +203,10 @@ def extract_facts(message: str, current_facts: dict | None = None) -> dict:
 
 
 def _normalize_thanks(msg_clean: str) -> bool:
-    if msg_clean in THANKS_MESSAGES:
+    norm = _strip_accents(msg_clean)
+    if norm in {_strip_accents(m) for m in THANKS_MESSAGES}:
         return True
-    tokens = set(re.findall(r"[a-záéíóúñ]+", msg_clean))
+    tokens = set(re.findall(r"[a-zñ]+", norm))
     return (
         bool(tokens)
         and tokens.issubset(
@@ -192,7 +219,6 @@ def _normalize_thanks(msg_clean: str) -> bool:
                 "mil",
                 "ya",
                 "quedo",
-                "quedó",
                 "listo",
                 "va",
                 "bien",
@@ -205,62 +231,58 @@ def _normalize_thanks(msg_clean: str) -> bool:
 
 
 def _detect_crop_pivot(msg_low: str) -> str | None:
-    if any(p in msg_low for p in RESET_PATTERNS):
+    norm = _strip_accents(msg_low)
+    if any(_strip_accents(p) in norm for p in RESET_PATTERNS):
         return "__reset__"
     for pat in CROP_PIVOT_PATTERNS:
-        m = re.search(pat, msg_low)
+        m = re.search(pat, norm)
         if m:
             crop = m.group(1) if m.lastindex else ""
-            if crop in ("chile", "ají", "aji"):
+            if crop in ("chile", "aji"):
                 return "chile"
             if crop in ("tomate", "jitomate"):
                 return "tomate"
             return "__reset__"
-    if re.search(r"\b(chile|ají|aji)\b", msg_low) and any(
-        w in msg_low
-        for w in ("hablar", "ver", "revisar", "consultar", "diagnóstico", "diagnostico")
+    if re.search(r"\b(chile|aji)\b", norm) and any(
+        w in norm for w in ("hablar", "ver", "revisar", "consultar", "diagnostico")
     ):
         return "chile"
     return None
 
 
 def _is_offtopic(msg_low: str) -> bool:
+    norm = _strip_accents(msg_low)
     agri_hints = (
         "hoja",
         "tallo",
         "fruto",
-        "raíz",
         "raiz",
         "riego",
         "plaga",
         "hongo",
         "virus",
         "dosis",
-        "tizón",
         "tizon",
         "chile",
         "tomate",
     )
-    return any(p in msg_low for p in OFFTOPIC_PATTERNS) and not any(
-        h in msg_low for h in agri_hints
+    return any(_strip_accents(p) in norm for p in OFFTOPIC_PATTERNS) and not any(
+        h in norm for h in agri_hints
     )
 
 
 def _chile_symptom_guidance(msg_low: str) -> tuple[str | None, str | None]:
+    norm = _strip_accents(msg_low)
     if any(
-        k in msg_low
+        k in norm
         for k in (
             "insecto",
-            "insectos",
             "bicho",
-            "bichos",
             "plaga",
             "mosquita",
             "mosca",
-            "pulgón",
             "pulgon",
             "trips",
-            "araña",
             "arana",
             "gusano",
             "picudo",
@@ -275,10 +297,7 @@ def _chile_symptom_guidance(msg_low: str) -> tuple[str | None, str | None]:
             "**Siguiente paso:** indícame color, ubicación o si hay daño en fruto, o sube una foto en `/diagnose`.",
             "¿De qué color o tamaño son los insectos y en qué parte del chile se concentran?",
         )
-    if any(
-        k in msg_low
-        for k in ("secó", "seco", "seca", "marchit", "triste", "caída", "caida")
-    ):
+    if any(k in norm for k in ("seco", "seca", "marchit", "triste", "caida")):
         return (
             "En **chile**, si la planta se seca o marchita conviene descartar raíz, cuello y patógenos vasculares:\n"
             "- **Verticillium** (`chile_verticillium`): marchitez progresiva o en un lado del tallo.\n"
@@ -331,10 +350,13 @@ def _extract_structured_sections(body: str) -> dict[str, str]:
         return out
 
     for key in keys:
-        pattern = rf"(?im)^\s*[-*]*\s*\*\*{re.escape(key)}:\*\*\s*(.+)$"
-        m = re.search(pattern, body, flags=re.M)
+        pattern = (
+            rf"(?im)^\s*[-*]*\s*\*\*{re.escape(key)}:\*\*\s*(.+?)"
+            r"(?=\n\s*[-*]*\s*\*\*[A-ZÁÉÍÓÚÑ][^:\n]*:\*\*|\n###|\Z)"
+        )
+        m = re.search(pattern, body, flags=re.S | re.M)
         if m:
-            out[key] = m.group(1).strip()
+            out[key] = re.sub(r"\s+", " ", m.group(1)).strip()
     return out
 
 
@@ -407,18 +429,20 @@ def _build_chemicals_compact(
     return "\n".join(rows)
 
 
-def _already_showed_doc(history: list[dict], intent: str, label_es: str) -> bool:
+def _already_showed_full_doc(history: list[dict], intent: str, label_es: str) -> bool:
     for m in history or []:
         if m.get("role") != "assistant":
             continue
+        content = m.get("content") or ""
         msg_intent = (m.get("intent") or "").strip()
-        if msg_intent:
-            if msg_intent == intent:
-                return True
-            continue
+        if msg_intent == intent and (
+            "Localización" in content or "Síntomas y signos" in content
+        ):
+            return True
         if (
             intent != "consulta_general"
-            and label_es.lower() in (m.get("content") or "").lower()
+            and label_es.lower() in content.lower()
+            and len(content) > 500
         ):
             return True
     return False
@@ -437,7 +461,7 @@ def compose_turn(
 ) -> dict:
     facts = extract_facts(message, conv_state.get("collected_facts", {}))
 
-    crop_norm = (crop or "").strip().lower()
+    crop_norm = _normalize_crop_name(crop)
     if crop_norm in ("tomate", "chile"):
         facts["cultivo"] = crop_norm
 
@@ -450,7 +474,6 @@ def compose_turn(
     prev_intent = conv_state.get("active_intent")
     predicted = nlp_result.get("intent", "consulta_general")
     confidence = float(nlp_result.get("confidence", 0.0) or 0.0)
-
     msg_clean = (message or "").strip().lower()
 
     # 1. Cambio de cultivo o reinicio explícito
@@ -468,6 +491,7 @@ def compose_turn(
         )
         return {
             "intent": "consulta_general",
+            "crop": pivot if pivot in ("chile", "tomate") else (crop_norm or "chile"),
             "confidence": 1.0,
             "needs_triage": True,
             "reply": crop_msg,
@@ -479,8 +503,10 @@ def compose_turn(
 
     # 2. Mensaje fuera de alcance agrícola
     if _is_offtopic(msg_clean):
+        fallback_crop = facts.get("cultivo") or crop_norm or "chile"
         return {
             "intent": prev_intent or "consulta_general",
+            "crop": fallback_crop,
             "confidence": confidence,
             "needs_triage": False,
             "reply": "Solo puedo ayudarte con consultas, triaje y manejo de **tomate** y **chile** (síntomas, fotos en `/diagnose` o referencias de manejo).",
@@ -500,8 +526,15 @@ def compose_turn(
             or nlp_result.get("citation")
             or "Sin ficha registrada"
         )
+        prev_crop_val = (
+            _normalize_crop_name(doc_prev.get("crop"))
+            or facts.get("cultivo")
+            or crop_norm
+            or "chile"
+        )
         return {
             "intent": prev_intent,
+            "crop": prev_crop_val,
             "confidence": confidence,
             "needs_triage": False,
             "reply": (
@@ -515,7 +548,7 @@ def compose_turn(
         }
 
     prev_crop = (
-        str((get_doc_by_id(prev_intent) or {}).get("crop") or "").lower()
+        _normalize_crop_name((get_doc_by_id(prev_intent) or {}).get("crop"))
         if prev_intent and prev_intent != "consulta_general"
         else ""
     )
@@ -551,7 +584,7 @@ def compose_turn(
         )
 
     doc = get_doc_by_id(intent) or {}
-    doc_crop = str(doc.get("crop") or "").lower()
+    doc_crop = _normalize_crop_name(doc.get("crop"))
     is_chile_context = (
         doc_crop == "chile"
         or facts.get("cultivo") == "chile"
@@ -566,18 +599,23 @@ def compose_turn(
     ):
         intent = "tizon_temprano"
         doc = get_doc_by_id(intent) or {}
+        doc_crop = _normalize_crop_name(doc.get("crop"))
+        is_chile_context = False
         needs_triage = False
 
+    resolved_crop = (
+        doc_crop or facts.get("cultivo") or ("chile" if is_chile_context else "tomate")
+    )
     body = (doc.get("body") or nlp_result.get("reply") or "").strip()
     citation = doc.get("source") or nlp_result.get("citation") or "Sin ficha registrada"
     raw_questions = (
         doc.get("triage_questions") or nlp_result.get("triage_questions") or []
     )
 
-    label_es = _resolve_disease_label(intent, doc, crop=facts.get("cultivo"))
-    rec = get_recommendation(intent, crop=facts.get("cultivo")) or {}
+    label_es = _resolve_disease_label(intent, doc, crop=resolved_crop)
+    rec = get_recommendation(intent, crop=resolved_crop) or {}
 
-    msg_low = (message or "").lower()
+    msg_low = _strip_accents(message or "")
     is_treatment_q = any(
         k in msg_low
         for k in (
@@ -594,13 +632,9 @@ def compose_turn(
             "producto",
             "pongo",
             "echo",
-            "qué uso",
             "que uso",
-            "qué hago",
             "que hago",
-            "cómo lo",
             "como lo",
-            "qué sigue",
             "que sigue",
         )
     )
@@ -608,7 +642,7 @@ def compose_turn(
         k in msg_low for k in ("empeora", "pasa si", "consecuencia", "grave", "pierdo")
     )
 
-    already_showed_doc = _already_showed_doc(history, intent, label_es)
+    already_showed_doc = _already_showed_full_doc(history, intent, label_es)
 
     remaining_questions = []
     if needs_triage:
@@ -627,11 +661,12 @@ def compose_turn(
         facts_inline = f" *(Datos anotados: {', '.join(parts)})*"
 
     if intent == "consulta_general":
-        if facts.get("cultivo") == "chile":
+        if resolved_crop == "chile":
             chile_reply, chile_q = _chile_symptom_guidance(msg_clean)
             if chile_reply:
                 return {
                     "intent": "consulta_general",
+                    "crop": "chile",
                     "confidence": confidence,
                     "needs_triage": True,
                     "reply": chile_reply,
@@ -664,7 +699,6 @@ def compose_turn(
         sections = [f"### Guía de manejo — **{label_es}**{facts_inline}"]
 
         if is_treatment_q:
-            # 1. Contexto visual y diferencial breve (mantiene el hilo del caso)
             context_lines = []
             if sec.get("Síntomas y signos"):
                 context_lines.append(
@@ -683,7 +717,6 @@ def compose_turn(
                     "**1. Contexto del problema**\n" + "\n".join(context_lines)
                 )
 
-            # 2. Manejo escalonado desde el .md (con respaldo a cultural_actions)
             steps = []
             for label in (
                 "Saneamiento inmediato",
@@ -700,9 +733,8 @@ def compose_turn(
                 if cultural:
                     sections.append(f"**2. Medidas culturales:** {cultural}")
 
-            # 3. Referencia química secundaria (para no opacar el plan)
             table_md = _build_chemicals_compact(
-                intent, crop=facts.get("cultivo"), is_chile=is_chile_context
+                intent, crop=resolved_crop, is_chile=is_chile_context
             )
             if table_md:
                 titulo_tabla = (
@@ -722,7 +754,7 @@ def compose_turn(
             safety = rec.get("safety_note")
             if safety:
                 sections.append(f"> {safety}")
-            elif doc_crop == "chile" and citation != "Sin ficha registrada":
+            elif resolved_crop == "chile" and citation != "Sin ficha registrada":
                 sections.append(
                     f"> Verificar registro fitosanitario, etiqueta/marbete local, EPP y carencia ({citation})."
                 )
@@ -754,6 +786,7 @@ def compose_turn(
 
     return {
         "intent": intent,
+        "crop": resolved_crop,
         "confidence": confidence,
         "needs_triage": needs_triage,
         "reply": reply,
