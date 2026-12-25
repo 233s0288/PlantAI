@@ -9,6 +9,13 @@ triage_questions:
 - "¿El daño tiene manchas con anillos, perforaciones, amarillamiento o marchitez pese a la humedad?"
 - "¿Puedes compartir una fotografía nítida de la hoja afectada y del tallo?"
 ---
-- **Alcance:** Orientación inicial para identificar si el síntoma corresponde a un problema nutricional, estrés hídrico, plaga o enfermedad fúngica/bacteriana en tomate.
-- **Qué observar:** Compara la distribución del daño (inferior vs. superior), el color y borde de las lesiones, presencia de exudados o tejido oscurecido al cortar el tallo.
-- **Siguiente paso:** Combina la descripción de síntomas con una captura de imagen en `/diagnose` para confirmar la hipótesis antes de aplicar cualquier manejo.
+- **Localización:** General (orientación inicial).
+- **Síntomas y signos:** Caso ambiguo o sin confirmación visual suficiente para asignar patógeno.
+- **Diagnóstico diferencial:** Comparar distribución (basal vs. apical), bordes de lesión, exudados y presencia de vectores.
+- **Condiciones predisponentes:** Evaluar clima reciente, humedad de sustrato y manejo previo.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** Aislar muestras dudosas y evitar manipular plantas sanas tras tocar focos.
+  - **Ambiente y cultivo:** Subir foto cercana del síntoma (haz, envés y tallo) para afinar triaje.
+  - **Alternativas preventivas / biológicas:** Priorizar prevención y observación antes de aplicar insumos.
+  - **Respaldo químico y rotación:** No aplicar tratamientos sin identificación y marbete vigente local.
+- **Cuándo escalar:** Ante duda persistente o pérdidas rápidas, acudir a un ingeniero agrónomo o laboratorio.

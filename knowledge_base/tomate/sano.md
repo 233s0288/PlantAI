@@ -1,15 +1,20 @@
 ---
 id: sano
 crop: tomate
-disease: Planta sana
-agent: ninguno
-source: "PlantAI — Guía de referencia local (hojas sanas de tomate)"
+disease: Cultivo sano / sin síntomas evidentes
+agent: sano
+source: "Criterios de inspección fitosanitaria y manejo integrado (MIP) en tomate."
 triage_questions:
-  - "¿Notas alguna mancha pequeña en el envés de las hojas o en hojas bajas?"
-  - "¿El color verde es uniforme en brotes nuevos y hojas viejas?"
-  - "¿La planta presenta marchitez durante las horas de más calor?"
+- "¿Notas alguna mancha, marchitez o insecto en el envés de las hojas?"
+- "¿El lote está bajo monitoreo periódico de humedad y plagas?"
 ---
-- **Localización:** Hoja, tallo y fruto sin síntomas visibles de enfermedad.
-- **Estado general:** El follaje se observa verde y uniforme, sin manchas necróticas, anillos concéntricos, polvo blanquecino ni deformaciones claras.
-- **Recomendación preventiva:** Mantener riego equilibrado evitando mojar en exceso las hojas, favorecer la ventilación entre plantas, monitorear el envés de las hojas semanalmente y retirar malezas alrededor del cultivo.
-- **Nota:** Si observas síntomas en tallos, raíces o frutos que no aparecen en la foto, compártelos en el chat o sube otra imagen más cercana.
+- **Localización:** Planta completa (hojas, tallos y frutos).
+- **Síntomas y signos:** Follaje de coloración uniforme, sin lesiones necróticas, exudados ni deformaciones relevantes.
+- **Diagnóstico diferencial:** Variaciones leves de tono por sombra o madurez no implican patógeno por sí solas.
+- **Condiciones predisponentes:** Mantener condiciones estables de riego, ventilación y nutrición.
+- **Manejo escalonado:**
+  - **Saneamiento inmediato:** No se requiere intervención curativa; conservar higiene de herramientas.
+  - **Ambiente y cultivo:** Sostener riego balanceado y revisión semanal de bordes.
+  - **Alternativas preventivas / biológicas:** Monitoreo preventivo y trampas/detección temprana.
+  - **Respaldo químico y rotación:** Evitar aplicaciones preventivas innecesarias sin umbral o riesgo climático.
+- **Cuándo escalar:** Si aparecen manchas o marchitez en el siguiente recorrido, repetir diagnóstico con foto cercana.
