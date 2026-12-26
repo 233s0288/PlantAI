@@ -1,9 +1,12 @@
+import base64
 import json
 from io import BytesIO
 from pathlib import Path
+import numpy as np
 from PIL import Image, UnidentifiedImageError
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torchvision import models, transforms
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -120,8 +123,97 @@ class VisionPredictor:
             ]
         )
 
+    def _target_layer(self) -> nn.Module | None:
+        if self.model is None:
+            return None
+        if self.arch == "resnet18" and hasattr(self.model, "layer4"):
+            return self.model.layer4[-1]
+        if self.arch == "mobilenet_v3_small" and hasattr(self.model, "features"):
+            return self.model.features[-1]
+        return None
+
+    def _jet_colormap(self, cam: np.ndarray) -> np.ndarray:
+        """Convierte un mapa normalizado [0, 1] a color azul -> verde -> amarillo -> rojo."""
+        r = np.clip(1.5 - np.abs(4.0 * cam - 3.0), 0.0, 1.0)
+        g = np.clip(1.5 - np.abs(4.0 * cam - 2.0), 0.0, 1.0)
+        b = np.clip(1.5 - np.abs(4.0 * cam - 1.0), 0.0, 1.0)
+        return (np.stack([r, g, b], axis=-1) * 255).astype(np.uint8)
+
+    def generate_heatmap_data_url(
+        self, image: Image.Image, target_idx: int
+    ) -> str | None:
+        """Genera un mapa de calor Grad-CAM superpuesto en PNG base64."""
+        target_layer = self._target_layer()
+        if self.model is None or target_layer is None:
+            return None
+
+        activations: list[torch.Tensor] = []
+        gradients: list[torch.Tensor] = []
+
+        def forward_hook(_module, _inp, out):
+            activations.append(out.detach())
+
+        def backward_hook(_module, _grad_in, grad_out):
+            gradients.append(grad_out[0].detach())
+
+        h_fwd = target_layer.register_forward_hook(forward_hook)
+        h_bwd = target_layer.register_full_backward_hook(backward_hook)
+
+        try:
+            tensor = self._transform()(image).unsqueeze(0).to(self.device)
+            tensor.requires_grad_(True)
+            self.model.zero_grad()
+            logits = self.model(tensor)
+            score = logits[0, target_idx]
+            score.backward()
+        except Exception:
+            return None
+        finally:
+            h_fwd.remove()
+            h_bwd.remove()
+
+        if not activations or not gradients:
+            return None
+
+        act = activations[0][0]
+        grad = gradients[0][0]
+        weights = grad.mean(dim=(1, 2), keepdim=True)
+        cam = (weights * act).sum(dim=0)
+        cam = F.relu(cam)
+        cam_min = cam.min()
+        cam_max = cam.max()
+        if (cam_max - cam_min) > 1e-8:
+            cam = (cam - cam_min) / (cam_max - cam_min)
+        else:
+            cam = torch.zeros_like(cam)
+
+        cam_resized = (
+            F.interpolate(
+                cam.unsqueeze(0).unsqueeze(0),
+                size=(image.height, image.width),
+                mode="bilinear",
+                align_corners=False,
+            )[0, 0]
+            .cpu()
+            .numpy()
+        )
+        heat_rgb = self._jet_colormap(cam_resized)
+        base_rgb = np.array(image.convert("RGB"), dtype=np.float32)
+        blended = np.clip(0.55 * base_rgb + 0.45 * heat_rgb.astype(np.float32), 0, 255).astype(np.uint8)
+
+        out_img = Image.fromarray(blended)
+        out_img.thumbnail((420, 420))
+        buf = BytesIO()
+        out_img.save(buf, format="PNG")
+        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/png;base64,{encoded}"
+
     def predict_bytes(
-        self, image_bytes: bytes, top_k: int = 3, use_tta: bool = False
+        self,
+        image_bytes: bytes,
+        top_k: int = 3,
+        use_tta: bool = False,
+        include_heatmap: bool = True,
     ) -> dict:
         if not self.ready or self.model is None:
             raise FileNotFoundError(self.error or "Modelo de visión no disponible.")
@@ -164,9 +256,16 @@ class VisionPredictor:
             for p, i in zip(top_probs, top_indices)
         ]
 
+        heatmap = (
+            self.generate_heatmap_data_url(image, best_idx)
+            if include_heatmap
+            else None
+        )
+
         return {
             "label": label,
             "confidence": best_conf,
             "low_confidence": best_conf < self.confidence_threshold,
             "candidates": candidates,
+            "heatmap": heatmap,
         }

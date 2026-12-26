@@ -457,6 +457,22 @@ button.small {
     font-weight: 600;
 }
 
+.heatmap-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.heatmap-img {
+    max-width: 240px;
+    max-height: 180px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    object-fit: contain;
+    background: var(--surface);
+}
+
 .vision-summary {
     max-height: 130px;
     overflow-y: auto;

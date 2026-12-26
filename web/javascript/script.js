@@ -563,7 +563,14 @@ async function checkHealth() {
     try {
         const res = await fetch(`${API}/health`);
         const data = await safeJson(res);
-        const vText = `Visión: ${data.vision_ready ? "lista" : "pendiente"}`;
+        let vText = "Visión: pendiente";
+        if (data.vision_ready && data.vision_chile_ready) {
+            vText = "Visión: tomate y chile";
+        } else if (data.vision_ready) {
+            vText = "Visión: tomate";
+        } else if (data.vision_chile_ready) {
+            vText = "Visión: chile";
+        }
         const hBadge = document.getElementById("healthBadge");
         const vBadge = document.getElementById("visionBadge");
         if (hBadge) hBadge.textContent = `API ok · ${vText}`;
@@ -735,6 +742,18 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
                 candBox.classList.remove("hidden");
             } else {
                 candBox.classList.add("hidden");
+            }
+        }
+
+        const heatmapBox = document.getElementById("resHeatmapBox");
+        const heatmapImg = document.getElementById("resHeatmapImg");
+        if (heatmapBox && heatmapImg) {
+            if (vision.heatmap) {
+                heatmapImg.src = vision.heatmap;
+                heatmapBox.classList.remove("hidden");
+            } else {
+                heatmapImg.src = "";
+                heatmapBox.classList.add("hidden");
             }
         }
 
