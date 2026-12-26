@@ -1,5 +1,5 @@
 {
-  "arch": "mobilenet_v3_small",
+  "arch": "efficientnet_b0",
   "img_size": 224,
   "confidence_threshold": 0.7,
   "classes": [

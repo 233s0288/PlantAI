@@ -71,6 +71,10 @@ class VisionPredictor:
                 model = models.mobilenet_v3_small(weights=None)
                 in_features = model.classifier[-1].in_features
                 model.classifier[-1] = nn.Linear(in_features, len(classes))
+            elif arch == "efficientnet_b0":
+                model = models.efficientnet_b0(weights=None)
+                in_features = model.classifier[-1].in_features
+                model.classifier[-1] = nn.Linear(in_features, len(classes))
             else:
                 raise ValueError(f"Arquitectura no soportada: {arch}")
 
@@ -129,7 +133,10 @@ class VisionPredictor:
             return None
         if self.arch == "resnet18" and hasattr(self.model, "layer4"):
             return self.model.layer4[-1]
-        if self.arch == "mobilenet_v3_small" and hasattr(self.model, "features"):
+        if (
+            self.arch in ("mobilenet_v3_small", "efficientnet_b0")
+            and hasattr(self.model, "features")
+        ):
             return self.model.features[-1]
         return None
 

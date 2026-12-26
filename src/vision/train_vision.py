@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, Dataset, Subset
+from torch.utils.data import DataLoader, Dataset, Subset, WeightedRandomSampler
 from torchvision import datasets, models, transforms
 
 # Rutas principales del proyecto
@@ -86,8 +86,19 @@ def crear_modelo(
         modelo.fc = nn.Linear(modelo.fc.in_features, cantidad_clases)
         return modelo
 
+    if arquitectura == "efficientnet_b0":
+        modelo = models.efficientnet_b0(
+            weights=models.EfficientNet_B0_Weights.DEFAULT
+        )
+        if congelar_base:
+            for parametro in modelo.features.parameters():
+                parametro.requires_grad = False
+        entradas_capa_final = modelo.classifier[-1].in_features
+        modelo.classifier[-1] = nn.Linear(entradas_capa_final, cantidad_clases)
+        return modelo
+
     raise ValueError(
-        f"Arquitectura no soportada: {arquitectura}. Usa 'mobilenet_v3_small' o 'resnet18'."
+        f"Arquitectura no soportada: {arquitectura}. Usa 'mobilenet_v3_small', 'resnet18' o 'efficientnet_b0'."
     )
 
 
@@ -266,7 +277,7 @@ def leer_argumentos() -> argparse.Namespace:
     )
     lector.add_argument(
         "--arch",
-        choices=["mobilenet_v3_small", "resnet18"],
+        choices=["mobilenet_v3_small", "resnet18", "efficientnet_b0"],
         default="mobilenet_v3_small",
     )
     lector.add_argument("--img-size", type=int, default=224)
@@ -280,6 +291,11 @@ def leer_argumentos() -> argparse.Namespace:
         "--sin-pesos-clases",
         action="store_true",
         help="Desactiva el balanceo automatico por clase en la funcion de perdida.",
+    )
+    lector.add_argument(
+        "--sin-muestreo-balanceado",
+        action="store_true",
+        help="Desactiva WeightedRandomSampler durante el entrenamiento.",
     )
     lector.add_argument("--seed", type=int, default=42)
     return lector.parse_args()
@@ -311,9 +327,33 @@ def main() -> None:
         f"Imagenes entrenamiento: {len(datos_entrenamiento)} | validacion: {len(datos_validacion)}"
     )
 
-    cargador_entrenamiento = DataLoader(
-        datos_entrenamiento, batch_size=argumentos.batch_size, shuffle=True
-    )
+    etiquetas_train = obtener_etiquetas_dataset(datos_entrenamiento)
+    if not argumentos.sin_muestreo_balanceado and etiquetas_train:
+        conteos_train = [0] * len(clases)
+        for etiqueta in etiquetas_train:
+            if 0 <= etiqueta < len(clases):
+                conteos_train[etiqueta] += 1
+        # Peso suave por imagen (1 / sqrt(n)) para que salgan mas las clases chicas
+        pesos_muestra = [
+            1.0 / (max(1, conteos_train[et]) ** 0.5) for et in etiquetas_train
+        ]
+        muestreador = WeightedRandomSampler(
+            weights=pesos_muestra,
+            num_samples=len(pesos_muestra),
+            replacement=True,
+        )
+        cargador_entrenamiento = DataLoader(
+            datos_entrenamiento,
+            batch_size=argumentos.batch_size,
+            sampler=muestreador,
+        )
+        print("Muestreo balanceado: activado (WeightedRandomSampler)")
+    else:
+        cargador_entrenamiento = DataLoader(
+            datos_entrenamiento, batch_size=argumentos.batch_size, shuffle=True
+        )
+        print("Muestreo balanceado: desactivado")
+
     cargador_validacion = DataLoader(
         datos_validacion, batch_size=argumentos.batch_size, shuffle=False
     )
@@ -326,7 +366,6 @@ def main() -> None:
         funcion_perdida = nn.CrossEntropyLoss(label_smoothing=0.05)
         print("Pesos por clase: desactivados")
     else:
-        etiquetas_train = obtener_etiquetas_dataset(datos_entrenamiento)
         pesos_clases = calcular_pesos_clases(
             etiquetas_train, len(clases), dispositivo
         )
@@ -339,8 +378,8 @@ def main() -> None:
     optimizador = torch.optim.AdamW(
         parametros_entrenables, lr=argumentos.lr, weight_decay=1e-4
     )
-    ajustador_lr = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizador, mode="min", factor=0.5, patience=3
+    ajustador_lr = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizador, T_max=argumentos.epochs
     )
 
     mejor_precision_val = -1.0
@@ -354,7 +393,7 @@ def main() -> None:
         perdida_val, precision_val = ejecutar_epoca(
             modelo, cargador_validacion, funcion_perdida, dispositivo
         )
-        ajustador_lr.step(perdida_val)
+        ajustador_lr.step()
 
         print(
             f"Epoca {epoca:02d}/{argumentos.epochs:02d} | "
