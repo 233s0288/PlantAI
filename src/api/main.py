@@ -21,10 +21,17 @@ ALLOWED_EXTS = {".jpg", ".jpeg", ".png"}
 MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
+CHILE_VISION_DIR = ROOT_DIR / "models/vision_chile"
+
 app = FastAPI(title="PlantAI API", version="0.2.0")
 app.include_router(session)
 predictor = NLPPredictor()
 vision_predictor = VisionPredictor()
+vision_chili_predictor = VisionPredictor(
+    weights_path=CHILE_VISION_DIR / "vision_best.pth",
+    config_path=CHILE_VISION_DIR / "vision_config.json",
+)
 
 
 class ChatRequest(BaseModel):
@@ -175,6 +182,8 @@ def health() -> dict:
         "module": "plantai_api",
         "vision_ready": vision_predictor.ready,
         "vision_error": getattr(vision_predictor, "error", None),
+        "vision_chile_ready": vision_chili_predictor.ready,
+        "vision_chile_error": getattr(vision_chili_predictor, "error", None),
     }
 
 
@@ -230,14 +239,22 @@ async def diagnose(
     image_bytes = await file.read()
     _validate_image_upload(file, image_bytes)
 
-    if not vision_predictor.ready:
+    crop_norm = (crop or "auto").strip().lower()
+    if crop_norm == "chile":
+        active_vision = vision_chili_predictor
+        model_folder = "models/vision_chile/"
+    else:
+        active_vision = vision_predictor
+        model_folder = "models/vision/"
+
+    if not active_vision.ready:
         raise HTTPException(
             status_code=503,
-            detail="Modelo de visión no disponible. Coloca vision_best.pth y vision_config.json en models/vision/.",
+            detail=f"Modelo de visión ({crop_norm}) no disponible. Coloca vision_best.pth y vision_config.json en {model_folder}.",
         )
 
     try:
-        vision_result = vision_predictor.predict_bytes(image_bytes)
+        vision_result = active_vision.predict_bytes(image_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
