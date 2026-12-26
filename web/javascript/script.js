@@ -745,15 +745,15 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             }
         }
 
-        const heatmapBox = document.getElementById("resHeatmapBox");
-        const heatmapImg = document.getElementById("resHeatmapImg");
-        if (heatmapBox && heatmapImg) {
+        const cajaMapaCalor = document.getElementById("resHeatmapBox");
+        const imgMapaCalor = document.getElementById("resHeatmapImg");
+        if (cajaMapaCalor && imgMapaCalor) {
             if (vision.heatmap) {
-                heatmapImg.src = vision.heatmap;
-                heatmapBox.classList.remove("hidden");
+                imgMapaCalor.src = vision.heatmap;
+                cajaMapaCalor.classList.remove("hidden");
             } else {
-                heatmapImg.src = "";
-                heatmapBox.classList.add("hidden");
+                imgMapaCalor.src = "";
+                cajaMapaCalor.classList.add("hidden");
             }
         }
 

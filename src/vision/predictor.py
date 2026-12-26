@@ -123,7 +123,8 @@ class VisionPredictor:
             ]
         )
 
-    def _target_layer(self) -> nn.Module | None:
+    def _capa_objetivo(self) -> nn.Module | None:
+        # Elige la ultima capa convolucional segun el modelo
         if self.model is None:
             return None
         if self.arch == "resnet18" and hasattr(self.model, "layer4"):
@@ -132,81 +133,84 @@ class VisionPredictor:
             return self.model.features[-1]
         return None
 
-    def _jet_colormap(self, cam: np.ndarray) -> np.ndarray:
-        """Convierte un mapa normalizado [0, 1] a color azul -> verde -> amarillo -> rojo."""
-        r = np.clip(1.5 - np.abs(4.0 * cam - 3.0), 0.0, 1.0)
-        g = np.clip(1.5 - np.abs(4.0 * cam - 2.0), 0.0, 1.0)
-        b = np.clip(1.5 - np.abs(4.0 * cam - 1.0), 0.0, 1.0)
-        return (np.stack([r, g, b], axis=-1) * 255).astype(np.uint8)
+    def _color_mapa_calor(self, mapa: np.ndarray) -> np.ndarray:
+        # Pasa valores de 0 a 1 a colores: azul (bajo), verde/amarillo (medio), rojo (alto)
+        rojo = np.clip(1.5 - np.abs(4.0 * mapa - 3.0), 0.0, 1.0)
+        verde = np.clip(1.5 - np.abs(4.0 * mapa - 2.0), 0.0, 1.0)
+        azul = np.clip(1.5 - np.abs(4.0 * mapa - 1.0), 0.0, 1.0)
+        return (np.stack([rojo, verde, azul], axis=-1) * 255).astype(np.uint8)
 
-    def generate_heatmap_data_url(
-        self, image: Image.Image, target_idx: int
+    def generar_mapa_calor(
+        self, imagen: Image.Image, indice_clase: int
     ) -> str | None:
-        """Genera un mapa de calor Grad-CAM superpuesto en PNG base64."""
-        target_layer = self._target_layer()
-        if self.model is None or target_layer is None:
+        # Genera el mapa de calor (Grad-CAM) encima de la foto original
+        capa = self._capa_objetivo()
+        if self.model is None or capa is None:
             return None
 
-        activations: list[torch.Tensor] = []
-        gradients: list[torch.Tensor] = []
+        activaciones: list[torch.Tensor] = []
+        gradientes: list[torch.Tensor] = []
 
-        def forward_hook(_module, _inp, out):
-            activations.append(out.detach())
+        def guardar_activacion(_modulo, _entrada, salida):
+            activaciones.append(salida.detach())
 
-        def backward_hook(_module, _grad_in, grad_out):
-            gradients.append(grad_out[0].detach())
+        def guardar_gradiente(_modulo, _grad_entrada, grad_salida):
+            gradientes.append(grad_salida[0].detach())
 
-        h_fwd = target_layer.register_forward_hook(forward_hook)
-        h_bwd = target_layer.register_full_backward_hook(backward_hook)
+        hook_adelante = capa.register_forward_hook(guardar_activacion)
+        hook_atras = capa.register_full_backward_hook(guardar_gradiente)
 
         try:
-            tensor = self._transform()(image).unsqueeze(0).to(self.device)
-            tensor.requires_grad_(True)
+            entrada = self._transform()(imagen).unsqueeze(0).to(self.device)
+            entrada.requires_grad_(True)
             self.model.zero_grad()
-            logits = self.model(tensor)
-            score = logits[0, target_idx]
-            score.backward()
+            salidas = self.model(entrada)
+            puntaje = salidas[0, indice_clase]
+            puntaje.backward()
         except Exception:
             return None
         finally:
-            h_fwd.remove()
-            h_bwd.remove()
+            hook_adelante.remove()
+            hook_atras.remove()
 
-        if not activations or not gradients:
+        if not activaciones or not gradientes:
             return None
 
-        act = activations[0][0]
-        grad = gradients[0][0]
-        weights = grad.mean(dim=(1, 2), keepdim=True)
-        cam = (weights * act).sum(dim=0)
-        cam = F.relu(cam)
-        cam_min = cam.min()
-        cam_max = cam.max()
-        if (cam_max - cam_min) > 1e-8:
-            cam = (cam - cam_min) / (cam_max - cam_min)
-        else:
-            cam = torch.zeros_like(cam)
+        act = activaciones[0][0]
+        grad = gradientes[0][0]
+        pesos = grad.mean(dim=(1, 2), keepdim=True)
+        mapa = (pesos * act).sum(dim=0)
+        mapa = F.relu(mapa)
 
-        cam_resized = (
+        minimo = mapa.min()
+        maximo = mapa.max()
+        if (maximo - minimo) > 1e-8:
+            mapa = (mapa - minimo) / (maximo - minimo)
+        else:
+            mapa = torch.zeros_like(mapa)
+
+        mapa_ajustado = (
             F.interpolate(
-                cam.unsqueeze(0).unsqueeze(0),
-                size=(image.height, image.width),
+                mapa.unsqueeze(0).unsqueeze(0),
+                size=(imagen.height, imagen.width),
                 mode="bilinear",
                 align_corners=False,
             )[0, 0]
             .cpu()
             .numpy()
         )
-        heat_rgb = self._jet_colormap(cam_resized)
-        base_rgb = np.array(image.convert("RGB"), dtype=np.float32)
-        blended = np.clip(0.55 * base_rgb + 0.45 * heat_rgb.astype(np.float32), 0, 255).astype(np.uint8)
+        colores = self._color_mapa_calor(mapa_ajustado)
+        foto_base = np.array(imagen.convert("RGB"), dtype=np.float32)
+        mezcla = np.clip(
+            0.55 * foto_base + 0.45 * colores.astype(np.float32), 0, 255
+        ).astype(np.uint8)
 
-        out_img = Image.fromarray(blended)
-        out_img.thumbnail((420, 420))
-        buf = BytesIO()
-        out_img.save(buf, format="PNG")
-        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
-        return f"data:image/png;base64,{encoded}"
+        imagen_final = Image.fromarray(mezcla)
+        imagen_final.thumbnail((420, 420))
+        memoria = BytesIO()
+        imagen_final.save(memoria, format="PNG")
+        texto_base64 = base64.b64encode(memoria.getvalue()).decode("ascii")
+        return f"data:image/png;base64,{texto_base64}"
 
     def predict_bytes(
         self,
@@ -257,7 +261,7 @@ class VisionPredictor:
         ]
 
         heatmap = (
-            self.generate_heatmap_data_url(image, best_idx)
+            self.generar_mapa_calor(image, best_idx)
             if include_heatmap
             else None
         )

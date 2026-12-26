@@ -21,16 +21,16 @@ ALLOWED_EXTS = {".jpg", ".jpeg", ".png"}
 MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-CHILE_VISION_DIR = ROOT_DIR / "models/vision_chile"
+CARPETA_RAIZ = Path(__file__).resolve().parents[2]
+CARPETA_VISION_CHILE = CARPETA_RAIZ / "models/vision_chile"
 
 app = FastAPI(title="PlantAI API", version="0.2.0")
 app.include_router(session)
 predictor = NLPPredictor()
 vision_predictor = VisionPredictor()
-vision_chili_predictor = VisionPredictor(
-    weights_path=CHILE_VISION_DIR / "vision_best.pth",
-    config_path=CHILE_VISION_DIR / "vision_config.json",
+modelo_vision_chile = VisionPredictor(
+    weights_path=CARPETA_VISION_CHILE / "vision_best.pth",
+    config_path=CARPETA_VISION_CHILE / "vision_config.json",
 )
 
 
@@ -182,8 +182,8 @@ def health() -> dict:
         "module": "plantai_api",
         "vision_ready": vision_predictor.ready,
         "vision_error": getattr(vision_predictor, "error", None),
-        "vision_chile_ready": vision_chili_predictor.ready,
-        "vision_chile_error": getattr(vision_chili_predictor, "error", None),
+        "vision_chile_ready": modelo_vision_chile.ready,
+        "vision_chile_error": getattr(modelo_vision_chile, "error", None),
     }
 
 
@@ -239,22 +239,22 @@ async def diagnose(
     image_bytes = await file.read()
     _validate_image_upload(file, image_bytes)
 
-    crop_norm = (crop or "auto").strip().lower()
-    if crop_norm == "chile":
-        active_vision = vision_chili_predictor
-        model_folder = "models/vision_chile/"
+    cultivo_actual = (crop or "auto").strip().lower()
+    if cultivo_actual == "chile":
+        modelo_activo = modelo_vision_chile
+        carpeta_modelo = "models/vision_chile/"
     else:
-        active_vision = vision_predictor
-        model_folder = "models/vision/"
+        modelo_activo = vision_predictor
+        carpeta_modelo = "models/vision/"
 
-    if not active_vision.ready:
+    if not modelo_activo.ready:
         raise HTTPException(
             status_code=503,
-            detail=f"Modelo de visión ({crop_norm}) no disponible. Coloca vision_best.pth y vision_config.json en {model_folder}.",
+            detail=f"Modelo de visión ({cultivo_actual}) no disponible. Coloca vision_best.pth y vision_config.json en {carpeta_modelo}.",
         )
 
     try:
-        vision_result = active_vision.predict_bytes(image_bytes)
+        vision_result = modelo_activo.predict_bytes(image_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
