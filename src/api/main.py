@@ -1,9 +1,12 @@
+import io
 import json
 from pathlib import Path
 
+import numpy as np
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from pydantic import BaseModel, Field
 
 from src.api.session import (
@@ -14,6 +17,7 @@ from src.api.session import (
 from src.conversation.composer import compose_turn
 from src.nlp.predictor import NLPPredictor
 from src.triage.rag import get_doc_by_id
+from src.vision.gradcam import gradcam_overlay_png_base64
 from src.vision.predictor import VisionPredictor
 
 ALLOWED_TYPES = {"image/jpeg", "image/jpg", "image/png"}
@@ -56,6 +60,55 @@ def _validate_image_upload(file: UploadFile, data: bytes) -> None:
             status_code=400,
             detail="El archivo está vacío o supera el límite de 5 MB.",
         )
+
+
+def _resolve_class_idx(
+    predictor_obj: VisionPredictor, vision_result: dict
+) -> int | None:
+    for key in ("class_idx", "pred_idx", "label_idx"):
+        if vision_result.get(key) is not None:
+            return int(vision_result[key])
+    label = vision_result.get("label")
+    classes = getattr(predictor_obj, "classes", None)
+    if isinstance(classes, list) and label in classes:
+        return int(classes.index(label))
+    idx_map = getattr(predictor_obj, "label_to_idx", None) or getattr(
+        predictor_obj, "class_to_idx", None
+    )
+    if isinstance(idx_map, dict) and label in idx_map:
+        return int(idx_map[label])
+    return None
+
+
+def _build_gradcam_payload(
+    predictor_obj: VisionPredictor,
+    image_bytes: bytes,
+    vision_result: dict,
+) -> tuple[str | None, str | None]:
+    model = (
+        getattr(predictor_obj, "model", None)
+        or getattr(predictor_obj, "_model", None)
+        or getattr(predictor_obj, "net", None)
+    )
+    class_idx = _resolve_class_idx(predictor_obj, vision_result)
+    if model is None or class_idx is None:
+        return (
+            None,
+            "Grad-CAM no disponible: falta exponer el modelo o class_idx en VisionPredictor.",
+        )
+    try:
+        pil_rgb = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        rgb_arr = np.asarray(pil_rgb, dtype=np.uint8)
+        img_size = int(getattr(predictor_obj, "img_size", 224))
+        b64_png = gradcam_overlay_png_base64(
+            rgb_arr,
+            model,
+            class_idx,
+            input_size=(img_size, img_size),
+        )
+        return f"data:image/png;base64,{b64_png}", None
+    except Exception as exc:
+        return None, f"No se pudo generar Grad-CAM: {exc}"
 
 
 def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
@@ -235,6 +288,7 @@ async def diagnose(
     conversation_id: int | None = Form(default=None),
     authorization: str | None = Header(default=None),
     crop: str = Form("auto"),
+    include_gradcam: bool = Form(True),
 ) -> dict:
     image_bytes = await file.read()
     _validate_image_upload(file, image_bytes)
@@ -268,10 +322,20 @@ async def diagnose(
         ),
         authorization=authorization,
     )
+
+    gradcam_uri = None
+    gradcam_warning = None
+    if include_gradcam:
+        gradcam_uri, gradcam_warning = _build_gradcam_payload(
+            modelo_activo, image_bytes, vision_result
+        )
+
     return {
         "filename": file.filename,
         "vision": vision_result,
         "diagnosis": chat_result,
+        "gradcam_base64": gradcam_uri,
+        "gradcam_warning": gradcam_warning,
     }
 
 

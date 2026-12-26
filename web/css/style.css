@@ -368,8 +368,9 @@ button.small {
     border-radius: 14px;
     padding: 16px;
     display: grid;
-    grid-template-columns: 1fr 1.2fr;
+    grid-template-columns: minmax(270px, 1fr) minmax(320px, 1.25fr);
     gap: 16px;
+    align-items: start;
 }
 
 .dropzone {
@@ -405,7 +406,8 @@ button.small {
 .vision-right {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    min-width: 0;
 }
 
 .vision-empty h3 {
@@ -473,8 +475,65 @@ button.small {
     background: var(--surface);
 }
 
+.xai-gradcam-card {
+    grid-column: 1 / -1;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.xai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.xai-toggle {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.xai-toggle button.active {
+    background: var(--accent-dark);
+    color: #fff;
+}
+
+.xai-preview {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    max-height: 290px;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #0f1714;
+    border: 1px solid var(--border);
+}
+
+.xai-scale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 540px;
+    margin: 8px auto 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.xai-scale-bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 35%, #22c55e 55%, #eab308 78%, #ef4444 100%);
+}
+
 .vision-summary {
-    max-height: 130px;
+    max-height: 150px;
     overflow-y: auto;
     font-size: 0.9rem;
 }
@@ -496,7 +555,7 @@ button.small {
     border-radius: 14px;
     display: flex;
     flex-direction: column;
-    min-height: 380px;
+    min-height: 360px;
     flex: 1;
 }
 
@@ -674,14 +733,6 @@ button.small {
     display: flex;
     gap: 10px;
     align-items: flex-end;
-}
-
-.chat-composer textarea {
-    flex: 1;
-    min-height: 44px;
-    max-height: 120px;
-    resize: vertical;
-    background: var(--surface);
 }
 
 .chat-composer textarea {

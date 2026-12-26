@@ -38,6 +38,10 @@ function formatCropLabel(crop, intent = "") {
     return CROP_LABELS[key] || (key.charAt(0).toUpperCase() + key.slice(1));
 }
 
+function formatDiagnosisLabel(label) {
+    return String(label || "-").replace(/_/g, " ").trim();
+}
+
 function setSelectedCrop(crop, intent = "", { allowAuto = true, mode = null } = {}) {
     const nextCrop = normalizeCrop(crop, intent, { allowAuto });
     if (!nextCrop) return;
@@ -278,7 +282,7 @@ function buildUpperDiagnosisSummary(mdText, intent, crop) {
     if (diff) bullets.push(`- **Diferencia rápida:** ${truncateText(diff, 140)}`);
 
     if (!bullets.length && intent) {
-        bullets.push(`- **Caso activo:** ${intent} (consulta el asistente abajo para detalle y manejo).`);
+        bullets.push(`- **Caso activo:** ${formatDiagnosisLabel(intent)} (consulta el asistente abajo para detalle y manejo).`);
     }
     return bullets.join("\n");
 }
@@ -299,6 +303,65 @@ function attachCitationOnce(container, citation) {
     if (details) container.appendChild(details);
 }
 
+function renderGradCamCard(container, data, originalSrc) {
+    const host = container?.closest(".vision-panel") || container;
+    if (!host || !data) return;
+    document.querySelectorAll(".xai-gradcam-card").forEach((el) => el.remove());
+
+    const gradcamSrc = data.gradcam_base64 || "";
+    const warning = data.gradcam_warning || "";
+    const confNum = Number(data.vision?.confidence ?? 0);
+    const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
+
+    if (!gradcamSrc && !warning) return;
+
+    const card = document.createElement("div");
+    card.className = "xai-gradcam-card";
+
+    const lowConfNote =
+        confPct > 0 && confPct < 70
+            ? `<p class="meta">Confianza baja/moderada (${confPct}%); contrasta el foco con el triaje.</p>`
+            : "";
+
+    if (!gradcamSrc) {
+        card.innerHTML = `<p class="meta">${escapeHtml(warning)}</p>${lowConfNote}`;
+        host.appendChild(card);
+        return;
+    }
+
+    card.innerHTML = `
+        <div class="xai-header">
+            <strong>Explicabilidad (Grad-CAM)</strong>
+            <div class="xai-toggle">
+                <button type="button" class="secondary small active" data-mode="gradcam">Mapa Grad-CAM</button>
+                <button type="button" class="secondary small" data-mode="original">Original</button>
+            </div>
+        </div>
+        <img class="xai-preview" src="${gradcamSrc}" alt="Mapa de calor Grad-CAM" />
+        <div class="xai-scale">
+            <span>Baja</span>
+            <div class="xai-scale-bar" aria-hidden="true"></div>
+            <span>Alta activación</span>
+        </div>
+        ${lowConfNote}
+    `;
+
+    const img = card.querySelector(".xai-preview");
+    const buttons = card.querySelectorAll(".xai-toggle button");
+    buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            buttons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            img.src =
+                btn.dataset.mode === "original" && originalSrc
+                    ? originalSrc
+                    : gradcamSrc;
+        });
+    });
+
+    host.appendChild(card);
+}
+
 function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     if (!chatThread) return null;
     const div = document.createElement("div");
@@ -307,7 +370,7 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     const header = document.createElement("div");
     header.className = "msg-header";
     const label = role === "user" ? `Tú (${currentUser || "invitado"})` : "PlantAI";
-    const meta = role === "assistant" && intent ? ` · ${intent}` : "";
+    const meta = role === "assistant" && intent ? ` · ${formatDiagnosisLabel(intent)}` : "";
     header.innerHTML = `<span><strong>${escapeHtml(label)}</strong>${escapeHtml(meta)}</span>`;
 
     const copyBtn = document.createElement("button");
@@ -437,12 +500,17 @@ function resetDiagnosisPanel() {
     const fallbackBox = document.getElementById("visionFallbackBox");
     const emptyBox = document.getElementById("visionEmpty");
     const resultBox = document.getElementById("diagResult");
+    const cajaMapaCalor = document.getElementById("resHeatmapBox");
+    const imgMapaCalor = document.getElementById("resHeatmapImg");
     const img = document.getElementById("imagePreview");
     const placeholder = document.getElementById("dropzonePlaceholder");
     const fileInput = document.getElementById("imageFile");
     if (diagError) diagError.textContent = "";
     fallbackBox?.classList.add("hidden");
     resultBox?.classList.add("hidden");
+    document.querySelectorAll(".xai-gradcam-card").forEach((el) => el.remove());
+    if (imgMapaCalor) imgMapaCalor.src = "";
+    cajaMapaCalor?.classList.add("hidden");
     emptyBox?.classList.remove("hidden");
     if (fileInput) fileInput.value = "";
     if (previewObjectUrl) {
@@ -539,7 +607,7 @@ async function openConversation(convId) {
     if (activeTitle) activeTitle.textContent = conv.title || `Conversación #${convId}`;
     const chatMeta = document.getElementById("chatMeta");
     if (chatMeta) {
-        chatMeta.textContent = `Hilo #${convId} · Cultivo: ${formatCropLabel(selectedCrop, conv.active_intent || "")} · Tema: ${conv.active_intent || "sin tema"}`;
+        chatMeta.textContent = `Hilo #${convId} · Cultivo: ${formatCropLabel(selectedCrop, conv.active_intent || "")} · Tema: ${formatDiagnosisLabel(conv.active_intent || "sin tema")}`;
     }
     updateHeaderButtons();
     renderConversationList();
@@ -713,12 +781,15 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
         const finalIntent = diag.intent || vision.label || "-";
         const factCrop = String(diag.facts?.cultivo || "").trim().toLowerCase();
-        const resolvedCrop = normalizeCrop(diag.crop || data.crop || factCrop || selectedCrop, finalIntent, { allowAuto: true }) || "auto";
+        const resolvedCrop =
+            normalizeCrop(diag.crop || data.crop || factCrop || selectedCrop, finalIntent, {
+                allowAuto: true,
+            }) || "auto";
         if (resolvedCrop !== "auto") setSelectedCrop(resolvedCrop, finalIntent);
 
         emptyBox?.classList.add("hidden");
         resultBox?.classList.remove("hidden");
-        document.getElementById("resLabel").textContent = finalIntent;
+        document.getElementById("resLabel").textContent = formatDiagnosisLabel(finalIntent);
         document.getElementById("resConf").textContent = `${confPct}%`;
         document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
 
@@ -736,7 +807,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
                     const cPct = cNum <= 1 ? Math.round(cNum * 100) : Math.round(cNum);
                     const chip = document.createElement("span");
                     chip.className = `candidate-chip${idx === 0 ? " top" : ""}`;
-                    chip.textContent = `${cand.label || "-"} · ${cPct}%`;
+                    chip.textContent = `${formatDiagnosisLabel(cand.label || "-")} · ${cPct}%`;
                     candBox.appendChild(chip);
                 });
                 candBox.classList.remove("hidden");
@@ -747,8 +818,9 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
 
         const cajaMapaCalor = document.getElementById("resHeatmapBox");
         const imgMapaCalor = document.getElementById("resHeatmapImg");
+        const hasGradCamPayload = Boolean(data.gradcam_base64 || data.gradcam_warning);
         if (cajaMapaCalor && imgMapaCalor) {
-            if (vision.heatmap) {
+            if (vision.heatmap && !hasGradCamPayload) {
                 imgMapaCalor.src = vision.heatmap;
                 cajaMapaCalor.classList.remove("hidden");
             } else {
@@ -760,6 +832,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", finalIntent, resolvedCrop);
         document.getElementById("resReply").innerHTML = renderMarkdownLite(compactSummary);
         document.getElementById("resCitation").textContent = diag.citation || "";
+        renderGradCamCard(resultBox, data, previewObjectUrl);
 
         const warnEl = document.getElementById("resWarn");
         if (warnEl) {
@@ -785,13 +858,13 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             activeConversationId = diag.conversation_id;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop, finalIntent)} · Tema: ${finalIntent}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop, finalIntent)} · Tema: ${formatDiagnosisLabel(finalIntent)}`;
             }
             await loadConversations(activeConversationId);
         }
 
         const chatContextNote =
-            `Caso vinculado: **${finalIntent}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*). ` +
+            `Caso vinculado: **${formatDiagnosisLabel(finalIntent)}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*). ` +
             `Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
         appendMessageBubble({
             role: "assistant",
@@ -930,12 +1003,12 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             }
             const headerStrong = assistantSlot?.div?.querySelector(".msg-header span");
             if (headerStrong) {
-                headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(doneMeta.intent || "")}`;
+                headerStrong.innerHTML = `<strong>PlantAI</strong> · ${escapeHtml(formatDiagnosisLabel(doneMeta.intent || ""))}`;
             }
             const cropForMeta = resolvedCrop || selectedCrop;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, doneMeta.intent || "")} · Tema: ${doneMeta.intent || "consulta_general"}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, doneMeta.intent || "")} · Tema: ${formatDiagnosisLabel(doneMeta.intent || "consulta_general")}`;
             }
             attachCitationOnce(assistantSlot?.div, doneMeta.citation);
             if (token && activeConversationId) await loadConversations(activeConversationId);
@@ -978,7 +1051,7 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             const cropForMeta = resolvedCrop || selectedCrop;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, fallbackData.intent || "")} · Tema: ${fallbackData.intent || "consulta_general"}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, fallbackData.intent || "")} · Tema: ${formatDiagnosisLabel(fallbackData.intent || "consulta_general")}`;
             }
             localHistory.push({ role: "assistant", content: fullReply, intent: fallbackData.intent || "" });
             await loadConversations(activeConversationId);

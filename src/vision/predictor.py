@@ -133,9 +133,8 @@ class VisionPredictor:
             return None
         if self.arch == "resnet18" and hasattr(self.model, "layer4"):
             return self.model.layer4[-1]
-        if (
-            self.arch in ("mobilenet_v3_small", "efficientnet_b0")
-            and hasattr(self.model, "features")
+        if self.arch in ("mobilenet_v3_small", "efficientnet_b0") and hasattr(
+            self.model, "features"
         ):
             return self.model.features[-1]
         return None
@@ -147,9 +146,7 @@ class VisionPredictor:
         azul = np.clip(1.5 - np.abs(4.0 * mapa - 1.0), 0.0, 1.0)
         return (np.stack([rojo, verde, azul], axis=-1) * 255).astype(np.uint8)
 
-    def generar_mapa_calor(
-        self, imagen: Image.Image, indice_clase: int
-    ) -> str | None:
+    def generar_mapa_calor(self, imagen: Image.Image, indice_clase: int) -> str | None:
         # Genera el mapa de calor (Grad-CAM) encima de la foto original
         capa = self._capa_objetivo()
         if self.model is None or capa is None:
@@ -267,14 +264,11 @@ class VisionPredictor:
             for p, i in zip(top_probs, top_indices)
         ]
 
-        heatmap = (
-            self.generar_mapa_calor(image, best_idx)
-            if include_heatmap
-            else None
-        )
+        heatmap = self.generar_mapa_calor(image, best_idx) if include_heatmap else None
 
         return {
             "label": label,
+            "class_idx": best_idx,
             "confidence": best_conf,
             "low_confidence": best_conf < self.confidence_threshold,
             "candidates": candidates,
