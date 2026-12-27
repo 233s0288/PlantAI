@@ -196,6 +196,37 @@ def compose_turn(
             "answered_triage": answered,
         }
 
+    msg_low = strip_accents(message or "")
+    is_treatment_q = any(
+        k in msg_low
+        for k in (
+            "trat",
+            "cura",
+            "fungicida",
+            "aplicar",
+            "aplico",
+            "dosis",
+            "carencia",
+            "manejo",
+            "control",
+            "recomienda",
+            "producto",
+            "pongo",
+            "echo",
+            "que uso",
+            "que hago",
+            "como lo",
+            "que sigue",
+        )
+    )
+    asks_differential = any(
+        k in msg_low for k in ("descart", "diferenc", "disting", "que es", "cual es")
+    )
+    is_worsen_q = any(
+        k in msg_low for k in ("empeora", "pasa si", "consecuencia", "grave", "pierdo")
+    )
+    is_followup_q = is_treatment_q or asks_differential or is_worsen_q
+
     prev_crop = (
         normalize_crop_name((get_doc_by_id(prev_intent) or {}).get("crop"))
         if prev_intent and prev_intent != "consulta_general"
@@ -207,9 +238,19 @@ def compose_turn(
     )
     explicit_doc_id = match_explicit_disease(msg_clean, active_crop=active_crop)
 
-    if vision_label and (vision_confidence or 0.0) >= confidence_threshold:
+    vision_conf = float(vision_confidence or 0.0)
+    hypothesis_threshold = min(confidence_threshold, 0.40)
+
+    if vision_label and vision_conf >= confidence_threshold:
         intent = vision_label
         needs_triage = False
+    elif (
+        vision_label
+        and vision_conf >= hypothesis_threshold
+        and predicted == "consulta_general"
+    ):
+        intent = vision_label
+        needs_triage = True
     elif explicit_doc_id and (
         predicted == "consulta_general"
         or confidence < 0.75
@@ -221,7 +262,7 @@ def compose_turn(
         prev_intent
         and prev_intent != "consulta_general"
         and predicted == "consulta_general"
-        and confidence < 0.60
+        and (confidence < 0.60 or is_followup_q)
         and same_or_unset_crop
     ):
         intent = prev_intent
@@ -269,36 +310,6 @@ def compose_turn(
 
     label_es = resolve_disease_label(intent, doc, crop=resolved_crop)
     rec = get_recommendation(intent, crop=resolved_crop) or {}
-
-    msg_low = strip_accents(message or "")
-    is_treatment_q = any(
-        k in msg_low
-        for k in (
-            "trat",
-            "cura",
-            "fungicida",
-            "aplicar",
-            "aplico",
-            "dosis",
-            "carencia",
-            "manejo",
-            "control",
-            "recomienda",
-            "producto",
-            "pongo",
-            "echo",
-            "que uso",
-            "que hago",
-            "como lo",
-            "que sigue",
-        )
-    )
-    asks_differential = any(
-        k in msg_low for k in ("descart", "diferenc", "disting", "que es", "cual es")
-    )
-    is_worsen_q = any(
-        k in msg_low for k in ("empeora", "pasa si", "consecuencia", "grave", "pierdo")
-    )
 
     already_showed_doc = already_showed_full_doc(history, intent, label_es)
 

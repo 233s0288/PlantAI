@@ -207,7 +207,7 @@ function renderMarkdownLite(mdText) {
                     listType = null;
                 }
                 if (!inQuote) {
-                    html += "<blockquote>";
+                    html += "</blockquote>";
                     inQuote = true;
                 }
                 html += `<p>${formatInlineMarkdown(line.replace(/^>\s?/, ""))}</p>`;
@@ -779,17 +779,24 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const diag = data.diagnosis || {};
         const confNum = Number(vision.confidence ?? 0);
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
-        const finalIntent = diag.intent || vision.label || "-";
-        const factCrop = String(diag.facts?.cultivo || "").trim().toLowerCase();
         const resolvedCrop =
-            normalizeCrop(diag.crop || data.crop || factCrop || selectedCrop, finalIntent, {
+            normalizeCrop(data.crop || diag.crop || selectedCrop, vision.label || "", {
                 allowAuto: true,
             }) || "auto";
-        if (resolvedCrop !== "auto") setSelectedCrop(resolvedCrop, finalIntent);
+        if (resolvedCrop !== "auto") {
+            setSelectedCrop(resolvedCrop, vision.label || "", { mode: "manual" });
+        }
+
+        const visualLabel = vision.label || "-";
+        const finalIntent = diag.intent || visualLabel;
+        const displayLabel =
+            vision.low_confidence && visualLabel !== "-"
+                ? `${formatDiagnosisLabel(visualLabel)} (hipótesis)`
+                : formatDiagnosisLabel(finalIntent);
 
         emptyBox?.classList.add("hidden");
         resultBox?.classList.remove("hidden");
-        document.getElementById("resLabel").textContent = formatDiagnosisLabel(finalIntent);
+        document.getElementById("resLabel").textContent = displayLabel;
         document.getElementById("resConf").textContent = `${confPct}%`;
         document.getElementById("resConfBar").style.width = `${Math.min(100, Math.max(0, confPct))}%`;
 
@@ -863,9 +870,12 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             await loadConversations(activeConversationId);
         }
 
+        const triageNote = vision.low_confidence
+            ? " Confirma con las preguntas de triaje antes de aplicar insumos."
+            : "";
         const chatContextNote =
-            `Caso vinculado: **${formatDiagnosisLabel(finalIntent)}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*). ` +
-            `Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
+            `Caso vinculado: **${displayLabel}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*).` +
+            `${triageNote} Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
         appendMessageBubble({
             role: "assistant",
             content: chatContextNote,
