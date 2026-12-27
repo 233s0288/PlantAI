@@ -167,9 +167,10 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
     )
     final_reply = composed["reply"]
     final_citation = composed["citation"]
-    final_needs_triage = composed["needs_triage"]
-    final_triage_questions = composed["triage_questions"]
+    final_needs_triage = bool(composed["needs_triage"])
+    final_triage_questions = list(composed["triage_questions"] or [])
     final_confidence = composed["confidence"]
+    facts_to_save = dict(composed.get("facts") or {})
     vision_context = None
 
     if req.vision_label is not None:
@@ -184,6 +185,9 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             final_crop = req_crop
         elif doc_crop != "auto":
             final_crop = doc_crop
+
+        if final_crop in ("chile", "tomate"):
+            facts_to_save["cultivo"] = final_crop
 
         if (
             nlp_result.get("intent") == "consulta_general"
@@ -200,16 +204,23 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
                 final_triage_questions = []
             else:
                 porcentaje = round(vision_conf * 100)
-                cuerpo = (doc.get("body") or final_reply or "").strip()
-                final_reply = (
-                    f"Hipótesis preliminar por imagen: **{nombre_doc}** ({porcentaje}% de confianza). "
-                    "Como la confianza es baja/moderada, responde las preguntas de triaje para confirmarlo antes de aplicar insumos.\n\n"
-                    f"{cuerpo}"
-                ).strip()
-                final_needs_triage = True
-                preguntas_doc = doc.get("triage_questions") or []
+                preguntas_doc = [
+                    str(q).strip()
+                    for q in (doc.get("triage_questions") or [])
+                    if str(q).strip()
+                ]
                 if preguntas_doc:
                     final_triage_questions = preguntas_doc
+                primera_q = (
+                    final_triage_questions[0]
+                    if final_triage_questions
+                    else "¿En qué parte de la planta notas el problema?"
+                )
+                final_reply = (
+                    f"Hipótesis en revisión: **{nombre_doc}** ({porcentaje}% · *{final_crop}*).\n\n"
+                    f"**Pregunta para continuar:** {primera_q}"
+                )
+                final_needs_triage = True
 
     result = {
         **nlp_result,
@@ -219,7 +230,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
         "citation": final_citation,
         "needs_triage": final_needs_triage,
         "triage_questions": final_triage_questions,
-        "facts": composed["facts"],
+        "facts": facts_to_save,
         "conversation_id": conv["id"] if conv else None,
         "confidence": final_confidence,
     }
@@ -250,8 +261,9 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
                 active_intent=result["intent"],
                 confidence=final_confidence,
                 answered_questions=composed["answered_triage"],
-                facts=composed["facts"],
+                facts=facts_to_save,
                 crop=final_crop,
+                needs_triage=final_needs_triage,
                 title=req.message if not history_rows else None,
             )
         except TypeError:
@@ -261,7 +273,7 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
                 active_intent=result["intent"],
                 confidence=final_confidence,
                 answered_questions=composed["answered_triage"],
-                facts=composed["facts"],
+                facts=facts_to_save,
                 title=req.message if not history_rows else None,
             )
 
@@ -311,6 +323,7 @@ async def chat_stream(
                 "crop": result.get("crop"),
                 "confidence": result.get("confidence"),
                 "citation": result.get("citation"),
+                "needs_triage": result.get("needs_triage", False),
                 "triage_questions": result.get("triage_questions", []),
                 "facts": result.get("facts", {}),
             },

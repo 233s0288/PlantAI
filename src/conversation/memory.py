@@ -55,6 +55,16 @@ def _normalize_crop(crop: str | None) -> str | None:
     return cleaned
 
 
+def _safe_json_loads(raw: str | None, fallback):
+    if not raw:
+        return fallback
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, type(fallback)) else fallback
+    except (TypeError, ValueError):
+        return fallback
+
+
 class ConversationMemory:
     def __init__(self, db_path: Path = DB_PATH) -> None:
         self.db_path = Path(db_path)
@@ -86,6 +96,7 @@ class ConversationMemory:
                 active_intent TEXT,
                 crop TEXT,
                 confidence REAL,
+                needs_triage INTEGER NOT NULL DEFAULT 0,
                 answered_triage_json TEXT NOT NULL DEFAULT '[]',
                 collected_facts_json TEXT NOT NULL DEFAULT '{}',
                 created_at TEXT NOT NULL,
@@ -106,6 +117,9 @@ class ConversationMemory:
             )
             """)
         self._ensure_column(conn, "conversations", "crop", "TEXT")
+        self._ensure_column(
+            conn, "conversations", "needs_triage", "INTEGER NOT NULL DEFAULT 0"
+        )
         self._ensure_column(conn, "conversation_messages", "intent", "TEXT")
         self._ensure_column(conn, "conversation_messages", "citation", "TEXT")
         conn.commit()
@@ -137,8 +151,9 @@ class ConversationMemory:
                     """
                     INSERT INTO conversations (
                         username, title, active_intent, crop, confidence,
-                        answered_triage_json, collected_facts_json, created_at, updated_at
-                    ) VALUES (?, ?, NULL, 'auto', NULL, '[]', '{}', ?, ?)
+                        needs_triage, answered_triage_json, collected_facts_json,
+                        created_at, updated_at
+                    ) VALUES (?, ?, NULL, 'auto', NULL, 0, '[]', '{}', ?, ?)
                     """,
                     (user, title, now, now),
                 )
@@ -248,12 +263,16 @@ class ConversationMemory:
         answered_questions: list[str],
         facts: dict,
         crop: str | None = None,
+        needs_triage: bool | None = None,
         title: str | None = None,
     ) -> None:
         user = _normalize_user(username)
         normalized_intent = _normalize_intent(active_intent)
         normalized_crop = _normalize_crop(crop)
         now = _now_iso()
+        clean_answered = [str(x) for x in (answered_questions or []) if str(x).strip()]
+        clean_facts = facts if isinstance(facts, dict) else {}
+
         with closing(self._connect()) as conn:
             with conn:
                 clauses = []
@@ -270,6 +289,10 @@ class ConversationMemory:
                     clauses.append("crop = ?")
                     params.append(normalized_crop)
 
+                if needs_triage is not None:
+                    clauses.append("needs_triage = ?")
+                    params.append(1 if needs_triage else 0)
+
                 clauses.extend(
                     [
                         "confidence = ?",
@@ -281,8 +304,8 @@ class ConversationMemory:
                 params.extend(
                     [
                         confidence,
-                        json.dumps(answered_questions[-20:], ensure_ascii=False),
-                        json.dumps(facts, ensure_ascii=False),
+                        json.dumps(clean_answered[-30:], ensure_ascii=False),
+                        json.dumps(clean_facts, ensure_ascii=False),
                         now,
                         conversation_id,
                         user,
@@ -307,8 +330,13 @@ class ConversationMemory:
     def _row_to_conv(row: sqlite3.Row) -> dict:
         data = dict(row)
         data["crop"] = _normalize_crop(data.get("crop")) or "auto"
-        data["answered_triage"] = json.loads(data.pop("answered_triage_json") or "[]")
-        data["collected_facts"] = json.loads(data.pop("collected_facts_json") or "{}")
+        data["needs_triage"] = bool(data.get("needs_triage", 0))
+        data["answered_triage"] = _safe_json_loads(
+            data.pop("answered_triage_json", None), []
+        )
+        data["collected_facts"] = _safe_json_loads(
+            data.pop("collected_facts_json", None), {}
+        )
         return data
 
 

@@ -26,6 +26,38 @@ from src.triage.recommendations import get_recommendation
 
 __all__ = ["clear_alias_cache", "compose_turn", "extract_facts"]
 
+PEST_OR_DAMAGE_RE = re.compile(
+    r"\b(plaga|bicho|insecto|mosca|blanca|pulgon|trips|arana|larva|gusano|"
+    r"mancha|lesion|pudricion|podredumbre|hongo|cenicilla|oidio|moho|marchitez|necrosis)\b"
+)
+
+QUESTION_LINE_RE = re.compile(
+    r"\*\*(?:Pregunta clave|Pregunta para continuar|Siguiente paso):\*\*\s*(.+)",
+    re.IGNORECASE,
+)
+
+
+def _normalize_question_key(q: str) -> str:
+    return re.sub(r"\s+", " ", strip_accents(q or "").strip())
+
+
+def _is_advance_signal(msg_low: str) -> bool:
+    clean = strip_accents(msg_low or "").strip()
+    if not clean:
+        return False
+    if clean.startswith(("si", "no", "claro", "exacto", "ok", "dale")):
+        return True
+    return any(
+        tok in clean
+        for tok in (
+            "no coincide",
+            "siguiente pregunta",
+            "otra pregunta",
+            "continua",
+            "avanza",
+        )
+    )
+
 
 def _detect_answered_questions(
     history: list[dict],
@@ -47,20 +79,63 @@ def _detect_answered_questions(
             if m.get("role") == "assistant"
         ),
         "",
-    ).lower()
-    msg_low = (current_message or "").lower()
+    )
+    msg_low = (current_message or "").strip().lower()
 
-    if not last_assistant or not msg_low.strip():
+    if not last_assistant or not msg_low:
         return answered
 
+    last_low = last_assistant.lower()
     for category, tokens in FACT_TOKENS.items():
-        if any(t in last_assistant for t in tokens) and (
-            any(t in msg_low for t in tokens)
-            or msg_low.strip().startswith(("sí", "si", "no", "claro", "exacto"))
+        if any(t in last_low for t in tokens) and (
+            any(t in msg_low for t in tokens) or _is_advance_signal(msg_low)
         ):
             if category not in answered:
                 answered.append(category)
+
+    q_match = QUESTION_LINE_RE.search(last_assistant)
+    if q_match and (len(msg_low) >= 2 or _is_advance_signal(msg_low)):
+        q_key = f"q:{_normalize_question_key(q_match.group(1))[:90]}"
+        if q_key not in answered:
+            answered.append(q_key)
+
     return answered
+
+
+def _ordered_pending_questions(
+    raw_questions: list[str],
+    answered: list[str],
+    facts: dict,
+    intent: str,
+) -> list[str]:
+    answered_set = set(answered or [])
+    clean_qs = [str(q).strip() for q in (raw_questions or []) if str(q).strip()]
+    if not clean_qs:
+        return []
+
+    idx_map = (
+        facts.get("_triage_idx") if isinstance(facts.get("_triage_idx"), dict) else {}
+    )
+    start_idx = int(idx_map.get(intent, 0) or 0)
+    rotated = (
+        clean_qs[start_idx % len(clean_qs) :] + clean_qs[: start_idx % len(clean_qs)]
+    )
+
+    pending: list[str] = []
+    for q_clean in rotated:
+        q_key = f"q:{_normalize_question_key(q_clean)[:90]}"
+        if q_key in answered_set:
+            continue
+        q_low = q_clean.lower()
+        covered_by_fact = any(
+            cat in answered_set
+            and facts.get(cat)
+            and any(tok in q_low for tok in tokens)
+            for cat, tokens in FACT_TOKENS.items()
+        )
+        if not covered_by_fact:
+            pending.append(q_clean)
+    return pending
 
 
 def compose_turn(
@@ -226,6 +301,7 @@ def compose_turn(
         k in msg_low for k in ("empeora", "pasa si", "consecuencia", "grave", "pierdo")
     )
     is_followup_q = is_treatment_q or asks_differential or is_worsen_q
+    reports_pest_or_damage = bool(PEST_OR_DAMAGE_RE.search(msg_low))
 
     prev_crop = (
         normalize_crop_name((get_doc_by_id(prev_intent) or {}).get("crop"))
@@ -240,6 +316,7 @@ def compose_turn(
 
     vision_conf = float(vision_confidence or 0.0)
     hypothesis_threshold = min(confidence_threshold, 0.40)
+    vision_is_low_conf = bool(vision_label) and vision_conf < confidence_threshold
 
     if vision_label and vision_conf >= confidence_threshold:
         intent = vision_label
@@ -262,11 +339,11 @@ def compose_turn(
         prev_intent
         and prev_intent != "consulta_general"
         and predicted == "consulta_general"
-        and (confidence < 0.60 or is_followup_q)
+        and (confidence < 0.60 or is_followup_q or _is_advance_signal(msg_clean))
         and same_or_unset_crop
     ):
         intent = prev_intent
-        needs_triage = False
+        needs_triage = bool(conv_state.get("needs_triage")) and not is_treatment_q
     else:
         intent = predicted
         needs_triage = bool(
@@ -276,6 +353,14 @@ def compose_turn(
     doc = get_doc_by_id(intent) or {}
     doc_crop = normalize_crop_name(doc.get("crop"))
     fact_crop = normalize_crop_name(facts.get("cultivo"))
+
+    # Freno anti-falso-sano: si el usuario describe plagas/daño o pide dosis sobre *_sano, abrir triaje
+    if str(intent).endswith("_sano") and (reports_pest_or_damage or is_treatment_q):
+        needs_triage = True
+        if reports_pest_or_damage and not explicit_doc_id:
+            intent = "consulta_general"
+            doc = {}
+            doc_crop = ""
 
     is_chile_context = fact_crop == "chile" or (
         not fact_crop and (doc_crop == "chile" or str(intent).startswith("chile_"))
@@ -313,20 +398,31 @@ def compose_turn(
 
     already_showed_doc = already_showed_full_doc(history, intent, label_es)
 
-    remaining_questions = []
-    if needs_triage:
-        for q in raw_questions:
-            q_low = q.lower()
-            already_covered = any(
-                cat in answered and any(tok in q_low for tok in tokens)
-                for cat, tokens in FACT_TOKENS.items()
-            )
-            if not already_covered:
-                remaining_questions.append(q)
+    # Si el usuario respondió en un turno de triaje previo, avanzar el índice de esa ficha
+    idx_map = (
+        dict(facts.get("_triage_idx") or {})
+        if isinstance(facts.get("_triage_idx"), dict)
+        else {}
+    )
+    if raw_questions and (
+        _is_advance_signal(msg_clean)
+        or (prev_intent == intent and bool(conv_state.get("needs_triage")))
+    ):
+        cur_idx = int(idx_map.get(intent, 0) or 0)
+        idx_map[intent] = (cur_idx + 1) % len(raw_questions)
+        facts["_triage_idx"] = idx_map
 
+    remaining_questions = _ordered_pending_questions(
+        raw_questions, answered, facts, intent
+    )
+
+    if vision_is_low_conf and remaining_questions and not is_treatment_q:
+        needs_triage = True
+
+    facts_visible = {k: v for k, v in facts.items() if not str(k).startswith("_")}
     facts_inline = ""
-    if facts:
-        parts = [f"{k}: {v}" for k, v in facts.items()]
+    if facts_visible:
+        parts = [f"{k}: {v}" for k, v in facts_visible.items()]
         facts_inline = f" *(Datos anotados: {', '.join(parts)})*"
 
     has_confirmed_crop = bool(fact_crop in ("chile", "tomate"))
@@ -336,6 +432,7 @@ def compose_turn(
         if resolved_crop == "chile":
             chile_reply, chile_q = chile_symptom_guidance(msg_clean)
             if chile_reply:
+                q_list = [chile_q] if chile_q else remaining_questions[:1]
                 return {
                     "intent": "consulta_general",
                     "crop": "chile",
@@ -343,136 +440,67 @@ def compose_turn(
                     "needs_triage": True,
                     "reply": chile_reply,
                     "citation": "knowledge_base/chile/",
-                    "triage_questions": [chile_q] if chile_q else [],
+                    "triage_questions": q_list,
                     "facts": facts,
                     "answered_triage": answered,
                 }
 
-            has_curl_or_yellow = bool(
-                re.search(
-                    r"\b(enrollad|crespa|achaparrad|amarill|virosis|virus)\b",
-                    msg_low,
-                )
-                or facts.get("patron")
-                in ("enrollamiento o deformación", "amarillamiento foliar")
+            reply = (
+                f"Seguimos revisando tu planta de **chile**{facts_inline}. "
+                "Indícame si ves manchas, insectos en el envés, enrollamiento o daño en fruto, "
+                "o sube una foto en `/diagnose`."
             )
-
-            if is_worsen_q:
-                reply = (
-                    f"Si no se atiende a tiempo en **chile**{facts_inline}, el daño suele avanzar "
-                    "a brotes nuevos, flores y cuajado, debilitando la planta y reduciendo el rendimiento. "
-                    "Si sospechas de virus o plagas chupadoras (mosca blanca, trips, pulgón), también puede "
-                    "propagarse al resto del lote.\n\n"
-                    "**Siguiente paso:** aísla las plantas más afectadas, revisa el envés y sube una foto en "
-                    "`/diagnose` o consulta apoyo técnico local."
-                )
-            elif can_show_treatment_prep:
-                prefix = ""
-                if asks_differential:
-                    prefix = (
-                        "**Qué descartar primero:** daño por plaga chupadora (revisa envés/brotes), "
-                        "pudrición de cuello/raíz por exceso de humedad o mancha foliar definida.\n\n"
-                    )
-                reply = (
-                    f"{prefix}Antes de aplicar insumos en **chile**{facts_inline}, haz este control rápido:\n"
-                    "- **Aisla el foco:** retira hojas o frutos muy dañados en bolsa cerrada sin sacudirlos sobre el lote.\n"
-                    "- **Cuida el agua:** evita mojar el follaje y revisa si hay encharcamiento o exceso de humedad.\n"
-                    "- **Confirma el agente:** revisa el envés con lupa o sube una foto en `/diagnose` para distinguir plaga de hongo."
-                )
-            elif asks_differential and has_curl_or_yellow:
-                reply = (
-                    f"**Qué descartar primero en chile**{facts_inline}:\n"
-                    "- **Plagas chupadoras / vectores:** revisa el envés y brotes tiernos buscando mosca blanca, pulgones, trips o ácaros.\n"
-                    "- **Virosis:** si el enrollamiento y amarillamiento se acompaña de mosaico, deformación marcada o achaparramiento.\n"
-                    "- **Riego / estrés o nutrición:** si no hay insectos ni patrón viral claro, revisa exceso o falta de agua y raíces.\n\n"
-                    "**Siguiente paso:** ¿ves insectos en el envés o mosaico en hojas jóvenes? También puedes subir una foto en `/diagnose`."
-                )
-            else:
-                intro = (
-                    f"Hola, revisemos tu planta de **chile** paso a paso{facts_inline}."
-                    if not history
-                    else f"Seguimos revisando tu planta de **chile**{facts_inline}."
-                )
-                summary = (
-                    "Indícame si ves manchas, insectos, enrollamiento, daño en fruto o marchitez, "
-                    "o sube una foto en `/diagnose`."
-                )
-                reply = f"{intro}\n\n{summary}"
-                if remaining_questions:
-                    reply += f"\n\n**Siguiente paso:** {remaining_questions[0]}"
-        elif resolved_crop == "tomate":
-            if can_show_treatment_prep:
-                prefix = ""
-                if asks_differential:
-                    prefix = (
-                        "**Qué descartar primero:** afectación vascular/tallo (corte longitudinal si hay marchitez), "
-                        "mancha por humedad con anillos concéntricos y daño por insectos/ácaros.\n\n"
-                    )
-                reply = (
-                    f"{prefix}Antes de aplicar insumos en **tomate**{facts_inline}, haz este control rápido:\n"
-                    "- **Sanea:** retira hojas bajas o afectadas sin esparcir esporas al resto del surco.\n"
-                    "- **Revisa el patrón:** fíjate si hay anillos concéntricos, bordes amarillos o tallo oscurecido.\n"
-                    "- **Valida:** sube una foto en `/diagnose` para ubicar la ficha exacta."
-                )
-            else:
-                intro = (
-                    f"Hola, revisemos tu cultivo de **tomate** paso a paso{facts_inline}."
-                    if not history
-                    else f"Seguimos acotando el caso en **tomate**{facts_inline}."
-                )
-                summary = (
-                    "Revisa si el daño está en hojas bajas o brotes, si hay anillos, bordes amarillos o tallo oscurecido, "
-                    "y apóyalo con una foto en `/diagnose` antes de aplicar insumos."
-                )
-                reply = f"{intro}\n\n{summary}"
-                if remaining_questions:
-                    reply += f"\n\n**Siguiente paso:** {remaining_questions[0]}"
-        else:
-            intro = (
-                f"Hola, revisemos tu cultivo paso a paso{facts_inline}."
-                if not history
-                else f"Seguimos acotando el caso{facts_inline}."
-            )
-            summary = (
-                "Indícame si es **chile** o **tomate**, en qué parte notas el daño y si hay manchas, "
-                "insectos o marchitez; también puedes subir una foto en `/diagnose`."
-            )
-            reply = f"{intro}\n\n{summary}"
             if remaining_questions:
-                reply += f"\n\n**Siguiente paso:** {remaining_questions[0]}"
+                reply += f"\n\n**Pregunta para continuar:** {remaining_questions[0]}"
+        elif resolved_crop == "tomate":
+            reply = (
+                f"Seguimos acotando el caso en **tomate**{facts_inline}. "
+                "Revisa si el daño está en hojas bajas o brotes, si hay anillos, bordes amarillos o tallo oscurecido."
+            )
+            if remaining_questions:
+                reply += f"\n\n**Pregunta para continuar:** {remaining_questions[0]}"
+        else:
+            reply = (
+                f"Seguimos acotando el caso{facts_inline}. "
+                "Indícame si es **chile** o **tomate**, en qué parte notas el daño y si hay manchas o insectos."
+            )
+            if remaining_questions:
+                reply += f"\n\n**Pregunta para continuar:** {remaining_questions[0]}"
 
     elif is_treatment_q or is_worsen_q:
         sec = extract_structured_sections(body)
         sections = [f"### Guía de manejo — **{label_es}**{facts_inline}"]
 
+        if str(intent).endswith("_sano") and reports_pest_or_damage:
+            sections.append(
+                "> Nota: la muestra se clasificó como sana, pero reportas daño/plagas; "
+                "confirma primero el agente antes de aplicar insumos."
+            )
+
         if is_treatment_q:
             context_lines = []
-            if sec.get("Síntomas y signos"):
-                context_lines.append(
-                    f"- **Qué se observa:** {sec['Síntomas y signos']}"
-                )
-            if sec.get("Diagnóstico diferencial"):
-                context_lines.append(
-                    f"- **Cómo diferenciarlo:** {sec['Diagnóstico diferencial']}"
-                )
-            if sec.get("Condiciones predisponentes"):
-                context_lines.append(
-                    f"- **Favorecido por:** {sec['Condiciones predisponentes']}"
-                )
+            for k in (
+                "Síntomas y signos",
+                "Diagnóstico diferencial",
+                "Condiciones predisponentes",
+            ):
+                if sec.get(k):
+                    context_lines.append(f"- **{k}:** {sec[k]}")
             if context_lines:
                 sections.append(
                     "**1. Contexto del problema**\n" + "\n".join(context_lines)
                 )
 
-            steps = []
-            for label in (
-                "Saneamiento inmediato",
-                "Ambiente y cultivo",
-                "Alternativas preventivas / biológicas",
-                "Respaldo químico y rotación",
-            ):
-                if sec.get(label):
-                    steps.append(f"- **{label}:** {sec[label]}")
+            steps = [
+                f"- **{lbl}:** {sec[lbl]}"
+                for lbl in (
+                    "Saneamiento inmediato",
+                    "Ambiente y cultivo",
+                    "Alternativas preventivas / biológicas",
+                    "Respaldo químico y rotación",
+                )
+                if sec.get(lbl)
+            ]
             if steps:
                 sections.append("**2. Plan de acción escalonado**\n" + "\n".join(steps))
             else:
@@ -508,14 +536,22 @@ def compose_turn(
 
         if is_worsen_q:
             extra = sec.get("Cuándo escalar") or (
-                "avanza el daño a tejido sano, tallos o frutos y cae el rendimiento; "
-                "confirma con muestra o asesoría técnica antes de repetir aplicaciones."
+                "avanza el daño a tejido sano, tallos o frutos y cae el rendimiento."
             )
             sections.append(f"**Si empeora:** {extra}")
 
         reply = "\n\n".join(sections)
 
-    elif already_showed_doc:
+    elif needs_triage and remaining_questions:
+        conf_note = (
+            f" ({round(vision_conf * 100)}% · hipótesis)" if vision_is_low_conf else ""
+        )
+        reply = (
+            f"Hipótesis en revisión: **{label_es}**{conf_note}{facts_inline}.\n\n"
+            f"**Pregunta para continuar:** {remaining_questions[0]}"
+        )
+
+    elif already_showed_doc and not remaining_questions:
         reply = (
             f"Seguimos con **{label_es}**{facts_inline}. Si quieres ver dosis, tiempos de carencia "
             "o qué pasa si no se controla, indícalo y te lo detallo."
@@ -527,15 +563,16 @@ def compose_turn(
             f"La hipótesis más compatible es **{label_es}**{agent_note}{facts_inline} "
             "(orientación local; no sustituye diagnóstico de laboratorio)."
         )
-        reply = f"{intro}\n\n{body}".strip()
+        reply = f"{intro}\n\n{body}".strip() if not already_showed_doc else intro
         if remaining_questions:
-            reply += f"\n\n**Pregunta clave:** {remaining_questions[0]}"
+            reply += f"\n\n**Pregunta para continuar:** {remaining_questions[0]}"
 
     return {
         "intent": intent,
         "crop": resolved_crop,
         "confidence": confidence,
-        "needs_triage": needs_triage,
+        "needs_triage": needs_triage
+        or bool(remaining_questions and vision_is_low_conf),
         "reply": reply,
         "citation": citation,
         "triage_questions": remaining_questions,

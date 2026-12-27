@@ -20,15 +20,30 @@ const CROP_LABELS = {
     auto: "Detectar auto",
 };
 
+function inferCropFromText(text = "") {
+    const ref = String(text || "").trim().toLowerCase();
+    if (!ref) return "";
+    if (ref.startsWith("chile_")) return "chile";
+    if (
+        ref.startsWith("tomate_") ||
+        ref.includes("colletotrichum") ||
+        ref.includes("tizon") ||
+        ref.includes("fusarium") ||
+        ref.includes("medula")
+    ) {
+        return "tomate";
+    }
+    return "";
+}
+
 function normalizeCrop(value, intent = "", { allowAuto = true } = {}) {
     const raw = String(value || "").trim().toLowerCase();
     if (raw === "jitomate") return "tomate";
     if (raw === "chile" || raw === "tomate") return raw;
     if (raw === "auto") return allowAuto ? "auto" : "";
 
-    const ref = String(intent || "").trim().toLowerCase();
-    if (ref.startsWith("chile_")) return "chile";
-    if (ref.startsWith("tomate_") || ref.includes("colletotrichum")) return "tomate";
+    const inferred = inferCropFromText(intent);
+    if (inferred) return inferred;
 
     return allowAuto ? "auto" : "";
 }
@@ -207,7 +222,7 @@ function renderMarkdownLite(mdText) {
                     listType = null;
                 }
                 if (!inQuote) {
-                    html += "</blockquote>";
+                    html += "<blockquote>";
                     inQuote = true;
                 }
                 html += `<p>${formatInlineMarkdown(line.replace(/^>\s?/, ""))}</p>`;
@@ -400,6 +415,42 @@ function appendMessageBubble({ role, content, intent = "", citation = "" }) {
     chatThread.appendChild(div);
     chatThread.scrollTop = chatThread.scrollHeight;
     return { div, body };
+}
+
+function appendTriageChips(questions = []) {
+    if (!chatThread) return;
+    const list = (Array.isArray(questions) ? questions : []).filter(Boolean);
+    if (!list.length) return;
+
+    chatThread.querySelectorAll(".triage-chips-bar").forEach((el) => el.remove());
+
+    const bar = document.createElement("div");
+    bar.className = "triage-chips-bar";
+
+    const firstQ = String(list[0]);
+    const quickOptions = [
+        { label: "Sí, coincide", text: `Sí, ${firstQ.replace(/^¿|\?$/g, "").toLowerCase()}` },
+        { label: "No coincide", text: "No, no presenta ese síntoma" },
+        { label: "Siguiente pregunta", text: "Continúa con la siguiente pregunta de triaje" },
+        { label: "Ver manejo", text: "¿qué hago?" },
+    ];
+
+    quickOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "secondary small";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+            const input = document.getElementById("chatMessage");
+            if (!input || isSendingChat) return;
+            input.value = opt.text;
+            document.getElementById("chatForm")?.requestSubmit();
+        });
+        bar.appendChild(btn);
+    });
+
+    chatThread.appendChild(bar);
+    chatThread.scrollTop = chatThread.scrollHeight;
 }
 
 function updateHeaderButtons() {
@@ -779,16 +830,24 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
         const diag = data.diagnosis || {};
         const confNum = Number(vision.confidence ?? 0);
         const confPct = confNum <= 1 ? Math.round(confNum * 100) : Math.round(confNum);
-        const resolvedCrop =
-            normalizeCrop(data.crop || diag.crop || selectedCrop, vision.label || "", {
-                allowAuto: true,
-            }) || "auto";
-        if (resolvedCrop !== "auto") {
-            setSelectedCrop(resolvedCrop, vision.label || "", { mode: "manual" });
-        }
 
         const visualLabel = vision.label || "-";
         const finalIntent = diag.intent || visualLabel;
+        const headerIntent =
+            diag.intent && diag.intent !== "consulta_general" ? diag.intent : visualLabel;
+        const inferredVisionCrop = inferCropFromText(`${visualLabel} ${headerIntent}`);
+
+        const resolvedCrop =
+            inferredVisionCrop ||
+            normalizeCrop(data.crop || diag.crop || selectedCrop, headerIntent, {
+                allowAuto: true,
+            }) ||
+            "auto";
+
+        if (resolvedCrop === "tomate" || resolvedCrop === "chile") {
+            setSelectedCrop(resolvedCrop, headerIntent, { allowAuto: true, mode: "manual" });
+        }
+
         const displayLabel =
             vision.low_confidence && visualLabel !== "-"
                 ? `${formatDiagnosisLabel(visualLabel)} (hipótesis)`
@@ -836,7 +895,7 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             }
         }
 
-        const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", finalIntent, resolvedCrop);
+        const compactSummary = buildUpperDiagnosisSummary(diag.reply || "", headerIntent, resolvedCrop);
         document.getElementById("resReply").innerHTML = renderMarkdownLite(compactSummary);
         document.getElementById("resCitation").textContent = diag.citation || "";
         renderGradCamCard(resultBox, data, previewObjectUrl);
@@ -851,10 +910,11 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             }
         }
 
+        const questions = Array.isArray(diag.triage_questions) ? diag.triage_questions : [];
         const qList = document.getElementById("resQuestions");
         if (qList) {
             qList.innerHTML = "";
-            (diag.triage_questions || []).forEach((q) => {
+            questions.forEach((q) => {
                 const li = document.createElement("li");
                 li.textContent = q;
                 qList.appendChild(li);
@@ -865,27 +925,29 @@ document.getElementById("diagnoseForm")?.addEventListener("submit", async (e) =>
             activeConversationId = diag.conversation_id;
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
-                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop, finalIntent)} · Tema: ${formatDiagnosisLabel(finalIntent)}`;
+                chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(resolvedCrop, headerIntent)} · Tema: ${formatDiagnosisLabel(headerIntent)}`;
             }
             await loadConversations(activeConversationId);
         }
 
-        const triageNote = vision.low_confidence
-            ? " Confirma con las preguntas de triaje antes de aplicar insumos."
-            : "";
-        const chatContextNote =
-            `Caso vinculado: **${displayLabel}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, finalIntent)}*).` +
-            `${triageNote} Pregunta *"¿qué hago?"* para ver síntomas detallados, diferencias y manejo escalonado.`;
+        const needsSession = Boolean(vision.low_confidence || diag.needs_triage) && questions.length > 0;
+        const chatContextNote = needsSession
+            ? `Hipótesis en revisión: **${displayLabel}** (${confPct}% · *${formatCropLabel(resolvedCrop, headerIntent)}*).\n\n**Pregunta para continuar:** ${questions[0]}`
+            : `Caso vinculado: **${displayLabel}** (${confPct}% de confianza, cultivo: *${formatCropLabel(resolvedCrop, headerIntent)}*). Pregunta *"¿qué hago?"* para ver el manejo escalonado.`;
+
         appendMessageBubble({
             role: "assistant",
             content: chatContextNote,
-            intent: finalIntent,
+            intent: headerIntent,
             citation: diag.citation || "",
         });
+        if (needsSession) {
+            appendTriageChips(questions);
+        }
         localHistory.push({
             role: "assistant",
-            content: diag.reply || chatContextNote,
-            intent: finalIntent,
+            content: chatContextNote,
+            intent: headerIntent,
         });
 
         if (token && vision.label) {
@@ -1021,6 +1083,10 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
                 chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, doneMeta.intent || "")} · Tema: ${formatDiagnosisLabel(doneMeta.intent || "consulta_general")}`;
             }
             attachCitationOnce(assistantSlot?.div, doneMeta.citation);
+            const nextQuestions = Array.isArray(doneMeta.triage_questions) ? doneMeta.triage_questions : [];
+            if (nextQuestions.length > 0) {
+                appendTriageChips(nextQuestions);
+            }
             if (token && activeConversationId) await loadConversations(activeConversationId);
         }
         localHistory.push({ role: "assistant", content: fullReply, intent: doneMeta?.intent || "" });
@@ -1062,6 +1128,12 @@ document.getElementById("chatForm")?.addEventListener("submit", async (e) => {
             const chatMeta = document.getElementById("chatMeta");
             if (chatMeta) {
                 chatMeta.textContent = `Hilo #${activeConversationId} · Cultivo: ${formatCropLabel(cropForMeta, fallbackData.intent || "")} · Tema: ${formatDiagnosisLabel(fallbackData.intent || "consulta_general")}`;
+            }
+            const nextQuestions = Array.isArray(fallbackData.triage_questions)
+                ? fallbackData.triage_questions
+                : [];
+            if (nextQuestions.length > 0) {
+                appendTriageChips(nextQuestions);
             }
             localHistory.push({ role: "assistant", content: fullReply, intent: fallbackData.intent || "" });
             await loadConversations(activeConversationId);
