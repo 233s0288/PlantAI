@@ -157,19 +157,34 @@ def _run_chat_turn(req: ChatRequest, authorization: str | None = None) -> dict:
             "label": req.vision_label,
             "confidence": req.vision_confidence,
         }
-        if req.vision_confidence is not None and req.vision_confidence >= threshold:
-            if (
-                nlp_result.get("intent") == "consulta_general"
-                or nlp_result.get("confidence", 0.0) < 0.45
-            ):
-                doc = get_doc_by_id(req.vision_label) or {}
-                final_intent = req.vision_label
-                final_crop = doc.get("crop") or final_crop
+        conf_imagen = float(req.vision_confidence or 0.0)
+        if (
+            nlp_result.get("intent") == "consulta_general"
+            or nlp_result.get("confidence", 0.0) < 0.45
+        ):
+            doc = get_doc_by_id(req.vision_label) or {}
+            nombre_doc = doc.get("disease") or req.vision_label
+            final_intent = req.vision_label
+            final_crop = doc.get("crop") or final_crop
+            final_citation = doc.get("source", final_citation)
+            final_confidence = conf_imagen
+
+            if conf_imagen >= threshold:
                 final_reply = doc.get("body", final_reply)
-                final_citation = doc.get("source", final_citation)
                 final_needs_triage = False
                 final_triage_questions = []
-                final_confidence = req.vision_confidence
+            else:
+                porcentaje = round(conf_imagen * 100)
+                cuerpo = (doc.get("body") or final_reply or "").strip()
+                final_reply = (
+                    f"Hipótesis preliminar por imagen: **{nombre_doc}** ({porcentaje}% de confianza). "
+                    "Como la confianza es baja/moderada, responde las preguntas de triaje para confirmarlo antes de aplicar insumos.\n\n"
+                    f"{cuerpo}"
+                ).strip()
+                final_needs_triage = True
+                preguntas_doc = doc.get("triage_questions") or []
+                if preguntas_doc:
+                    final_triage_questions = preguntas_doc
 
     result = {
         **nlp_result,
