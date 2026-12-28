@@ -2,11 +2,13 @@ from pathlib import Path
 import joblib
 from src.triage.rag import get_doc_by_id
 
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models/nlp/nlp_intent_model.joblib"
+RUTA_MODELO = Path(__file__).resolve().parents[2] / "models/nlp/nlp_intent_model.joblib"
 
 
 class NLPPredictor:
-    def __init__(self, model_path: Path = MODEL_PATH) -> None:
+    """Clasifica el mensaje del usuario y busca su ficha en la base de conocimiento."""
+
+    def __init__(self, model_path: Path = RUTA_MODELO) -> None:
         self.model = joblib.load(model_path)
 
     def predict(
@@ -15,53 +17,55 @@ class NLPPredictor:
         threshold: float = 0.45,
         crop: str | None = None,
     ) -> dict:
-        clean = (message or "").strip()
-        if not clean:
-            doc = get_doc_by_id("consulta_general")
+        texto = (message or "").strip()
+        if not texto:
+            ficha = get_doc_by_id("consulta_general")
             return {
                 "intent": "consulta_general",
                 "confidence": 0.0,
                 "needs_triage": True,
-                "reply": doc.get("body", ""),
-                "triage_questions": doc.get("triage_questions", []),
-                "citation": doc.get("source", ""),
+                "reply": ficha.get("body", ""),
+                "triage_questions": ficha.get("triage_questions", []),
+                "citation": ficha.get("source", ""),
             }
 
-        probs = self.model.predict_proba([clean])[0]
-        classes = self.model.classes_
-        crop_norm = (crop or "").strip().lower()
+        probabilidades = self.model.predict_proba([texto])[0]
+        clases = self.model.classes_
+        cultivo = (crop or "").strip().lower()
 
-        valid_indices = list(range(len(classes)))
-        if crop_norm == "chile":
-            valid_indices = [
-                i for i, c in enumerate(classes)
+        indices_validos = list(range(len(clases)))
+        if cultivo == "chile":
+            indices_validos = [
+                i
+                for i, c in enumerate(clases)
                 if str(c).startswith("chile_") or str(c) == "consulta_general"
             ]
-        elif crop_norm == "tomate":
-            valid_indices = [
-                i for i, c in enumerate(classes)
-                if not str(c).startswith("chile_")
+        elif cultivo == "tomate":
+            indices_validos = [
+                i for i, c in enumerate(clases) if not str(c).startswith("chile_")
             ]
 
-        if not valid_indices:
-            valid_indices = list(range(len(classes)))
+        if not indices_validos:
+            indices_validos = list(range(len(clases)))
 
-        idx = max(valid_indices, key=lambda i: probs[i])
-        predicted_intent = str(classes[idx])
-        confidence = round(float(probs[idx]), 4)
+        mejor_idx = max(indices_validos, key=lambda i: probabilidades[i])
+        intencion_predicha = str(clases[mejor_idx])
+        confianza = round(float(probabilidades[mejor_idx]), 4)
 
-        needs_triage = confidence < threshold or predicted_intent == "consulta_general"
-        effective_intent = "consulta_general" if needs_triage else predicted_intent
-        doc = get_doc_by_id(effective_intent)
+        necesita_triaje = confianza < threshold or intencion_predicha == "consulta_general"
+        intencion_final = "consulta_general" if necesita_triaje else intencion_predicha
+        ficha = get_doc_by_id(intencion_final)
 
-        payload = {
-            "intent": effective_intent,
-            "confidence": confidence,
-            "needs_triage": needs_triage,
-            "reply": doc.get("body", ""),
-            "triage_questions": doc.get("triage_questions", []) if needs_triage else [],
-            "citation": doc.get("source", ""),
+        respuesta = {
+            "intent": intencion_final,
+            "confidence": confianza,
+            "needs_triage": necesita_triaje,
+            "reply": ficha.get("body", ""),
+            "triage_questions": ficha.get("triage_questions", [])
+            if necesita_triaje
+            else [],
+            "citation": ficha.get("source", ""),
         }
-        if effective_intent != predicted_intent:
-            payload["suggested_intent"] = predicted_intent
-        return payload
+        if intencion_final != intencion_predicha:
+            respuesta["suggested_intent"] = intencion_predicha
+        return respuesta
