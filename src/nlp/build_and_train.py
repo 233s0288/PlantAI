@@ -6,12 +6,12 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-KB_DIR = ROOT_DIR / "knowledge_base"
-DATA_PATH = ROOT_DIR / "datasets/processed/nlp_train.csv"
-OUT_DIR = ROOT_DIR / "models/nlp"
+CARPETA_RAIZ = Path(__file__).resolve().parents[2]
+CARPETA_FICHAS = CARPETA_RAIZ / "base_conocimiento"
+RUTA_CSV = CARPETA_RAIZ / "datos_entrenamiento/processed/nlp_train.csv"
+CARPETA_SALIDA = CARPETA_RAIZ / "modelos/nlp"
 
-GENERAL_EXAMPLES = [
+EJEMPLOS_GENERALES = [
     "hola",
     "necesito ayuda con mi planta",
     "mi cultivo se ve mal",
@@ -22,84 +22,94 @@ GENERAL_EXAMPLES = [
     "no se que le pasa a mi cultivo",
 ]
 
-def parse_md(path: Path) -> tuple[str | None, list[str]]:
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    parts = re.split(r"^---\s*$", text, maxsplit=2, flags=re.MULTILINE)
-    if len(parts) < 3:
+
+def leer_ficha_md(ruta: Path) -> tuple[str | None, list[str]]:
+    texto = ruta.read_text(encoding="utf-8", errors="ignore")
+    partes = re.split(r"^---\s*$", texto, maxsplit=2, flags=re.MULTILINE)
+    if len(partes) < 3:
         return None, []
 
-    frontmatter, body = parts[1], parts[2]
-    m_id = re.search(r"^id:\s*(.+)$", frontmatter, flags=re.MULTILINE)
-    if not m_id:
+    encabezado, cuerpo = partes[1], partes[2]
+    encontrado_id = re.search(r"^id:\s*(.+)$", encabezado, flags=re.MULTILINE)
+    if not encontrado_id:
         return None, []
 
-    label = m_id.group(1).strip().strip('"').strip("'")
-    samples: list[str] = []
+    etiqueta = encontrado_id.group(1).strip().strip('"').strip("'")
+    ejemplos: list[str] = []
 
-    m_disease = re.search(r"^disease:\s*(.+)$", frontmatter, flags=re.MULTILINE)
-    if m_disease:
-        samples.append(m_disease.group(1).strip().strip('"').strip("'"))
+    encontrado_enf = re.search(r"^disease:\s*(.+)$", encabezado, flags=re.MULTILINE)
+    if encontrado_enf:
+        ejemplos.append(encontrado_enf.group(1).strip().strip('"').strip("'"))
 
-    for q in re.findall(r'^\s*-\s*"?([^"\n]+)"?\s*$', frontmatter, flags=re.MULTILINE):
-        q = q.strip()
-        if len(q) > 10:
-            samples.append(q)
+    for pregunta in re.findall(
+        r'^\s*-\s*"?([^"\n]+)"?\s*$', encabezado, flags=re.MULTILINE
+    ):
+        pregunta = pregunta.strip()
+        if len(pregunta) > 10:
+            ejemplos.append(pregunta)
 
-    for section in ("Localización", "Síntomas y signos", "Condiciones predisponentes"):
-        m_sec = re.search(
-            rf"\*\*{section}:\*\*\s*(.+?)(?=\n\s*-\s*\*\*|\Z)",
-            body,
+    for seccion in ("Localización", "Síntomas y signos", "Condiciones predisponentes"):
+        buscado = re.search(
+            rf"\*\*{seccion}:\*\*\s*(.+?)(?=\n\s*-\s*\*\*|\Z)",
+            cuerpo,
             flags=re.DOTALL | re.IGNORECASE,
         )
-        if m_sec:
-            content = re.sub(r"\s+", " ", m_sec.group(1)).strip()
-            if content:
-                samples.append(content)
-                for chunk in re.split(r"[.;,]", content):
-                    chunk = chunk.strip()
-                    if len(chunk) >= 18:
-                        samples.append(chunk)
+        if buscado:
+            contenido = re.sub(r"\s+", " ", buscado.group(1)).strip()
+            if contenido:
+                ejemplos.append(contenido)
+                for trozo in re.split(r"[.;,]", contenido):
+                    trozo = trozo.strip()
+                    if len(trozo) >= 18:
+                        ejemplos.append(trozo)
 
-    return label, samples
+    return etiqueta, ejemplos
+
 
 def main() -> None:
-    rows: list[dict[str, str]] = []
+    filas: list[dict[str, str]] = []
 
-    for crop_folder in ("tomate", "chile"):
-        folder = KB_DIR / crop_folder
-        if not folder.exists():
-            print(f"Aviso: no se encontró {folder}")
+    for cultivo in ("tomate", "chile"):
+        carpeta = CARPETA_FICHAS / cultivo
+        if not carpeta.exists():
+            print(f"Aviso: no se encontro {carpeta}")
             continue
-        for md_file in sorted(folder.rglob("*.md")):
-            label, samples = parse_md(md_file)
-            if not label:
+        for archivo_md in sorted(carpeta.rglob("*.md")):
+            etiqueta, ejemplos = leer_ficha_md(archivo_md)
+            if not etiqueta:
                 continue
 
-            if crop_folder == "chile" and not label.startswith("chile_"):
-                label = f"chile_{label}"
+            if cultivo == "chile" and not etiqueta.startswith("chile_"):
+                etiqueta = f"chile_{etiqueta}"
 
-            for s in samples:
-                rows.append({"text": s, "label": label})
+            for ejemplo in ejemplos:
+                filas.append({"text": ejemplo, "label": etiqueta})
 
-    for g in GENERAL_EXAMPLES:
-        rows.append({"text": g, "label": "consulta_general"})
+    for general in EJEMPLOS_GENERALES:
+        filas.append({"text": general, "label": "consulta_general"})
 
-    df = pd.DataFrame(rows).drop_duplicates().dropna(subset=["text", "label"])
-    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(DATA_PATH, index=False, encoding="utf-8")
-    print(f"CSV generado en: {DATA_PATH} ({len(df)} ejemplos, {df['label'].nunique()} clases)")
+    tabla = pd.DataFrame(filas).drop_duplicates().dropna(subset=["text", "label"])
+    RUTA_CSV.parent.mkdir(parents=True, exist_ok=True)
+    tabla.to_csv(RUTA_CSV, index=False, encoding="utf-8")
+    print(
+        f"CSV generado en: {RUTA_CSV} "
+        f"({len(tabla)} ejemplos, {tabla['label'].nunique()} clases)"
+    )
 
-    pipeline = Pipeline([
-        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), lowercase=True)),
-        ("clf", LogisticRegression(max_iter=1000, C=2.0, class_weight="balanced")),
-    ])
-    pipeline.fit(df["text"], df["label"])
+    modelo = Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), lowercase=True)),
+            ("clf", LogisticRegression(max_iter=1000, C=2.0, class_weight="balanced")),
+        ]
+    )
+    modelo.fit(tabla["text"], tabla["label"])
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    model_path = OUT_DIR / "nlp_intent_model.joblib"
-    joblib.dump(pipeline, model_path)
-    print(f"Modelo guardado en: {model_path}")
-    print("Clases entrenadas:", list(pipeline.classes_))
+    CARPETA_SALIDA.mkdir(parents=True, exist_ok=True)
+    ruta_modelo = CARPETA_SALIDA / "nlp_intent_model.joblib"
+    joblib.dump(modelo, ruta_modelo)
+    print(f"Modelo guardado en: {ruta_modelo}")
+    print("Clases entrenadas:", list(modelo.classes_))
+
 
 if __name__ == "__main__":
     main()

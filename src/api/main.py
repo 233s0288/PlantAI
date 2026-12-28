@@ -17,7 +17,7 @@ from src.nlp.predictor import NLPPredictor
 from src.vision.predictor import VisionPredictor
 
 CARPETA_RAIZ = Path(__file__).resolve().parents[2]
-CARPETA_VISION_CHILE = CARPETA_RAIZ / "models/vision_chile"
+CARPETA_VISION_CHILE = CARPETA_RAIZ / "modelos/vision_chile"
 CARPETA_WEB = CARPETA_RAIZ / "web"
 
 app = FastAPI(title="PlantAI API", version="0.2.0")

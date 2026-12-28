@@ -2,10 +2,10 @@
 
 ## 1. Estructura del dataset
 
-Coloca tus imágenes agrupadas por clase dentro de `datasets/raw/`:
+Coloca tus imágenes agrupadas por clase dentro de `datos_entrenamiento/raw/`:
 
 ```text
-datasets/raw/
+datos_entrenamiento/raw/
   tizon_temprano/
     img001.jpg
     img002.jpg
@@ -15,15 +15,15 @@ datasets/raw/
     img001.jpg
 ```
 
-También se admite una división manual `datasets/raw/train/<clase>/` y `datasets/raw/val/<clase>/`.
+También se admite una división manual `datos_entrenamiento/raw/train/<clase>/` y `datos_entrenamiento/raw/val/<clase>/`.
 
-> **Importante:** los nombres de las carpetas deben coincidir con los `id` de las fichas en `knowledge_base/tomate/` para que `/diagnose` devuelva automáticamente la recomendación correspondiente (por ejemplo: `tizon_temprano`, `tizon_tardio`, `mancha_bacteriana`, `mancha_gris`, `marchitez_por_fusarium`, `marchitez_por_verticillium`, `moho_de_la_hoja`, `moho_gris`, `polvillo_o_cenicilla`, `peste_negra`, `begomovirus`, etc.).
+> **Importante:** los nombres de las carpetas deben coincidir con los `id` de las fichas en `base_conocimiento/tomate/` para que `/diagnose` devuelva automáticamente la recomendación correspondiente (por ejemplo: `tizon_temprano`, `tizon_tardio`, `mancha_bacteriana`, `mancha_gris`, `marchitez_por_fusarium`, `marchitez_por_verticillium`, `moho_de_la_hoja`, `moho_gris`, `polvillo_o_cenicilla`, `peste_negra`, `begomovirus`, etc.).
 
 ## 2. Entrenamiento
 
 ```bash
 python -m src.vision.train_vision \
-  --data-dir datasets/raw \
+  --data-dir datos_entrenamiento/raw \
   --arch mobilenet_v3_small \
   --epochs 10 \
   --batch-size 16
@@ -38,8 +38,8 @@ Opciones útiles:
 ## 3. Salida generada
 
 El script genera automáticamente los dos archivos que necesita `src/vision/predictor.py`:
-- `models/vision/vision_best.pth`
-- `models/vision/vision_config.json`
+- `modelos/vision/vision_best.pth`
+- `modelos/vision/vision_config.json`
 
 ## 4. Probar en la API
 

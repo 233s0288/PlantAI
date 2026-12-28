@@ -72,13 +72,13 @@ class ServicioDiagnostico:
 
         if pedido == "chile":
             resultado = self._predecir_con_modelo(
-                self.modelo_chile, datos_imagen, "chile", "models/vision_chile/"
+                self.modelo_chile, datos_imagen, "chile", "modelos/vision_chile/"
             )
             return self.modelo_chile, "chile", resultado
 
         if pedido == "tomate":
             resultado = self._predecir_con_modelo(
-                self.modelo_tomate, datos_imagen, "tomate", "models/vision/"
+                self.modelo_tomate, datos_imagen, "tomate", "modelos/vision/"
             )
             return self.modelo_tomate, "tomate", resultado
 

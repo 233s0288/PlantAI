@@ -1,3 +1,4 @@
+# Mensajes cortos de agradecimiento o cierre
 THANKS_MESSAGES = {
     "gracias",
     "muchas gracias",
@@ -10,10 +11,11 @@ THANKS_MESSAGES = {
     "entendido",
     "perfecto",
     "sale",
-    "ya quedó",
     "ya quedo",
+    "ya quedó",
 }
 
+# Frases cuando el usuario cambia de cultivo
 CROP_PIVOT_PATTERNS = (
     r"\bhablemos del?\s+(chile|ají|aji|tomate|jitomate)\b",
     r"\bahora\s+(?:es|con|en|cambiemos\s+a|pasemos\s+a)\s+(chile|tomate|jitomate)\b",
@@ -21,6 +23,7 @@ CROP_PIVOT_PATTERNS = (
     r"\botro\s+(?:cultivo|lote|caso)\b",
 )
 
+# Frases para reiniciar la conversacion
 RESET_PATTERNS = (
     "empezar de cero",
     "empezamos de cero",
@@ -30,6 +33,7 @@ RESET_PATTERNS = (
     "olvida lo anterior",
 )
 
+# Temas fuera de agricultura
 OFFTOPIC_PATTERNS = (
     "chiste",
     "futbol",
@@ -43,6 +47,7 @@ OFFTOPIC_PATTERNS = (
     "receta de pastel",
 )
 
+# Palabras clave para detectar preguntas de triaje respondidas
 FACT_TOKENS = {
     "posicion": (
         "hoja",
@@ -70,6 +75,7 @@ FACT_TOKENS = {
     "humedad": ("humedad", "riego", "lluvia", "rocío", "rocio", "mojad"),
 }
 
+# Sinonimos por cultivo
 SYNONYM_MAP = {
     ("tomate", "antracnosis"): "podredumbre_por_colletotrichum",
     ("chile", "antracnosis"): "chile_antracnosis",

@@ -1,8 +1,8 @@
 from pathlib import Path
 import joblib
-from src.triage.rag import get_doc_by_id
+from src.triaje.rag import get_doc_by_id
 
-RUTA_MODELO = Path(__file__).resolve().parents[2] / "models/nlp/nlp_intent_model.joblib"
+RUTA_MODELO = Path(__file__).resolve().parents[2] / "modelos/nlp/nlp_intent_model.joblib"
 
 
 class NLPPredictor:

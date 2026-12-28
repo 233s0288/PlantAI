@@ -1,6 +1,6 @@
 from src.api.servicio_diagnostico import ServicioDiagnostico, normalizar_cultivo
-from src.conversation.composer import compose_turn
-from src.triage.rag import get_doc_by_id
+from src.conversacion.composer import compose_turn
+from src.triaje.rag import get_doc_by_id
 
 
 class ServicioChat:

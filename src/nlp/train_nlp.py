@@ -6,8 +6,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 CARPETA_RAIZ = Path(__file__).resolve().parents[2]
-RUTA_DATOS = CARPETA_RAIZ / "datasets/processed/nlp_train.csv"
-CARPETA_SALIDA = CARPETA_RAIZ / "models/nlp"
+RUTA_DATOS = CARPETA_RAIZ / "datos_entrenamiento/processed/nlp_train.csv"
+CARPETA_SALIDA = CARPETA_RAIZ / "modelos/nlp"
 
 
 def main() -> None:

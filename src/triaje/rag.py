@@ -1,6 +1,6 @@
 from pathlib import Path
 
-CARPETA_FICHAS = Path(__file__).resolve().parents[2] / "knowledge_base"
+CARPETA_FICHAS = Path(__file__).resolve().parents[2] / "base_conocimiento"
 KB_DIR = CARPETA_FICHAS  # alias usado por kb_matcher.py
 LLAVES_CONOCIDAS = {"id", "crop", "disease", "agent", "source"}
 
@@ -88,7 +88,7 @@ def get_doc_by_id(doc_id: str) -> dict:
             "triage_questions": [
                 "En que parte de la planta (hoja, tallo o fruto) ves el sintoma?"
             ],
-            "body": "Agrega fichas Markdown en knowledge_base/ para respuestas fundamentadas.",
+            "body": "Agrega fichas Markdown en base_conocimiento/ para respuestas fundamentadas.",
         }
 
     ficha = _cargar_indice().get((doc_id or "").strip().lower())

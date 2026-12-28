@@ -12,7 +12,7 @@ from src.vision.mapa_calor import GeneradorMapaCalor
 from src.vision.modelos import ConstructorModelo
 
 CARPETA_RAIZ = Path(__file__).resolve().parents[2]
-CARPETA_VISION = CARPETA_RAIZ / "models/vision"
+CARPETA_VISION = CARPETA_RAIZ / "modelos/vision"
 RUTA_PESOS = CARPETA_VISION / "vision_best.pth"
 RUTA_CONFIG = CARPETA_VISION / "vision_config.json"
 

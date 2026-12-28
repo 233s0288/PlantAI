@@ -6,8 +6,8 @@ from src.vision.entrenador import EntrenadorVision
 from src.vision.modelos import ARQUITECTURAS_VALIDAS
 
 CARPETA_RAIZ = Path(__file__).resolve().parents[2]
-CARPETA_DATOS_DEFECTO = CARPETA_RAIZ / "datasets" / "raw"
-CARPETA_SALIDA_DEFECTO = CARPETA_RAIZ / "models" / "vision"
+CARPETA_DATOS_DEFECTO = CARPETA_RAIZ / "datos_entrenamiento" / "raw"
+CARPETA_SALIDA_DEFECTO = CARPETA_RAIZ / "modelos" / "vision"
 
 # Se mantiene este alias por compatibilidad con scripts anteriores
 dividir_indices_estratificado = GestorDatosVision.dividir_por_clase

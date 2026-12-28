@@ -6,30 +6,31 @@ from pathlib import Path
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
-from src.conversation.memory import ConversationMemory
-from src.conversation.memory import delete_conversation as db_delete_conversation
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-DB_PATH = ROOT_DIR / "data/plantai_prototype.db"
+from src.conversacion.memory import ConversationMemory
+from src.conversacion.memory import delete_conversation as borrar_conv_bd
+
+CARPETA_RAIZ = Path(__file__).resolve().parents[2]
+RUTA_BD = CARPETA_RAIZ / "data/plantai_prototype.db"
 
 router = APIRouter(prefix="/session", tags=["session-history"])
 
-# Token -> username (suficiente para prototipo local; en producción usar JWT/Redis)
-ACTIVE_TOKENS: dict[str, str] = {}
+# Token -> usuario (suficiente para prototipo local)
+TOKENS_ACTIVOS: dict[str, str] = {}
 
 
-def _get_conn() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("""
+def _abrir_conexion() -> sqlite3.Connection:
+    RUTA_BD.parent.mkdir(parents=True, exist_ok=True)
+    conexion = sqlite3.connect(RUTA_BD)
+    conexion.row_factory = sqlite3.Row
+    conexion.execute("""
         CREATE TABLE IF NOT EXISTS users (
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
             created_at TEXT NOT NULL
         )
         """)
-    conn.execute("""
+    conexion.execute("""
         CREATE TABLE IF NOT EXISTS analysis_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT NOT NULL,
@@ -40,33 +41,33 @@ def _get_conn() -> sqlite3.Connection:
             FOREIGN KEY (username) REFERENCES users(username)
         )
         """)
-    conn.commit()
-    return conn
+    conexion.commit()
+    return conexion
 
 
-def _hash_password(password: str, salt: str) -> str:
-    digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000
+def _cifrar_password(password: str, sal: str) -> str:
+    resumen = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), sal.encode("utf-8"), 100_000
     )
-    return f"{salt}${digest.hex()}"
+    return f"{sal}${resumen.hex()}"
 
 
-def _verify_password(password: str, stored: str) -> bool:
+def _verificar_password(password: str, guardado: str) -> bool:
     try:
-        salt, expected = stored.split("$", 1)
+        sal, _ = guardado.split("$", 1)
     except ValueError:
         return False
-    return secrets.compare_digest(_hash_password(password, salt), stored)
+    return secrets.compare_digest(_cifrar_password(password, sal), guardado)
 
 
-def _current_user(authorization: str | None) -> str:
+def _usuario_actual(authorization: str | None) -> str:
     if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(status_code=401, detail="Sesión requerida.")
+        raise HTTPException(status_code=401, detail="Sesion requerida.")
     token = authorization.split(" ", 1)[1].strip()
-    username = ACTIVE_TOKENS.get(token)
-    if not username:
-        raise HTTPException(status_code=401, detail="Token inválido o sesión cerrada.")
-    return username
+    usuario = TOKENS_ACTIVOS.get(token)
+    if not usuario:
+        raise HTTPException(status_code=401, detail="Token invalido o sesion cerrada.")
+    return usuario
 
 
 class AuthRequest(BaseModel):
@@ -82,50 +83,50 @@ class HistoryCreateRequest(BaseModel):
 
 @router.post("/login")
 def login_or_register_demo(req: AuthRequest) -> dict:
-    username = req.username.strip().lower()
-    now = datetime.now(timezone.utc).isoformat()
+    usuario = req.username.strip().lower()
+    ahora = datetime.now(timezone.utc).isoformat()
 
-    with _get_conn() as conn:
-        row = conn.execute(
-            "SELECT password_hash FROM users WHERE username = ?", (username,)
+    with _abrir_conexion() as conexion:
+        fila = conexion.execute(
+            "SELECT password_hash FROM users WHERE username = ?", (usuario,)
         ).fetchone()
-        if row is None:
-            # Alta rápida de prototipo en el primer acceso
-            conn.execute(
+        if fila is None:
+            # Alta automatica en el primer acceso
+            conexion.execute(
                 "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
-                (username, _hash_password(req.password, secrets.token_hex(8)), now),
+                (usuario, _cifrar_password(req.password, secrets.token_hex(8)), ahora),
             )
-            conn.commit()
-        elif not _verify_password(req.password, row["password_hash"]):
+            conexion.commit()
+        elif not _verificar_password(req.password, fila["password_hash"]):
             raise HTTPException(status_code=401, detail="Credenciales incorrectas.")
 
     token = secrets.token_urlsafe(24)
-    ACTIVE_TOKENS[token] = username
-    return {"token": token, "username": username}
+    TOKENS_ACTIVOS[token] = usuario
+    return {"token": token, "username": usuario}
 
 
 @router.post("/logout")
 def logout(authorization: str | None = Header(default=None)) -> dict:
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
-        ACTIVE_TOKENS.pop(token, None)
+        TOKENS_ACTIVOS.pop(token, None)
     return {"status": "logged_out"}
 
 
 @router.get("/history")
 def list_history(authorization: str | None = Header(default=None)) -> dict:
-    username = _current_user(authorization)
-    with _get_conn() as conn:
-        rows = conn.execute(
+    usuario = _usuario_actual(authorization)
+    with _abrir_conexion() as conexion:
+        filas = conexion.execute(
             """
             SELECT id, username, filename, predicted_label, confidence, created_at
             FROM analysis_history
             WHERE username = ?
             ORDER BY id DESC
             """,
-            (username,),
+            (usuario,),
         ).fetchall()
-    return {"items": [dict(r) for r in rows]}
+    return {"items": [dict(f) for f in filas]}
 
 
 @router.post("/history", status_code=201)
@@ -133,33 +134,33 @@ def create_history(
     payload: HistoryCreateRequest,
     authorization: str | None = Header(default=None),
 ) -> dict:
-    username = _current_user(authorization)
-    now = datetime.now(timezone.utc).isoformat()
+    usuario = _usuario_actual(authorization)
+    ahora = datetime.now(timezone.utc).isoformat()
 
-    with _get_conn() as conn:
-        cur = conn.execute(
+    with _abrir_conexion() as conexion:
+        cursor = conexion.execute(
             """
             INSERT INTO analysis_history (username, filename, predicted_label, confidence, created_at)
             VALUES (?, ?, ?, ?, ?)
             """,
             (
-                username,
+                usuario,
                 payload.filename,
                 payload.predicted_label,
                 round(payload.confidence, 4),
-                now,
+                ahora,
             ),
         )
-        conn.commit()
-        record_id = cur.lastrowid
+        conexion.commit()
+        id_registro = cursor.lastrowid
 
     return {
-        "id": record_id,
-        "username": username,
+        "id": id_registro,
+        "username": usuario,
         "filename": payload.filename,
         "predicted_label": payload.predicted_label,
         "confidence": round(payload.confidence, 4),
-        "created_at": now,
+        "created_at": ahora,
     }
 
 
@@ -167,37 +168,37 @@ def create_history(
 def delete_history(
     record_id: int, authorization: str | None = Header(default=None)
 ) -> dict:
-    username = _current_user(authorization)
-    with _get_conn() as conn:
-        row = conn.execute(
+    usuario = _usuario_actual(authorization)
+    with _abrir_conexion() as conexion:
+        fila = conexion.execute(
             "SELECT username FROM analysis_history WHERE id = ?",
             (record_id,),
         ).fetchone()
-        if row is None:
+        if fila is None:
             raise HTTPException(status_code=404, detail="Registro no encontrado.")
-        if row["username"] != username:
+        if fila["username"] != usuario:
             raise HTTPException(
                 status_code=403, detail="Solo puedes eliminar tus propios registros."
             )
-        conn.execute("DELETE FROM analysis_history WHERE id = ?", (record_id,))
-        conn.commit()
+        conexion.execute("DELETE FROM analysis_history WHERE id = ?", (record_id,))
+        conexion.commit()
     return {"deleted": True, "id": record_id}
 
 
-conversation_memory = ConversationMemory(DB_PATH)
+conversation_memory = ConversationMemory(RUTA_BD)
 
 
 def resolve_optional_user(authorization: str | None) -> str | None:
     if not authorization or not authorization.lower().startswith("bearer "):
         return None
     token = authorization.split(" ", 1)[1].strip()
-    return ACTIVE_TOKENS.get(token)
+    return TOKENS_ACTIVOS.get(token)
 
 
 @router.get("/conversations")
 def list_conversations(authorization: str | None = Header(default=None)) -> dict:
-    username = _current_user(authorization)
-    return {"items": conversation_memory.list_conversations(username)}
+    usuario = _usuario_actual(authorization)
+    return {"items": conversation_memory.list_conversations(usuario)}
 
 
 @router.get("/conversations/{conversation_id}/messages")
@@ -205,13 +206,13 @@ def get_conversation_messages(
     conversation_id: int,
     authorization: str | None = Header(default=None),
 ) -> dict:
-    username = _current_user(authorization)
-    conv = conversation_memory.get_conversation(username, conversation_id)
+    usuario = _usuario_actual(authorization)
+    conv = conversation_memory.get_conversation(usuario, conversation_id)
     if conv is None:
-        raise HTTPException(status_code=404, detail="Conversación no encontrada.")
+        raise HTTPException(status_code=404, detail="Conversacion no encontrada.")
     return {
         "conversation": conv,
-        "items": conversation_memory.get_messages(username, conversation_id, limit=50),
+        "items": conversation_memory.get_messages(usuario, conversation_id, limit=50),
     }
 
 
@@ -220,11 +221,11 @@ def delete_conversation_endpoint(
     conversation_id: int,
     authorization: str | None = Header(default=None),
 ) -> dict:
-    username = _current_user(authorization)
-    with conversation_memory._connect() as conn:
-        deleted = db_delete_conversation(conn, username, conversation_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Conversación no encontrada")
+    usuario = _usuario_actual(authorization)
+    with conversation_memory._connect() as conexion:
+        borrada = borrar_conv_bd(conexion, usuario, conversation_id)
+    if not borrada:
+        raise HTTPException(status_code=404, detail="Conversacion no encontrada.")
     return {"ok": True, "deleted_id": conversation_id}
 
 
@@ -238,25 +239,25 @@ def rename_conversation_endpoint(
     payload: ConversationRenameRequest,
     authorization: str | None = Header(default=None),
 ) -> dict:
-    username = _current_user(authorization)
-    title = payload.title.strip()
-    if not title:
-        raise HTTPException(status_code=400, detail="El título no puede estar vacío.")
+    usuario = _usuario_actual(authorization)
+    titulo = payload.title.strip()
+    if not titulo:
+        raise HTTPException(status_code=400, detail="El titulo no puede estar vacio.")
 
-    now = datetime.now(timezone.utc).isoformat()
-    with conversation_memory._connect() as conn:
-        cur = conn.execute(
+    ahora = datetime.now(timezone.utc).isoformat()
+    with conversation_memory._connect() as conexion:
+        cursor = conexion.execute(
             """
             UPDATE conversations
             SET title = ?, updated_at = ?
             WHERE id = ? AND username = ?
             """,
-            (title, now, conversation_id, username),
+            (titulo, ahora, conversation_id, usuario),
         )
-        conn.commit()
+        conexion.commit()
 
-    if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Conversación no encontrada.")
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Conversacion no encontrada.")
 
-    conv = conversation_memory.get_conversation(username, conversation_id)
-    return {"ok": True, "id": conversation_id, "title": title, "conversation": conv}
+    conv = conversation_memory.get_conversation(usuario, conversation_id)
+    return {"ok": True, "id": conversation_id, "title": titulo, "conversation": conv}
